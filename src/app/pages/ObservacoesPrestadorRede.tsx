@@ -47,6 +47,14 @@ function toInputDateIso(d: Date | null): string {
   return `${y}-${m}-${day}`;
 }
 
+/** Converte input date (yyyy-mm-dd) em Date meio-dia; string vazia → null (vigência em aberto). */
+function parseDataVigenciaFimInput(iso: string): Date | null {
+  const t = iso.trim();
+  if (!t) return null;
+  const d = new Date(`${t}T12:00:00`);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
 export function ObservacoesPrestadorRede() {
   const navigate = useNavigate();
   const { vinculos, setVinculos, registrarHistorico } = useObservacoesPrestadorRede();
@@ -343,17 +351,21 @@ export function ObservacoesPrestadorRede() {
       toast.error("Selecione a observação do Guia Médico.");
       return;
     }
-    if (!guiaModal2DataInicio || !guiaModal2DataFim) {
-      toast.error("Informe data de início e data fim de vigência.");
+    if (!guiaModal2DataInicio.trim()) {
+      toast.error("Informe data de início de vigência.");
       return;
     }
     const dIniVal = new Date(`${guiaModal2DataInicio}T12:00:00`);
-    const dFimVal = new Date(`${guiaModal2DataFim}T12:00:00`);
-    if (Number.isNaN(dIniVal.getTime()) || Number.isNaN(dFimVal.getTime())) {
-      toast.error("Datas de vigência inválidas.");
+    if (Number.isNaN(dIniVal.getTime())) {
+      toast.error("Data de início inválida.");
       return;
     }
-    if (dFimVal < dIniVal) {
+    const dFimVal = parseDataVigenciaFimInput(guiaModal2DataFim);
+    if (guiaModal2DataFim.trim() && dFimVal === null) {
+      toast.error("Data fim inválida.");
+      return;
+    }
+    if (dFimVal && dFimVal < dIniVal) {
       toast.error("A data fim deve ser igual ou posterior à data início.");
       return;
     }
@@ -380,7 +392,7 @@ export function ObservacoesPrestadorRede() {
       redeNome: rede?.nome ?? "Todas as Redes",
       endereco: guiaModal2Endereco,
       dataInicio: guiaModal2DataInicio,
-      dataFim: guiaModal2DataFim,
+      dataFim: guiaModal2DataFim.trim(),
     };
 
     if (guiaModal2Contexto === "rascunho-nova") {
@@ -417,17 +429,21 @@ export function ObservacoesPrestadorRede() {
     }
 
     if (linhasRascunhoGuia.length === 0) {
-      if (!modalNovoDataInicio || !modalNovoDataFim) {
-        toast.error("Informe data de início e data fim de vigência.");
+      if (!modalNovoDataInicio.trim()) {
+        toast.error("Informe data de início de vigência.");
         return;
       }
       const dIni = new Date(`${modalNovoDataInicio}T12:00:00`);
-      const dFim = new Date(`${modalNovoDataFim}T12:00:00`);
-      if (Number.isNaN(dIni.getTime()) || Number.isNaN(dFim.getTime())) {
-        toast.error("Datas de vigência inválidas.");
+      if (Number.isNaN(dIni.getTime())) {
+        toast.error("Data de início inválida.");
         return;
       }
-      if (dFim < dIni) {
+      const dFim = parseDataVigenciaFimInput(modalNovoDataFim);
+      if (modalNovoDataFim.trim() && dFim === null) {
+        toast.error("Data fim inválida.");
+        return;
+      }
+      if (dFim && dFim < dIni) {
         toast.error("A data fim deve ser igual ou posterior à data início.");
         return;
       }
@@ -467,17 +483,21 @@ export function ObservacoesPrestadorRede() {
 
     const novos: VinculoObservacao[] = [];
     for (const linha of linhasRascunhoGuia) {
-      if (!linha.dataInicio || !linha.dataFim) {
-        toast.error("Todas as linhas da grade precisam de data de início e fim de vigência.");
+      if (!linha.dataInicio?.trim()) {
+        toast.error("Todas as linhas da grade precisam de data de início de vigência.");
         return;
       }
       const dIni = new Date(`${linha.dataInicio}T12:00:00`);
-      const dFim = new Date(`${linha.dataFim}T12:00:00`);
-      if (Number.isNaN(dIni.getTime()) || Number.isNaN(dFim.getTime())) {
-        toast.error("Há linhas com datas de vigência inválidas.");
+      if (Number.isNaN(dIni.getTime())) {
+        toast.error("Há linhas com data de início inválida.");
         return;
       }
-      if (dFim < dIni) {
+      const dFim = parseDataVigenciaFimInput(linha.dataFim ?? "");
+      if (linha.dataFim?.trim() && dFim === null) {
+        toast.error("Há linhas com data fim inválida.");
+        return;
+      }
+      if (dFim && dFim < dIni) {
         toast.error("Em uma das linhas, a data fim é anterior à data início.");
         return;
       }
@@ -640,17 +660,21 @@ export function ObservacoesPrestadorRede() {
 
   const salvarEdicaoVinculo = () => {
     if (!modalEditVinculo) return;
-    if (!editVinculoDataInicio || !editVinculoDataFim) {
-      toast.error("Informe data de início e data fim.");
+    if (!editVinculoDataInicio.trim()) {
+      toast.error("Informe data de início.");
       return;
     }
     const dIni = new Date(`${editVinculoDataInicio}T12:00:00`);
-    const dFim = new Date(`${editVinculoDataFim}T12:00:00`);
-    if (Number.isNaN(dIni.getTime()) || Number.isNaN(dFim.getTime())) {
-      toast.error("Datas inválidas.");
+    if (Number.isNaN(dIni.getTime())) {
+      toast.error("Data de início inválida.");
       return;
     }
-    if (dFim < dIni) {
+    const dFim = parseDataVigenciaFimInput(editVinculoDataFim);
+    if (editVinculoDataFim.trim() && dFim === null) {
+      toast.error("Data fim inválida.");
+      return;
+    }
+    if (dFim && dFim < dIni) {
       toast.error("A data fim deve ser igual ou posterior à data início.");
       return;
     }
@@ -1229,7 +1253,7 @@ export function ObservacoesPrestadorRede() {
                 </div>
                 <div>
                   <label className="text-sm font-medium block mb-1" htmlFor="modal-novo-dt-fim">
-                    Data fim de vigência <span className="text-red-600">*</span>
+                    Data fim de vigência <span className="text-gray-500 font-normal">(opcional)</span>
                   </label>
                   <Input
                     id="modal-novo-dt-fim"
@@ -1443,7 +1467,7 @@ export function ObservacoesPrestadorRede() {
                 </div>
                 <div>
                   <label className="text-sm font-medium block mb-1" htmlFor="guia-modal2-dt-fim">
-                    Data fim de vigência: <span className="text-red-600">*</span>
+                    Data fim de vigência: <span className="text-gray-500 font-normal">(opcional)</span>
                   </label>
                   <Input
                     id="guia-modal2-dt-fim"
@@ -1787,7 +1811,7 @@ export function ObservacoesPrestadorRede() {
                 </div>
                 <div>
                   <label className="font-medium block mb-1" htmlFor="edit-v-dt-fim">
-                    Data fim de vigência
+                    Data fim de vigência <span className="text-gray-500 font-normal text-sm">(opcional)</span>
                   </label>
                   <Input
                     id="edit-v-dt-fim"
