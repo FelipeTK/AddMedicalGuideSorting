@@ -70,6 +70,9 @@ export function ObservacoesPrestadorRede() {
   const [modoFiltroRede, setModoFiltroRede] = useState<"" | "todos" | "selecionar">("");
   const [modoFiltroPrestador, setModoFiltroPrestador] = useState<"" | "todos" | "selecionar">("");
   const [modoFiltroObservacao, setModoFiltroObservacao] = useState<"" | "todos" | "selecionar">("");
+  const [modoFiltroVigencia, setModoFiltroVigencia] = useState<"" | "todos" | "periodo">("");
+  const [filtroVigenciaDataInicio, setFiltroVigenciaDataInicio] = useState("");
+  const [filtroVigenciaDataFim, setFiltroVigenciaDataFim] = useState("");
   /** Só usado quando há prestador específico no filtro: "todos" ou texto do endereço */
   const [filtroEnderecoPrestador, setFiltroEnderecoPrestador] = useState<"todos" | string>("todos");
   const [vinculoFiltroSelecionado, setVinculoFiltroSelecionado] = useState("");
@@ -168,6 +171,19 @@ export function ObservacoesPrestadorRede() {
     [opcoesVinculo, buscaPopupVinculo]
   );
 
+  /** Verifica se o período de vigência [vIni, vFim] intercepta o intervalo do filtro [fIni, fFim]. */
+  const vigenciaInterceptaPeriodo = (
+    vIni: Date | null,
+    vFim: Date | null,
+    fIni: Date | null,
+    fFim: Date | null
+  ): boolean => {
+    if (!vIni && !vFim) return false;
+    if (fIni && vFim && vFim < fIni) return false;
+    if (fFim && vIni && vIni > fFim) return false;
+    return true;
+  };
+
   // Lógica para filtrar vínculos baseado nos critérios da busca avançada
   const vinculosFiltrados = useMemo(() => {
     let resultado = vinculos;
@@ -197,6 +213,26 @@ export function ObservacoesPrestadorRede() {
       resultado = resultado.filter((v) => v.observacaoId === observacaoFiltroSelecionada);
     }
 
+    if (modoFiltroVigencia === "periodo") {
+      const fIni = filtroVigenciaDataInicio.trim()
+        ? new Date(`${filtroVigenciaDataInicio.trim()}T12:00:00`)
+        : null;
+      const fFim = filtroVigenciaDataFim.trim()
+        ? new Date(`${filtroVigenciaDataFim.trim()}T12:00:00`)
+        : null;
+
+      resultado = resultado.filter((v) => {
+        const prestIni = dataInicioPrestadorExibicao(v);
+        const prestFim = dataFimPrestadorExibicao(v);
+        const gmIni = dataInicioGuiaMedicoExibicao(v);
+        const gmFim = dataFimGuiaMedicoExibicao(v);
+
+        const prestadorOk = vigenciaInterceptaPeriodo(prestIni, prestFim, fIni, fFim);
+        const guiaOk = vigenciaInterceptaPeriodo(gmIni, gmFim, fIni, fFim);
+        return prestadorOk || guiaOk;
+      });
+    }
+
     return resultado;
   }, [
     vinculos,
@@ -209,6 +245,9 @@ export function ObservacoesPrestadorRede() {
     filtroEnderecoPrestador,
     modoFiltroObservacao,
     observacaoFiltroSelecionada,
+    modoFiltroVigencia,
+    filtroVigenciaDataInicio,
+    filtroVigenciaDataFim,
   ]);
 
   // Filtro por código de vínculo (campo principal da tela)
@@ -647,6 +686,24 @@ export function ObservacoesPrestadorRede() {
     if (modoFiltroObservacao === "selecionar" && !observacaoFiltroSelecionada) {
       toast.error("Selecione uma observação para continuar.");
       return;
+    }
+    if (modoFiltroVigencia === "periodo") {
+      if (!filtroVigenciaDataInicio.trim() && !filtroVigenciaDataFim.trim()) {
+        toast.error("Informe ao menos uma data de vigência para filtrar.");
+        return;
+      }
+      if (filtroVigenciaDataInicio.trim() && filtroVigenciaDataFim.trim()) {
+        const dIni = new Date(`${filtroVigenciaDataInicio.trim()}T12:00:00`);
+        const dFim = new Date(`${filtroVigenciaDataFim.trim()}T12:00:00`);
+        if (Number.isNaN(dIni.getTime()) || Number.isNaN(dFim.getTime())) {
+          toast.error("Data de vigência inválida.");
+          return;
+        }
+        if (dFim < dIni) {
+          toast.error("A data fim de vigência deve ser igual ou posterior à data início.");
+          return;
+        }
+      }
     }
     setPaginaAtual(1);
     setBuscaAplicada(true);
@@ -2255,6 +2312,75 @@ export function ObservacoesPrestadorRede() {
                       )}
                     </div>
                   </div>
+                </div>
+
+                <div className="border-t border-gray-300 pt-4">
+                  <p className="text-sm font-semibold text-[#008B8B] mb-3">Vigência da observação</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div>
+                      <label className="text-sm font-semibold block mb-1" htmlFor="busca-modal-vigencia-modo">
+                        Filtrar por vigência
+                      </label>
+                      <select
+                        id="busca-modal-vigencia-modo"
+                        value={modoFiltroVigencia}
+                        onChange={(e) => {
+                          const v = e.target.value as "" | "todos" | "periodo";
+                          setModoFiltroVigencia(v);
+                          if (v !== "periodo") {
+                            setFiltroVigenciaDataInicio("");
+                            setFiltroVigenciaDataFim("");
+                          }
+                        }}
+                        className="w-full h-8 text-sm border border-gray-300 rounded px-2 bg-white"
+                      >
+                        <option value=""> </option>
+                        <option value="todos">Todos</option>
+                        <option value="periodo">Informar período...</option>
+                      </select>
+                    </div>
+                    {modoFiltroVigencia === "periodo" && (
+                      <>
+                        <div>
+                          <label
+                            className="text-sm font-medium block mb-1"
+                            htmlFor="busca-modal-vigencia-ini"
+                          >
+                            Data início vigência
+                          </label>
+                          <Input
+                            id="busca-modal-vigencia-ini"
+                            type="date"
+                            value={filtroVigenciaDataInicio}
+                            onChange={(e) => setFiltroVigenciaDataInicio(e.target.value)}
+                            className="h-8 text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            className="text-sm font-medium block mb-1"
+                            htmlFor="busca-modal-vigencia-fim"
+                          >
+                            Data fim vigência{" "}
+                            <span className="text-gray-500 font-normal">(opcional)</span>
+                          </label>
+                          <Input
+                            id="busca-modal-vigencia-fim"
+                            type="date"
+                            value={filtroVigenciaDataFim}
+                            onChange={(e) => setFiltroVigenciaDataFim(e.target.value)}
+                            className="h-8 text-sm"
+                          />
+                        </div>
+                      </>
+                    )}
+                  </div>
+                  {modoFiltroVigencia === "periodo" && (
+                    <p className="text-xs text-gray-500 mt-2">
+                      Retorna vínculos cuja vigência da observação do prestador ou do Guia Médico
+                      intercepta o período informado.
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
