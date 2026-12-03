@@ -209,7 +209,7 @@ export function ObservacoesPrestadores() {
       return;
     }
     if (!formDescricao.trim()) {
-      toast.error("Descrição da Observação é obrigatória!");
+      toast.error("Observação é obrigatória!");
       return;
     }
 
@@ -223,7 +223,7 @@ export function ObservacoesPrestadores() {
               registrarHistorico(obs.id, formTitulo, "Título", obs.titulo, formTitulo);
             }
             if (obs.descricao !== formDescricao) {
-              registrarHistorico(obs.id, formDescricao, "Descrição", obs.descricao, formDescricao);
+              registrarHistorico(obs.id, formDescricao, "Observação", obs.descricao, formDescricao);
             }
             if (obs.ativo !== formAtivo) {
               registrarHistorico(
@@ -483,7 +483,7 @@ export function ObservacoesPrestadores() {
           <div className="relative flex-1 max-w-md">
             <Input
               type="text"
-              placeholder="Título ou descrição da observação..."
+              placeholder="Título ou observação..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="h-8 text-sm pr-8"
@@ -509,7 +509,7 @@ export function ObservacoesPrestadores() {
             <tr className="bg-[#008B8B] text-white">
               <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">ID</th>
               <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Título</th>
-              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Descrição</th>
+              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Observação</th>
               <th className="px-4 py-2 text-center font-semibold border-r border-gray-400">Data Início</th>
               <th className="px-4 py-2 text-center font-semibold border-r border-gray-400">Data Fim</th>
               <th className="px-4 py-2 text-center font-semibold border-r border-gray-400">Status</th>
@@ -700,14 +700,14 @@ export function ObservacoesPrestadores() {
                   </tr>
                   <tr>
                     <td className="py-2 pr-4 text-right text-sm font-medium w-1/3 align-top">
-                      Descrição: <span className="text-red-600">*</span>
+                      Observação: <span className="text-red-600">*</span>
                     </td>
                     <td className="py-2">
                       <Textarea
                         value={formDescricao}
                         onChange={(e) => setFormDescricao(e.target.value)}
                         className="text-sm min-h-24"
-                        placeholder="Digite a descrição da observação que será exibida no Guia Médico..."
+                        placeholder="Digite a observação que será exibida no Guia Médico..."
                       />
                     </td>
                   </tr>
@@ -849,7 +849,7 @@ export function ObservacoesPrestadores() {
                   </tr>
                   <tr>
                     <td className="py-2 pr-4 text-right text-sm font-medium">
-                      Título da vigência: <span className="text-red-600">*</span>
+                      Título da Observação: <span className="text-red-600">*</span>
                     </td>
                     <td className="py-2">
                       <Input
