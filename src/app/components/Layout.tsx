@@ -22,6 +22,7 @@ const menuItems: MenuItem[] = [
       { id: "tipo-atendimento-especialidade", label: "Tipo de Estabelecimento x Especialidade", path: "/tipo-atendimento-especialidade" },
       { id: "observacoes-prestadores", label: "Observações de Prestadores", path: "/observacoes-prestadores" },
       { id: "observacoes-prestador-rede", label: "Observações de Prestador x Rede", path: "/observacoes-prestador-rede" },
+      { id: "especialidades-sem-vinculo", label: "Especialidades sem Vínculo", path: "/especialidades-sem-vinculo" },
     ],
   },
 ];
