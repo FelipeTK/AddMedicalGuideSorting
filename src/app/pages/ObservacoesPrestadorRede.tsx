@@ -3,7 +3,7 @@ import { useNavigate } from "react-router";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { toast } from "sonner";
-import { History, Plus, Search, X, Trash2 } from "lucide-react";
+import { History, Plus, Search, X, Trash2, Upload, Download } from "lucide-react";
 import { useObservacoesPrestadorRede } from "./ObservacoesPrestadorRedeContext";
 import type {
   ModoSelecao,
@@ -39,6 +39,8 @@ export function ObservacoesPrestadorRede() {
   const [buscaPopupPrestador, setBuscaPopupPrestador] = useState("");
   const [destinoPopupRede, setDestinoPopupRede] = useState<"filtro" | "modal">("filtro");
   const [destinoPopupPrestador, setDestinoPopupPrestador] = useState<"filtro" | "modal">("filtro");
+
+  const [isModalImportOpen, setIsModalImportOpen] = useState(false);
 
   const observacoesAtivas = OBSERVACOES_MOCK.filter((item) => item.ativo);
 
@@ -236,6 +238,116 @@ export function ObservacoesPrestadorRede() {
     toast.success("Vínculo excluído com sucesso.");
   };
 
+  const exportarCSV = () => {
+    if (listaExibida.length === 0) {
+      toast.error("Não há dados para exportar.");
+      return;
+    }
+
+    const cabecalho = "ID do Vínculo,Cod Rede,Nome Rede,Cod Prestador,Nome Prestador,Cod Observação,Observação,Endereço\n";
+    const linhas = listaExibida.map((vinculo) => {
+      const codRede = REDES_MOCK.find(r => r.id === vinculo.redeId)?.codigo || "-";
+      const codPrestador = vinculo.prestadorCodigoExibicao === "Todos" ? "-" : vinculo.prestadorCodigoExibicao;
+      const nomePrestador = vinculo.prestadorNomeExibicao;
+      const codObservacao = vinculo.observacaoId;
+      const observacao = vinculo.observacaoDescricao;
+
+      return `${vinculo.id},${codRede},${vinculo.redeNome},${codPrestador},${nomePrestador},${codObservacao},"${observacao}",${vinculo.endereco}`;
+    }).join("\n");
+
+    const csvContent = cabecalho + linhas;
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    
+    link.setAttribute("href", url);
+    link.setAttribute("download", `vinculos_observacoes_${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = "hidden";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    toast.success("CSV exportado com sucesso!");
+  };
+
+  const handleImportarCSV = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const text = e.target?.result as string;
+      const linhas = text.split("\n").filter(linha => linha.trim());
+      
+      // Ignora o cabeçalho
+      const dadosLinhas = linhas.slice(1);
+      let importados = 0;
+      let erros = 0;
+
+      dadosLinhas.forEach((linha) => {
+        const colunas = linha.split(",").map(col => col.trim());
+        if (colunas.length < 3) return;
+
+        const [codRede, codPrestador, codObservacao] = colunas;
+
+        // Busca rede
+        const rede = REDES_MOCK.find(r => r.codigo === codRede);
+        // Busca prestador
+        const prestador = codPrestador === "-" || codPrestador === "" ? null : PRESTADORES_MOCK.find(p => p.codigo === codPrestador);
+        // Busca observação
+        const observacao = OBSERVACOES_MOCK.find(o => o.id === codObservacao);
+
+        if (!observacao) {
+          erros++;
+          return;
+        }
+
+        const novoVinculo: VinculoObservacao = {
+          id: `${Date.now()}-${importados}`,
+          redeId: rede?.id || null,
+          redeNome: rede?.nome || "Rede Regional",
+          prestadorId: prestador?.id || null,
+          prestadorCodigoExibicao: prestador?.codigo || "Todos",
+          prestadorNomeExibicao: prestador?.nome || "Todos",
+          observacaoId: observacao.id,
+          observacaoDescricao: observacao.descricao,
+          endereco: "Todos",
+          ativo: true,
+        };
+
+        // Verifica duplicados
+        const duplicado = vinculos.some(
+          (item) =>
+            item.redeId === novoVinculo.redeId &&
+            item.prestadorId === novoVinculo.prestadorId &&
+            item.observacaoId === novoVinculo.observacaoId &&
+            item.endereco === novoVinculo.endereco
+        );
+
+        if (!duplicado) {
+          setVinculos((prev) => [...prev, novoVinculo]);
+          registrarHistorico(
+            novoVinculo.prestadorNomeExibicao,
+            novoVinculo.observacaoDescricao,
+            novoVinculo.redeNome,
+            "Importação em Lote"
+          );
+          importados++;
+        }
+      });
+
+      if (importados > 0) {
+        toast.success(`${importados} vínculo(s) importado(s) com sucesso!`);
+      }
+      if (erros > 0) {
+        toast.warning(`${erros} linha(s) com erro ignorada(s).`);
+      }
+    };
+
+    reader.readAsText(file);
+    event.target.value = ""; // Limpa o input
+  };
+
   return (
     <div className="p-6">
       <div className="mb-4 text-sm text-gray-600">
@@ -406,6 +518,28 @@ export function ObservacoesPrestadorRede() {
       {/* Área de resultados - só exibe se há filtros aplicados */}
       {filtrarPor && (
         <>
+          <div className="flex justify-between items-center mb-4">
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                onClick={() => setIsModalImportOpen(true)}
+                className="bg-blue-600 hover:bg-blue-700 text-white h-8 px-4 text-sm"
+              >
+                <Upload className="w-4 h-4 mr-1" />
+                Importar CSV
+              </Button>
+              <Button
+                type="button"
+                onClick={exportarCSV}
+                disabled={listaExibida.length === 0}
+                className="bg-green-600 hover:bg-green-700 text-white h-8 px-4 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <Download className="w-4 h-4 mr-1" />
+                Exportar CSV
+              </Button>
+            </div>
+          </div>
+
           <div className="bg-gray-50 border border-gray-300 p-4 mb-4">
             <p className="text-sm font-semibold text-gray-800 mb-3 flex items-center gap-2">
               <Search className="w-4 h-4" />
@@ -726,6 +860,72 @@ export function ObservacoesPrestadorRede() {
                   </tbody>
                 </table>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isModalImportOpen && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white border-2 border-gray-400 shadow-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+            <div className="bg-[#008B8B] text-white px-4 py-3 flex items-center justify-between sticky top-0">
+              <h2 className="font-semibold">Importar Vínculos em Lote (CSV)</h2>
+              <button onClick={() => setIsModalImportOpen(false)} className="text-white hover:text-gray-200">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-4">
+              <div className="bg-blue-50 border border-blue-300 rounded p-4">
+                <h3 className="text-sm font-semibold text-blue-900 mb-2">Orientações para importação</h3>
+                <p className="text-sm text-blue-800 mb-3">
+                  Para importar vínculos em lote, você deve formatar seu arquivo CSV no seguinte formato:
+                </p>
+                
+                <div className="bg-white border border-gray-300 rounded p-3 mb-3">
+                  <p className="text-xs font-semibold text-gray-700 mb-2">Cabeçalho obrigatório (primeira linha):</p>
+                  <code className="block bg-gray-100 p-2 rounded text-xs font-mono text-gray-900">
+                    Cod Rede,Cod Prestador,Cod Observacao
+                  </code>
+                </div>
+
+                <div className="bg-white border border-gray-300 rounded p-3 mb-3">
+                  <p className="text-xs font-semibold text-gray-700 mb-2">Exemplo de dados:</p>
+                  <code className="block bg-gray-100 p-2 rounded text-xs font-mono text-gray-900 whitespace-pre">
+{`Cod Rede,Cod Prestador,Cod Observacao
+RR-001,PREST-123,OBS-001
+RR-002,PREST-456,OBS-002
+RR-001,-,OBS-003`}
+                  </code>
+                </div>
+
+                <ul className="text-sm text-blue-800 space-y-1 list-disc list-inside">
+                  <li>Use <strong>vírgula (,)</strong> como separador de colunas</li>
+                  <li>Para vincular a <strong>todos os prestadores</strong>, use <strong>"-"</strong> no campo Cod Prestador</li>
+                  <li>Certifique-se de que os códigos de Rede, Prestador e Observação existem no sistema</li>
+                  <li>Linhas com códigos inválidos serão ignoradas</li>
+                  <li>Vínculos duplicados não serão importados</li>
+                </ul>
+              </div>
+
+              <div className="border-t border-gray-300 pt-4">
+                <label htmlFor="file-import" className="block text-sm font-semibold text-gray-700 mb-2">
+                  Selecione o arquivo CSV para importação:
+                </label>
+                <input
+                  id="file-import"
+                  type="file"
+                  accept=".csv"
+                  onChange={handleImportarCSV}
+                  className="block w-full text-sm text-gray-900 border border-gray-300 rounded cursor-pointer bg-gray-50 focus:outline-none p-2"
+                />
+              </div>
+            </div>
+
+            <div className="bg-gray-100 px-6 py-3 flex justify-end gap-2 border-t border-gray-300 sticky bottom-0">
+              <Button onClick={() => setIsModalImportOpen(false)} className="bg-gray-500 hover:bg-gray-600 text-white h-8 px-4 text-sm">
+                Fechar
+              </Button>
             </div>
           </div>
         </div>
