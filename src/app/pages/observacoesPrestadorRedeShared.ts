@@ -13,6 +13,8 @@ export interface Rede {
 
 export interface Observacao {
   id: string;
+  /** Código de negócio da observação (ex.: importação CSV, grade de vínculos). */
+  codigo: string;
   titulo: string;
   descricao: string;
   dataInicio: Date | null;
@@ -75,6 +77,30 @@ export const PRESTADORES_MOCK: Prestador[] = [
   },
 ];
 
+/** Texto da observação vinculada ao prestador (exibição somente leitura na vigência TopSaude). */
+export const OBSERVACAO_TEXTO_POR_PRESTADOR_ID: Record<
+  string,
+  { titulo: string; descricao: string }
+> = {
+  "1": {
+    titulo: "Agendamento Prévio",
+    descricao:
+      "Atendimento preferencialmente com agendamento prévio. Consulte a unidade para disponibilidade de horários.",
+  },
+  "2": {
+    titulo: "Atendimento de Urgência",
+    descricao: "Atende apenas casos de urgência e emergência neste endereço.",
+  },
+  "3": {
+    titulo: "Estacionamento Disponível",
+    descricao: "Unidade com estacionamento para beneficiários. Sujeito à lotação do local.",
+  },
+  "4": {
+    titulo: "Pagamento com Cartão",
+    descricao: "Aceita cartão de crédito e débito nas unidades participantes.",
+  },
+};
+
 export const REDES_MOCK: Rede[] = [
   { id: "1", codigo: "123", nome: "Rede Regional" },
   { id: "2", codigo: "124", nome: "Rede Nacional" },
@@ -85,6 +111,7 @@ export const REDES_MOCK: Rede[] = [
 export const OBSERVACOES_MOCK: Observacao[] = [
   {
     id: "1",
+    codigo: "OBS-001",
     titulo: "Atendimento de Urgência",
     descricao: "Atendimento Urgencia e Emergencia",
     dataInicio: new Date("2026-01-01"),
@@ -93,6 +120,7 @@ export const OBSERVACOES_MOCK: Observacao[] = [
   },
   {
     id: "2",
+    codigo: "OBS-002",
     titulo: "Agendamento Prévio",
     descricao: "Atendimento com agendamento previo",
     dataInicio: new Date("2026-01-01"),
@@ -101,6 +129,7 @@ export const OBSERVACOES_MOCK: Observacao[] = [
   },
   {
     id: "3",
+    codigo: "OBS-003",
     titulo: "Estacionamento Disponível",
     descricao: "Unidade com estacionamento",
     dataInicio: new Date("2026-01-01"),
@@ -126,6 +155,29 @@ export const VINCULOS_INICIAIS: VinculoObservacao[] = [
     ativo: true,
   },
 ];
+
+export function codigoRedeDoVinculo(v: VinculoObservacao): string {
+  if (v.redeId) {
+    const r = REDES_MOCK.find((x) => x.id === v.redeId);
+    if (r) return r.codigo;
+  }
+  const porNome = REDES_MOCK.find((x) => x.nome === v.redeNome);
+  return porNome?.codigo ?? "-";
+}
+
+export function codigoObservacaoDoVinculo(v: VinculoObservacao): string {
+  return OBSERVACOES_MOCK.find((o) => o.id === v.observacaoId)?.codigo ?? v.observacaoId;
+}
+
+/** Índice 1-based do endereço no cadastro do prestador, ou texto quando não casar. */
+export function codEnderecoPrestadorDoVinculo(v: VinculoObservacao): string {
+  if (v.endereco === "Todos") return "Todos";
+  if (!v.prestadorId) return "-";
+  const p = PRESTADORES_MOCK.find((pr) => pr.id === v.prestadorId);
+  if (!p) return v.endereco;
+  const idx = p.enderecos.indexOf(v.endereco);
+  return idx >= 0 ? String(idx + 1) : v.endereco;
+}
 
 /** Critérios da busca principal (tela inicial), serializável para `location.state` */
 export type BuscaPrestadorRedeCriterio = {

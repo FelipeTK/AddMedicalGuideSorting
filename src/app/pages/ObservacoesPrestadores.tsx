@@ -5,7 +5,10 @@ import { Input } from "../components/ui/input";
 import { Textarea } from "../components/ui/textarea";
 import { toast } from "sonner";
 import { History, Search, Plus, Edit2, Trash2, X } from "lucide-react";
-import { PRESTADORES_MOCK } from "./observacoesPrestadorRedeShared";
+import {
+  OBSERVACAO_TEXTO_POR_PRESTADOR_ID,
+  PRESTADORES_MOCK,
+} from "./observacoesPrestadorRedeShared";
 
 interface Observacao {
   id: string;
@@ -20,6 +23,7 @@ interface Observacao {
 interface ObservacaoTopSaude {
   id: string;
   prestadorId: string;
+  prestadorCodigo: string;
   prestadorNome: string;
   titulo: string;
   dataInicio: Date | null;
@@ -312,6 +316,7 @@ export function ObservacoesPrestadores() {
             return {
               ...obs,
               prestadorId: formPrestadorId,
+              prestadorCodigo: prestador.codigo,
               prestadorNome: prestador.nome,
               titulo: formTituloTopSaude,
               dataInicio: formDataInicioTopSaude ? new Date(formDataInicioTopSaude) : null,
@@ -326,6 +331,7 @@ export function ObservacoesPrestadores() {
       const novaObservacao: ObservacaoTopSaude = {
         id: `${Date.now()}`,
         prestadorId: formPrestadorId,
+        prestadorCodigo: prestador.codigo,
         prestadorNome: prestador.nome,
         titulo: formTituloTopSaude,
         dataInicio: formDataInicioTopSaude ? new Date(formDataInicioTopSaude) : null,
@@ -436,10 +442,13 @@ export function ObservacoesPrestadores() {
       obs.descricao.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  // Apenas prestadores que têm observações vinculadas
-  const prestadoresComObservacao = PRESTADORES_MOCK.filter((prestador) =>
-    observacoes.some((obs) => obs.ativo)
+  const prestadoresComObservacao = PRESTADORES_MOCK.filter(
+    (prestador) => prestador.id in OBSERVACAO_TEXTO_POR_PRESTADOR_ID
   );
+
+  const observacaoVinculadaPrestadorSelecionado = formPrestadorId
+    ? OBSERVACAO_TEXTO_POR_PRESTADOR_ID[formPrestadorId]
+    : undefined;
 
   return (
     <div className="p-6">
@@ -589,7 +598,7 @@ export function ObservacoesPrestadores() {
             className="bg-[#006400] hover:bg-[#005000] text-white h-8 px-4 text-sm"
           >
             <Plus className="w-4 h-4 mr-1" />
-            Nova Observação TopSaude
+            Titulo e Vigência
           </Button>
         </div>
 
@@ -597,7 +606,8 @@ export function ObservacoesPrestadores() {
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-[#008B8B] text-white">
-                <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Prestador</th>
+                <th className="px-4 py-2 text-left font-semibold border-r border-gray-400 whitespace-nowrap">Código</th>
+                <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Nome do prestador</th>
                 <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Título</th>
                 <th className="px-4 py-2 text-center font-semibold border-r border-gray-400">Data Início</th>
                 <th className="px-4 py-2 text-center font-semibold border-r border-gray-400">Data Fim</th>
@@ -607,7 +617,7 @@ export function ObservacoesPrestadores() {
             <tbody>
               {observacoesTopSaude.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-gray-500">
+                  <td colSpan={6} className="px-4 py-8 text-center text-gray-500">
                     Nenhuma observação TopSaude cadastrada
                   </td>
                 </tr>
@@ -617,6 +627,9 @@ export function ObservacoesPrestadores() {
                     key={obs.id}
                     className={`${index % 2 === 0 ? "bg-white" : "bg-gray-50"} hover:bg-gray-100 border-b border-gray-200`}
                   >
+                    <td className="px-4 py-2 border-r border-gray-200 font-mono text-xs whitespace-nowrap">
+                      {obs.prestadorCodigo}
+                    </td>
                     <td className="px-4 py-2 border-r border-gray-200">{obs.prestadorNome}</td>
                     <td className="px-4 py-2 border-r border-gray-200 font-semibold">{obs.titulo}</td>
                     <td className="px-4 py-2 text-center border-r border-gray-200 text-xs">
@@ -771,7 +784,9 @@ export function ObservacoesPrestadores() {
             {/* Header do Modal */}
             <div className="bg-[#008B8B] text-white px-4 py-3 flex items-center justify-between">
               <h2 className="font-semibold">
-                {modoEdicaoTopSaude ? "Editar Observação TopSaude" : "Nova Observação TopSaude"}
+                {modoEdicaoTopSaude
+                  ? "Editar Título e Vigência da Observação"
+                  : "Adicionar Título e Vigência da Observação"}
               </h2>
               <button
                 onClick={fecharModalTopSaude}
@@ -803,20 +818,45 @@ export function ObservacoesPrestadores() {
                         ))}
                       </select>
                       <p className="text-xs text-gray-500 mt-1">
-                        Apenas prestadores com observações vinculadas
+                        Apenas prestadores com observação vinculada ao Guia Médico
                       </p>
                     </td>
                   </tr>
                   <tr>
+                    <td className="py-2 pr-4 text-right text-sm font-medium align-top">
+                      Observação do prestador:
+                    </td>
+                    <td className="py-2">
+                      {!formPrestadorId ? (
+                        <p className="text-sm text-gray-500">
+                          Selecione um prestador para exibir a observação vinculada.
+                        </p>
+                      ) : observacaoVinculadaPrestadorSelecionado ? (
+                        <div className="rounded border border-gray-200 bg-gray-50 p-3 text-sm space-y-2 select-none">
+                          <p className="font-semibold text-gray-900">
+                            {observacaoVinculadaPrestadorSelecionado.titulo}
+                          </p>
+                          <p className="text-gray-700 whitespace-pre-wrap">
+                            {observacaoVinculadaPrestadorSelecionado.descricao}
+                          </p>
+                        </div>
+                      ) : (
+                        <p className="text-sm text-amber-800">
+                          Nenhuma observação vinculada a este prestador.
+                        </p>
+                      )}
+                    </td>
+                  </tr>
+                  <tr>
                     <td className="py-2 pr-4 text-right text-sm font-medium">
-                      Título: <span className="text-red-600">*</span>
+                      Título da vigência: <span className="text-red-600">*</span>
                     </td>
                     <td className="py-2">
                       <Input
                         value={formTituloTopSaude}
                         onChange={(e) => setFormTituloTopSaude(e.target.value)}
                         className="text-sm h-8"
-                        placeholder="Título da observação..."
+                        placeholder="Título exibido na grade TopSaude..."
                       />
                     </td>
                   </tr>
