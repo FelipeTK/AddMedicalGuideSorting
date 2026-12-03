@@ -462,25 +462,6 @@ export function TipoAtendimentoEspecialidade() {
                 <tbody>
                   <tr>
                     <td className="py-2 pr-4 text-right text-sm font-medium w-1/3">
-                      Especialidade GME: <span className="text-red-600">*</span>
-                    </td>
-                    <td className="py-2">
-                      <select
-                        value={especialidadeSelecionada}
-                        onChange={(e) => setEspecialidadeSelecionada(e.target.value)}
-                        className="w-full h-9 text-sm border border-gray-300 rounded px-3"
-                      >
-                        <option value="">Selecione...</option>
-                        {especialidadesAtivas.map((esp) => (
-                          <option key={esp.id} value={esp.id}>
-                            {esp.codigo} - {esp.descricao}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="py-2 pr-4 text-right text-sm font-medium w-1/3">
                       Tipo de Estabelecimento GME: <span className="text-red-600">*</span>
                     </td>
                     <td className="py-2">
@@ -498,13 +479,32 @@ export function TipoAtendimentoEspecialidade() {
                       </select>
                     </td>
                   </tr>
+                  <tr>
+                    <td className="py-2 pr-4 text-right text-sm font-medium w-1/3">
+                      Especialidade GME: <span className="text-red-600">*</span>
+                    </td>
+                    <td className="py-2">
+                      <select
+                        value={especialidadeSelecionada}
+                        onChange={(e) => setEspecialidadeSelecionada(e.target.value)}
+                        className="w-full h-9 text-sm border border-gray-300 rounded px-3"
+                      >
+                        <option value="">Selecione...</option>
+                        {especialidadesAtivas.map((esp) => (
+                          <option key={esp.id} value={esp.id}>
+                            {esp.codigo} - {esp.descricao}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                  </tr>
                 </tbody>
               </table>
 
               <div className="mt-4 p-3 bg-yellow-50 border border-yellow-300 rounded">
                 <p className="text-xs text-yellow-800">
                   <strong>Atenção:</strong> Não será permitida a duplicidade de vínculo ativo para a mesma
-                  combinação de Especialidade GME e Tipo de Estabelecimento GME.
+                  combinação de Tipo de Estabelecimento GME e Especialidade GME.
                 </p>
               </div>
             </div>

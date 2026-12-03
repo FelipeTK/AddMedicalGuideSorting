@@ -5,29 +5,13 @@ import { Input } from "../components/ui/input";
 import { Textarea } from "../components/ui/textarea";
 import { toast } from "sonner";
 import { History, Search, Plus, Edit2, Trash2, X } from "lucide-react";
-import {
-  OBSERVACAO_TEXTO_POR_PRESTADOR_ID,
-  PRESTADORES_MOCK,
-} from "./observacoesPrestadorRedeShared";
 
 interface Observacao {
   id: string;
   titulo: string;
   descricao: string;
-  dataInicio: Date | null;
-  dataFim: Date | null;
   ativo: boolean;
   dataExclusao: Date | null;
-}
-
-interface ObservacaoTopSaude {
-  id: string;
-  prestadorId: string;
-  prestadorCodigo: string;
-  prestadorNome: string;
-  titulo: string;
-  dataInicio: Date | null;
-  dataFim: Date | null;
 }
 
 interface HistoricoAlteracao {
@@ -47,8 +31,6 @@ const OBSERVACOES_MOCK: Observacao[] = [
     id: "1",
     titulo: "Agendamento Prévio",
     descricao: "Atendimento preferencialmente com agendamento prévio",
-    dataInicio: new Date("2026-01-01"),
-    dataFim: new Date("2026-12-31"),
     ativo: true,
     dataExclusao: null
   },
@@ -56,8 +38,6 @@ const OBSERVACOES_MOCK: Observacao[] = [
     id: "2",
     titulo: "Estacionamento Disponível",
     descricao: "Possui estacionamento no local",
-    dataInicio: new Date("2026-01-01"),
-    dataFim: null,
     ativo: true,
     dataExclusao: null
   },
@@ -65,8 +45,6 @@ const OBSERVACOES_MOCK: Observacao[] = [
     id: "3",
     titulo: "Atendimento de Urgência",
     descricao: "Atende apenas casos de urgência e emergência",
-    dataInicio: new Date("2026-01-01"),
-    dataFim: new Date("2026-06-30"),
     ativo: true,
     dataExclusao: null
   },
@@ -74,8 +52,6 @@ const OBSERVACOES_MOCK: Observacao[] = [
     id: "4",
     titulo: "Atendimento Suspenso",
     descricao: "Atendimento suspenso temporariamente",
-    dataInicio: new Date("2026-02-01"),
-    dataFim: new Date("2026-02-28"),
     ativo: false,
     dataExclusao: new Date("2026-02-15T10:30:00")
   },
@@ -83,8 +59,6 @@ const OBSERVACOES_MOCK: Observacao[] = [
     id: "5",
     titulo: "Pagamento com Cartão",
     descricao: "Aceita cartão de crédito e débito",
-    dataInicio: new Date("2026-01-01"),
-    dataFim: null,
     ativo: true,
     dataExclusao: null
   },
@@ -93,27 +67,15 @@ const OBSERVACOES_MOCK: Observacao[] = [
 export function ObservacoesPrestadores() {
   const navigate = useNavigate();
   const [observacoes, setObservacoes] = useState<Observacao[]>(OBSERVACOES_MOCK);
-  const [observacoesTopSaude, setObservacoesTopSaude] = useState<ObservacaoTopSaude[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isModalTopSaudeOpen, setIsModalTopSaudeOpen] = useState(false);
   const [modoEdicao, setModoEdicao] = useState(false);
-  const [modoEdicaoTopSaude, setModoEdicaoTopSaude] = useState(false);
   const [observacaoEditando, setObservacaoEditando] = useState<Observacao | null>(null);
-  const [observacaoTopSaudeEditando, setObservacaoTopSaudeEditando] = useState<ObservacaoTopSaude | null>(null);
 
   // Campos do formulário Observações
   const [formTitulo, setFormTitulo] = useState("");
   const [formDescricao, setFormDescricao] = useState("");
-  const [formDataInicio, setFormDataInicio] = useState("");
-  const [formDataFim, setFormDataFim] = useState("");
   const [formAtivo, setFormAtivo] = useState(true);
-
-  // Campos do formulário TopSaude
-  const [formPrestadorId, setFormPrestadorId] = useState("");
-  const [formTituloTopSaude, setFormTituloTopSaude] = useState("");
-  const [formDataInicioTopSaude, setFormDataInicioTopSaude] = useState("");
-  const [formDataFimTopSaude, setFormDataFimTopSaude] = useState("");
 
   const registrarHistorico = (
     observacaoId: string,
@@ -147,8 +109,6 @@ export function ObservacoesPrestadores() {
     setObservacaoEditando(null);
     setFormTitulo("");
     setFormDescricao("");
-    setFormDataInicio("");
-    setFormDataFim("");
     setFormAtivo(true);
     setIsModalOpen(true);
   };
@@ -158,8 +118,6 @@ export function ObservacoesPrestadores() {
     setObservacaoEditando(observacao);
     setFormTitulo(observacao.titulo);
     setFormDescricao(observacao.descricao);
-    setFormDataInicio(observacao.dataInicio ? observacao.dataInicio.toISOString().split('T')[0] : "");
-    setFormDataFim(observacao.dataFim ? observacao.dataFim.toISOString().split('T')[0] : "");
     setFormAtivo(observacao.ativo);
     setIsModalOpen(true);
   };
@@ -169,38 +127,7 @@ export function ObservacoesPrestadores() {
     setObservacaoEditando(null);
     setFormTitulo("");
     setFormDescricao("");
-    setFormDataInicio("");
-    setFormDataFim("");
     setFormAtivo(true);
-  };
-
-  const abrirModalNovoTopSaude = () => {
-    setModoEdicaoTopSaude(false);
-    setObservacaoTopSaudeEditando(null);
-    setFormPrestadorId("");
-    setFormTituloTopSaude("");
-    setFormDataInicioTopSaude("");
-    setFormDataFimTopSaude("");
-    setIsModalTopSaudeOpen(true);
-  };
-
-  const abrirModalEdicaoTopSaude = (obs: ObservacaoTopSaude) => {
-    setModoEdicaoTopSaude(true);
-    setObservacaoTopSaudeEditando(obs);
-    setFormPrestadorId(obs.prestadorId);
-    setFormTituloTopSaude(obs.titulo);
-    setFormDataInicioTopSaude(obs.dataInicio ? obs.dataInicio.toISOString().split('T')[0] : "");
-    setFormDataFimTopSaude(obs.dataFim ? obs.dataFim.toISOString().split('T')[0] : "");
-    setIsModalTopSaudeOpen(true);
-  };
-
-  const fecharModalTopSaude = () => {
-    setIsModalTopSaudeOpen(false);
-    setObservacaoTopSaudeEditando(null);
-    setFormPrestadorId("");
-    setFormTituloTopSaude("");
-    setFormDataInicioTopSaude("");
-    setFormDataFimTopSaude("");
   };
 
   const handleSalvar = () => {
@@ -258,8 +185,6 @@ export function ObservacoesPrestadores() {
               ...obs,
               titulo: formTitulo,
               descricao: formDescricao,
-              dataInicio: formDataInicio ? new Date(formDataInicio) : null,
-              dataFim: formDataFim ? new Date(formDataFim) : null,
               ativo: formAtivo,
               dataExclusao: formAtivo ? null : (obs.ativo ? new Date() : obs.dataExclusao),
             };
@@ -274,8 +199,6 @@ export function ObservacoesPrestadores() {
         id: `${Date.now()}`,
         titulo: formTitulo,
         descricao: formDescricao,
-        dataInicio: formDataInicio ? new Date(formDataInicio) : null,
-        dataFim: formDataFim ? new Date(formDataFim) : null,
         ativo: formAtivo,
         dataExclusao: formAtivo ? null : new Date(),
       };
@@ -291,57 +214,6 @@ export function ObservacoesPrestadores() {
     }
 
     fecharModal();
-  };
-
-  const handleSalvarTopSaude = () => {
-    if (!formPrestadorId) {
-      toast.error("Selecione um prestador!");
-      return;
-    }
-    if (!formTituloTopSaude.trim()) {
-      toast.error("Título é obrigatório!");
-      return;
-    }
-
-    const prestador = PRESTADORES_MOCK.find(p => p.id === formPrestadorId);
-    if (!prestador) {
-      toast.error("Prestador não encontrado!");
-      return;
-    }
-
-    if (modoEdicaoTopSaude && observacaoTopSaudeEditando) {
-      setObservacoesTopSaude((prev) =>
-        prev.map((obs) => {
-          if (obs.id === observacaoTopSaudeEditando.id) {
-            return {
-              ...obs,
-              prestadorId: formPrestadorId,
-              prestadorCodigo: prestador.codigo,
-              prestadorNome: prestador.nome,
-              titulo: formTituloTopSaude,
-              dataInicio: formDataInicioTopSaude ? new Date(formDataInicioTopSaude) : null,
-              dataFim: formDataFimTopSaude ? new Date(formDataFimTopSaude) : null,
-            };
-          }
-          return obs;
-        })
-      );
-      toast.success("Observação TopSaude atualizada com sucesso!");
-    } else {
-      const novaObservacao: ObservacaoTopSaude = {
-        id: `${Date.now()}`,
-        prestadorId: formPrestadorId,
-        prestadorCodigo: prestador.codigo,
-        prestadorNome: prestador.nome,
-        titulo: formTituloTopSaude,
-        dataInicio: formDataInicioTopSaude ? new Date(formDataInicioTopSaude) : null,
-        dataFim: formDataFimTopSaude ? new Date(formDataFimTopSaude) : null,
-      };
-      setObservacoesTopSaude((prev) => [...prev, novaObservacao]);
-      toast.success("Observação TopSaude cadastrada com sucesso!");
-    }
-
-    fecharModalTopSaude();
   };
 
   const handleInativar = (observacao: Observacao) => {
@@ -409,13 +281,6 @@ export function ObservacoesPrestadores() {
     }
   };
 
-  const handleExcluirTopSaude = (obs: ObservacaoTopSaude) => {
-    if (confirm(`Deseja realmente excluir a observação "${obs.titulo}"?`)) {
-      setObservacoesTopSaude((prev) => prev.filter((item) => item.id !== obs.id));
-      toast.success("Observação TopSaude excluída com sucesso!");
-    }
-  };
-
   const formatarDataHora = (data: Date): string => {
     return new Intl.DateTimeFormat("pt-BR", {
       day: "2-digit",
@@ -427,28 +292,11 @@ export function ObservacoesPrestadores() {
     }).format(data);
   };
 
-  const formatarData = (data: Date | null): string => {
-    if (!data) return "-";
-    return new Intl.DateTimeFormat("pt-BR", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-    }).format(data);
-  };
-
   const observacoesFiltradas = observacoes.filter(
     (obs) =>
       obs.titulo.toLowerCase().includes(searchTerm.toLowerCase()) ||
       obs.descricao.toLowerCase().includes(searchTerm.toLowerCase())
   );
-
-  const prestadoresComObservacao = PRESTADORES_MOCK.filter(
-    (prestador) => prestador.id in OBSERVACAO_TEXTO_POR_PRESTADOR_ID
-  );
-
-  const observacaoVinculadaPrestadorSelecionado = formPrestadorId
-    ? OBSERVACAO_TEXTO_POR_PRESTADOR_ID[formPrestadorId]
-    : undefined;
 
   return (
     <div className="p-6">
@@ -510,8 +358,6 @@ export function ObservacoesPrestadores() {
               <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">ID</th>
               <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Título</th>
               <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Observação</th>
-              <th className="px-4 py-2 text-center font-semibold border-r border-gray-400">Data Início</th>
-              <th className="px-4 py-2 text-center font-semibold border-r border-gray-400">Data Fim</th>
               <th className="px-4 py-2 text-center font-semibold border-r border-gray-400">Status</th>
               <th className="px-4 py-2 text-center font-semibold">Ações</th>
             </tr>
@@ -519,7 +365,7 @@ export function ObservacoesPrestadores() {
           <tbody>
             {observacoesFiltradas.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-gray-500">
+                <td colSpan={5} className="px-4 py-8 text-center text-gray-500">
                   Nenhuma observação encontrada
                 </td>
               </tr>
@@ -534,12 +380,6 @@ export function ObservacoesPrestadores() {
                   </td>
                   <td className="px-4 py-2 border-r border-gray-200 font-semibold">{observacao.titulo}</td>
                   <td className="px-4 py-2 border-r border-gray-200">{observacao.descricao}</td>
-                  <td className="px-4 py-2 text-center border-r border-gray-200 text-xs">
-                    {formatarData(observacao.dataInicio)}
-                  </td>
-                  <td className="px-4 py-2 text-center border-r border-gray-200 text-xs">
-                    {formatarData(observacao.dataFim)}
-                  </td>
                   <td className="px-4 py-2 text-center border-r border-gray-200">
                     <span
                       className={`px-2 py-1 rounded text-xs font-semibold ${
@@ -585,83 +425,6 @@ export function ObservacoesPrestadores() {
             )}
           </tbody>
         </table>
-      </div>
-
-      {/* Seção Observações de Prestadores TopSaude */}
-      <div className="border-t-4 border-[#008B8B] pt-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-          <h2 className="text-2xl font-bold text-[#008B8B]">
-            Observações de Prestadores TopSaude
-          </h2>
-          <Button
-            onClick={abrirModalNovoTopSaude}
-            className="bg-[#006400] hover:bg-[#005000] text-white h-8 px-4 text-sm"
-          >
-            <Plus className="w-4 h-4 mr-1" />
-            Titulo e Vigência
-          </Button>
-        </div>
-
-        <div className="bg-white border border-gray-300 overflow-hidden mb-6">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-[#008B8B] text-white">
-                <th className="px-4 py-2 text-left font-semibold border-r border-gray-400 whitespace-nowrap">Código</th>
-                <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Nome do prestador</th>
-                <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Título</th>
-                <th className="px-4 py-2 text-center font-semibold border-r border-gray-400">Data Início</th>
-                <th className="px-4 py-2 text-center font-semibold border-r border-gray-400">Data Fim</th>
-                <th className="px-4 py-2 text-center font-semibold">Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {observacoesTopSaude.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-gray-500">
-                    Nenhuma observação TopSaude cadastrada
-                  </td>
-                </tr>
-              ) : (
-                observacoesTopSaude.map((obs, index) => (
-                  <tr
-                    key={obs.id}
-                    className={`${index % 2 === 0 ? "bg-white" : "bg-gray-50"} hover:bg-gray-100 border-b border-gray-200`}
-                  >
-                    <td className="px-4 py-2 border-r border-gray-200 font-mono text-xs whitespace-nowrap">
-                      {obs.prestadorCodigo}
-                    </td>
-                    <td className="px-4 py-2 border-r border-gray-200">{obs.prestadorNome}</td>
-                    <td className="px-4 py-2 border-r border-gray-200 font-semibold">{obs.titulo}</td>
-                    <td className="px-4 py-2 text-center border-r border-gray-200 text-xs">
-                      {formatarData(obs.dataInicio)}
-                    </td>
-                    <td className="px-4 py-2 text-center border-r border-gray-200 text-xs">
-                      {formatarData(obs.dataFim)}
-                    </td>
-                    <td className="px-4 py-2 text-center">
-                      <div className="flex items-center justify-center gap-2">
-                        <button
-                          onClick={() => abrirModalEdicaoTopSaude(obs)}
-                          className="text-blue-600 hover:text-blue-800 p-1"
-                          title="Editar"
-                        >
-                          <Edit2 className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleExcluirTopSaude(obs)}
-                          className="text-red-600 hover:text-red-800 p-1"
-                          title="Excluir"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
       </div>
 
       {/* Modal de Cadastro/Edição Observações */}
@@ -712,32 +475,6 @@ export function ObservacoesPrestadores() {
                     </td>
                   </tr>
                   <tr>
-                    <td className="py-2 pr-4 text-right text-sm font-medium">
-                      Data Início:
-                    </td>
-                    <td className="py-2">
-                      <Input
-                        type="date"
-                        value={formDataInicio}
-                        onChange={(e) => setFormDataInicio(e.target.value)}
-                        className="text-sm h-8 max-w-xs"
-                      />
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="py-2 pr-4 text-right text-sm font-medium">
-                      Data Fim:
-                    </td>
-                    <td className="py-2">
-                      <Input
-                        type="date"
-                        value={formDataFim}
-                        onChange={(e) => setFormDataFim(e.target.value)}
-                        className="text-sm h-8 max-w-xs"
-                      />
-                    </td>
-                  </tr>
-                  <tr>
                     <td className="py-2 pr-4 text-right text-sm font-medium">Status:</td>
                     <td className="py-2">
                       <label className="flex items-center gap-2">
@@ -768,138 +505,6 @@ export function ObservacoesPrestadores() {
               </Button>
               <Button
                 onClick={handleSalvar}
-                className="bg-[#006400] hover:bg-[#005000] text-white h-8 px-4 text-sm"
-              >
-                Salvar
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Modal de Cadastro/Edição TopSaude */}
-      {isModalTopSaudeOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white border-2 border-gray-400 shadow-lg w-full max-w-2xl">
-            {/* Header do Modal */}
-            <div className="bg-[#008B8B] text-white px-4 py-3 flex items-center justify-between">
-              <h2 className="font-semibold">
-                {modoEdicaoTopSaude
-                  ? "Editar Título e Vigência da Observação"
-                  : "Adicionar Título e Vigência da Observação"}
-              </h2>
-              <button
-                onClick={fecharModalTopSaude}
-                className="text-white hover:text-gray-200"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Corpo do Modal */}
-            <div className="p-6">
-              <table className="w-full">
-                <tbody>
-                  <tr>
-                    <td className="py-2 pr-4 text-right text-sm font-medium w-1/3">
-                      Prestador: <span className="text-red-600">*</span>
-                    </td>
-                    <td className="py-2">
-                      <select
-                        value={formPrestadorId}
-                        onChange={(e) => setFormPrestadorId(e.target.value)}
-                        className="w-full h-9 text-sm border border-gray-300 rounded px-3"
-                      >
-                        <option value="">Selecione um prestador...</option>
-                        {prestadoresComObservacao.map((prestador) => (
-                          <option key={prestador.id} value={prestador.id}>
-                            {prestador.codigo} - {prestador.nome}
-                          </option>
-                        ))}
-                      </select>
-                      <p className="text-xs text-gray-500 mt-1">
-                        Apenas prestadores com observação vinculada ao Guia Médico
-                      </p>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="py-2 pr-4 text-right text-sm font-medium align-top">
-                      Observação do prestador:
-                    </td>
-                    <td className="py-2">
-                      {!formPrestadorId ? (
-                        <p className="text-sm text-gray-500">
-                          Selecione um prestador para exibir a observação vinculada.
-                        </p>
-                      ) : observacaoVinculadaPrestadorSelecionado ? (
-                        <div className="rounded border border-gray-200 bg-gray-50 p-3 text-sm space-y-2 select-none">
-                          <p className="font-semibold text-gray-900">
-                            {observacaoVinculadaPrestadorSelecionado.titulo}
-                          </p>
-                          <p className="text-gray-700 whitespace-pre-wrap">
-                            {observacaoVinculadaPrestadorSelecionado.descricao}
-                          </p>
-                        </div>
-                      ) : (
-                        <p className="text-sm text-amber-800">
-                          Nenhuma observação vinculada a este prestador.
-                        </p>
-                      )}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="py-2 pr-4 text-right text-sm font-medium">
-                      Título da Observação: <span className="text-red-600">*</span>
-                    </td>
-                    <td className="py-2">
-                      <Input
-                        value={formTituloTopSaude}
-                        onChange={(e) => setFormTituloTopSaude(e.target.value)}
-                        className="text-sm h-8"
-                        placeholder="Título exibido na grade TopSaude..."
-                      />
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="py-2 pr-4 text-right text-sm font-medium">
-                      Data Início:
-                    </td>
-                    <td className="py-2">
-                      <Input
-                        type="date"
-                        value={formDataInicioTopSaude}
-                        onChange={(e) => setFormDataInicioTopSaude(e.target.value)}
-                        className="text-sm h-8 max-w-xs"
-                      />
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="py-2 pr-4 text-right text-sm font-medium">
-                      Data Fim:
-                    </td>
-                    <td className="py-2">
-                      <Input
-                        type="date"
-                        value={formDataFimTopSaude}
-                        onChange={(e) => setFormDataFimTopSaude(e.target.value)}
-                        className="text-sm h-8 max-w-xs"
-                      />
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            {/* Footer do Modal */}
-            <div className="bg-gray-100 px-6 py-3 flex justify-end gap-2 border-t border-gray-300">
-              <Button
-                onClick={fecharModalTopSaude}
-                className="bg-gray-500 hover:bg-gray-600 text-white h-8 px-4 text-sm"
-              >
-                Cancelar
-              </Button>
-              <Button
-                onClick={handleSalvarTopSaude}
                 className="bg-[#006400] hover:bg-[#005000] text-white h-8 px-4 text-sm"
               >
                 Salvar

@@ -338,12 +338,12 @@ export function DefinicaoRaioGuiaMedico() {
       {/* Breadcrumb */}
       <div className="mb-4 text-sm text-gray-600">
         TOP Saúde V12 &gt; Gestão Prestador &gt; Regras do Guia Médico &gt;{" "}
-        <span className="font-semibold text-black">Definição do Raio no Guia Médico</span>
+        <span className="font-semibold text-black">Definição do Raio de Abrangência</span>
       </div>
 
       {/* Título */}
       <h1 className="text-2xl font-bold mb-6 text-[#008B8B]">
-        Definição do Raio no Guia Médico
+        Definição do Raio de Abrangência
       </h1>
 
       {/* Raio Padrão */}
