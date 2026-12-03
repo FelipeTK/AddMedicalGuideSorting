@@ -24,7 +24,8 @@ type TipoVinculo =
   | "grupo_servico_top"
   | "especialidade_ptu_tabela_a"
   | "grupo_servicos_ptu_tabela_h"
-  | "area_atuacao_ptu_tabela_l";
+  | "area_atuacao_ptu_tabela_l"
+  | "perfil_assistencial_ptu_tabela_r";
 
 interface Vinculo {
   id: string;
@@ -101,6 +102,13 @@ const AREAS_ATUACAO_PTU_TABELA_L_MOCK: ItemCatalogo[] = [
   { id: "l3", codigo: "L003", descricao: "Pediatria" },
 ];
 
+/** Mock: Perfil Assistencial PTU */
+const PERFIL_ASSISTENCIAL_PTU_TABELA_R_MOCK: ItemCatalogo[] = [
+  { id: "r1", codigo: "R001", descricao: "Perfil Ambulatorial" },
+  { id: "r2", codigo: "R002", descricao: "Perfil Hospitalar" },
+  { id: "r3", codigo: "R003", descricao: "Perfil de Urgência" },
+];
+
 const TIPO_VINCULO_CONFIG: Record<TipoVinculo, { rede: RedeCategoria; label: string }> = {
   especialidade_top: {
     rede: "direta",
@@ -126,6 +134,10 @@ const TIPO_VINCULO_CONFIG: Record<TipoVinculo, { rede: RedeCategoria; label: str
     rede: "indireta",
     label: "Área de Atuação CFM/PTU",
   },
+  perfil_assistencial_ptu_tabela_r: {
+    rede: "indireta",
+    label: "Perfil Assistencial PTU",
+  },
 };
 
 export function VinculacaoEspecialidade() {
@@ -135,7 +147,8 @@ export function VinculacaoEspecialidade() {
   const [historicoExpanded, setHistoricoExpanded] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [tipoVinculoModal, setTipoVinculoModal] = useState<TipoVinculo>("especialidade_top");
-  const [itemSelecionado, setItemSelecionado] = useState<string>("");
+  /** IDs dos registros selecionados no modal (um ou mais por operação) */
+  const [itensSelecionadosIds, setItensSelecionadosIds] = useState<string[]>([]);
 
   const registrarHistorico = (
     especialidadeGME: string,
@@ -175,13 +188,19 @@ export function VinculacaoEspecialidade() {
       return;
     }
     setTipoVinculoModal(tipo);
-    setItemSelecionado("");
+    setItensSelecionadosIds([]);
     setIsModalOpen(true);
   };
 
   const fecharModal = () => {
     setIsModalOpen(false);
-    setItemSelecionado("");
+    setItensSelecionadosIds([]);
+  };
+
+  const toggleItemSelecionado = (itemId: string) => {
+    setItensSelecionadosIds((prev) =>
+      prev.includes(itemId) ? prev.filter((id) => id !== itemId) : [...prev, itemId]
+    );
   };
 
   const getItensDisponiveis = (tipo: TipoVinculo): ItemCatalogo[] => {
@@ -198,10 +217,19 @@ export function VinculacaoEspecialidade() {
         return GRUPOS_SERVICOS_PTU_TABELA_H_MOCK;
       case "area_atuacao_ptu_tabela_l":
         return AREAS_ATUACAO_PTU_TABELA_L_MOCK;
+      case "perfil_assistencial_ptu_tabela_r":
+        return PERFIL_ASSISTENCIAL_PTU_TABELA_R_MOCK;
       default:
         return [];
     }
   };
+
+  const selecionarTodosItensModal = () => {
+    const ids = getItensDisponiveis(tipoVinculoModal).map((i) => i.id);
+    setItensSelecionadosIds(ids);
+  };
+
+  const limparSelecaoModal = () => setItensSelecionadosIds([]);
 
   const resolverItem = (
     tipo: TipoVinculo,
@@ -212,53 +240,71 @@ export function VinculacaoEspecialidade() {
   };
 
   const adicionarVinculo = () => {
-    if (!itemSelecionado) {
-      toast.error("Selecione um item para vincular!");
-      return;
-    }
-
-    const vinculoExistente = vinculos.find(
-      (v) =>
-        v.especialidadeGMEId === especialidadeSelecionada &&
-        v.tipoVinculo === tipoVinculoModal &&
-        v.vinculoId === itemSelecionado
-    );
-
-    if (vinculoExistente) {
-      toast.error("Este vínculo já existe!");
-      return;
-    }
-
-    const dados = resolverItem(tipoVinculoModal, itemSelecionado);
-    if (!dados) {
-      toast.error("Item inválido.");
+    if (itensSelecionadosIds.length === 0) {
+      toast.error("Selecione um ou mais registros da tabela.");
       return;
     }
 
     const cfg = TIPO_VINCULO_CONFIG[tipoVinculoModal];
-    const novoVinculo: Vinculo = {
-      id: `${Date.now()}`,
-      especialidadeGMEId: especialidadeSelecionada,
-      redeCategoria: cfg.rede,
-      tipoVinculo: tipoVinculoModal,
-      vinculoId: itemSelecionado,
-      vinculoCodigo: dados.codigo,
-      vinculoDescricao: dados.descricao,
-      ativo: true,
-    };
+    const novosVinculos: Vinculo[] = [];
+    let duplicados = 0;
 
-    setVinculos((prev) => [...prev, novoVinculo]);
+    itensSelecionadosIds.forEach((itemId, idx) => {
+      const jaExiste = vinculos.some(
+        (v) =>
+          v.especialidadeGMEId === especialidadeSelecionada &&
+          v.tipoVinculo === tipoVinculoModal &&
+          v.vinculoId === itemId
+      );
+      if (jaExiste) {
+        duplicados++;
+        return;
+      }
 
-    registrarHistorico(
-      getEspecialidadeGMENome(especialidadeSelecionada),
-      getTipoVinculoLabel(tipoVinculoModal),
-      `${dados.codigo} - ${dados.descricao}`,
-      "Inclusão",
-      "-",
-      "Vínculo criado (Ativo)"
+      const dados = resolverItem(tipoVinculoModal, itemId);
+      if (!dados) return;
+
+      novosVinculos.push({
+        id: `${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 9)}`,
+        especialidadeGMEId: especialidadeSelecionada,
+        redeCategoria: cfg.rede,
+        tipoVinculo: tipoVinculoModal,
+        vinculoId: itemId,
+        vinculoCodigo: dados.codigo,
+        vinculoDescricao: dados.descricao,
+        ativo: true,
+      });
+    });
+
+    if (novosVinculos.length === 0) {
+      toast.error(
+        duplicados > 0
+          ? "Todos os registros selecionados já estão vinculados."
+          : "Nenhum registro válido para vincular."
+      );
+      return;
+    }
+
+    novosVinculos.forEach((nv) => {
+      registrarHistorico(
+        getEspecialidadeGMENome(especialidadeSelecionada),
+        getTipoVinculoLabel(tipoVinculoModal),
+        `${nv.vinculoCodigo} - ${nv.vinculoDescricao}`,
+        "Inclusão",
+        "-",
+        "Vínculo criado (Ativo)"
+      );
+    });
+
+    setVinculos((prev) => [...prev, ...novosVinculos]);
+    toast.success(
+      novosVinculos.length === 1
+        ? "Vínculo adicionado com sucesso!"
+        : `${novosVinculos.length} vínculos adicionados com sucesso!`
     );
-
-    toast.success("Vínculo adicionado com sucesso!");
+    if (duplicados > 0) {
+      toast.warning(`${duplicados} registro(s) ignorado(s) por já estarem vinculados.`);
+    }
     fecharModal();
   };
 
@@ -412,6 +458,14 @@ export function VinculacaoEspecialidade() {
                   >
                     <Plus className="w-4 h-4 mr-1" />
                     Área de Atuação CFM/PTU
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={() => abrirModal("perfil_assistencial_ptu_tabela_r")}
+                    className="bg-[#006400] hover:bg-[#005000] text-white h-8 px-3 text-sm"
+                  >
+                    <Plus className="w-4 h-4 mr-1" />
+                    Perfil Assistencial PTU
                   </Button>
                 </div>
               </div>
@@ -586,30 +640,55 @@ export function VinculacaoEspecialidade() {
             </div>
 
             <div className="p-6">
-              <table className="w-full">
-                <tbody>
-                  <tr>
-                    <td className="py-2 pr-4 text-right text-sm font-medium w-1/3 align-top">
-                      {getTipoVinculoLabel(tipoVinculoModal)}:{" "}
-                      <span className="text-red-600">*</span>
-                    </td>
-                    <td className="py-2">
-                      <select
-                        value={itemSelecionado}
-                        onChange={(e) => setItemSelecionado(e.target.value)}
-                        className="w-full h-9 text-sm border border-gray-300 rounded px-3"
-                      >
-                        <option value="">Selecione...</option>
-                        {getItensDisponiveis(tipoVinculoModal).map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {item.codigo} - {item.descricao}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+              <p className="text-sm text-gray-700 mb-4">
+                <span className="font-medium">{getTipoVinculoLabel(tipoVinculoModal)}</span>
+                <span className="text-red-600"> *</span>
+                <span className="text-gray-600">
+                  {" "}
+                  — Selecione um ou mais registros da tabela correspondente para associar à
+                  Especialidade GME.
+                </span>
+              </p>
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                <button
+                  type="button"
+                  onClick={selecionarTodosItensModal}
+                  className="text-xs text-[#008B8B] underline hover:no-underline font-medium"
+                >
+                  Selecionar todos
+                </button>
+                <span className="text-gray-300">|</span>
+                <button
+                  type="button"
+                  onClick={limparSelecaoModal}
+                  className="text-xs text-gray-600 underline hover:no-underline"
+                >
+                  Limpar seleção
+                </button>
+                <span className="text-xs text-gray-500 ml-auto">
+                  {itensSelecionadosIds.length} selecionado(s)
+                </span>
+              </div>
+              <div className="border border-gray-300 rounded bg-white max-h-48 overflow-y-auto p-2">
+                {getItensDisponiveis(tipoVinculoModal).map((item) => (
+                  <label
+                    key={item.id}
+                    className="flex items-center gap-2 py-1.5 px-2 hover:bg-gray-50 rounded cursor-pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={itensSelecionadosIds.includes(item.id)}
+                      onChange={() => toggleItemSelecionado(item.id)}
+                      className="w-4 h-4 shrink-0"
+                    />
+                    <span className="text-sm">
+                      <span className="font-semibold">{item.codigo}</span>
+                      {" — "}
+                      {item.descricao}
+                    </span>
+                  </label>
+                ))}
+              </div>
             </div>
 
             <div className="bg-gray-100 px-6 py-3 flex justify-end gap-2 border-t border-gray-300">
@@ -625,7 +704,7 @@ export function VinculacaoEspecialidade() {
                 onClick={adicionarVinculo}
                 className="bg-[#006400] hover:bg-[#005000] text-white h-8 px-4 text-sm"
               >
-                Adicionar
+                Adicionar vínculo(s)
               </Button>
             </div>
           </div>
