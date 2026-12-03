@@ -404,7 +404,7 @@ export function ObservacoesPrestadorRede() {
               className="w-full h-8 text-sm border border-gray-300 rounded px-2 bg-white"
             >
               <option value="todos">Todos</option>
-              <option value="especifico">Prestador específico</option>
+              <option value="especifico">Buscar Prestador</option>
             </select>
             {modoFiltroPrestador === "especifico" && (
               <div className="flex gap-2">
@@ -566,7 +566,7 @@ export function ObservacoesPrestadorRede() {
                   className="w-full h-8 text-sm border border-gray-300 rounded px-2 bg-white mb-2"
                 >
                   <option value="todos">Todas as redes</option>
-                  <option value="especifico">Rede específica</option>
+                  <option value="especifico">Buscar Rede</option>
                 </select>
                 {tipoVinculoRede === "especifico" && (
                   <div className="flex gap-2">
@@ -622,19 +622,29 @@ export function ObservacoesPrestadorRede() {
                         Pesquisar Prestador
                       </Button>
                     </div>
-                    <select
-                      value={enderecoSelecionado}
-                      onChange={(e) => setEnderecoSelecionado(e.target.value)}
-                      disabled={!prestadorSelecionadoModal}
-                      className="w-full h-8 text-sm border border-gray-300 rounded px-2 disabled:bg-gray-100"
-                    >
-                      <option value="todos">Todos os endereços</option>
-                      {(prestadorSelecionadoModal?.enderecos ?? []).map((endereco) => (
-                        <option key={endereco} value={endereco}>
-                          {endereco}
-                        </option>
-                      ))}
-                    </select>
+                    {prestadorSelecionadoModal && (
+                      <div className="mt-2 rounded border border-gray-400 bg-white overflow-hidden">
+                        <div className="bg-gray-200 text-gray-900 px-3 py-1.5 text-sm font-semibold border-b border-gray-400">
+                          Endereço do prestador
+                        </div>
+                        <div className="p-3 bg-gray-50">
+                          <select
+                            id="modal-endereco-prestador"
+                            aria-label="Endereço do prestador"
+                            value={enderecoSelecionado}
+                            onChange={(e) => setEnderecoSelecionado(e.target.value)}
+                            className="w-full min-h-10 text-sm font-medium border border-gray-400 rounded px-3 py-2 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:border-gray-600"
+                          >
+                            <option value="todos">Todos os endereços</option>
+                            {prestadorSelecionadoModal.enderecos.map((endereco) => (
+                              <option key={endereco} value={endereco}>
+                                {endereco}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+                    )}
                   </>
                 )}
               </div>
