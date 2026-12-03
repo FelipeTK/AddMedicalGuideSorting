@@ -36,7 +36,7 @@ const TIPOS_COBERTURA = [
   { codigo: "1", nome: "Ambulatorial" },
   { codigo: "2", nome: "Hospital com Obstetrícia" },
   { codigo: "3", nome: "Hospital sem Obstetrícia" },
-  { codigo: "4", nome: "Odontológico" },
+  { codigo: "4", nome: "Ambulatorial + Hospitalar" },
 ];
 
 type Vinculo = {
@@ -99,18 +99,27 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
   const [lista, setLista] = useState<Vinculo[]>(DADOS_INICIAIS);
   const [seq, setSeq] = useState(4);
   const [filtroRede, setFiltroRede] = useState("");
-  const [filtroTipoPrestador, setFiltroTipoPrestador] = useState("");
+  const [filtroTipoPrestador, setFiltroTipoPrestador] =
+    useState("");
   const [pesquisou, setPesquisou] = useState(false);
 
   const [cadOpen, setCadOpen] = useState(false);
   const [formRede, setFormRede] = useState("");
-  const [formTipoPrestador, setFormTipoPrestador] = useState("");
-  const [formTipoCobertura, setFormTipoCobertura] = useState("");
+  const [formTipoPrestador, setFormTipoPrestador] =
+    useState("");
+  const [formTipoCobertura, setFormTipoCobertura] =
+    useState("");
 
   const [histOpen, setHistOpen] = useState(false);
-  const [historico, setHistorico] = useState<HistoricoItem[]>([]);
+  const [historico, setHistorico] = useState<HistoricoItem[]>(
+    [],
+  );
 
-  const registrar = (campo: string, ant: string, novo: string) => {
+  const registrar = (
+    campo: string,
+    ant: string,
+    novo: string,
+  ) => {
     gravarHistorico(HIST_KEY, [
       {
         id: `${Date.now()}-${campo}`,
@@ -143,8 +152,12 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
       partes.push(`Rede: ${labelRede(filtroRede)}`);
     }
     if (filtroTipoPrestador) {
-      const tp = TIPOS_PRESTADOR.find((t) => t.codigo === filtroTipoPrestador);
-      partes.push(`Tipo Prestador: ${tp ? `${tp.codigo} - ${tp.nome}` : filtroTipoPrestador}`);
+      const tp = TIPOS_PRESTADOR.find(
+        (t) => t.codigo === filtroTipoPrestador,
+      );
+      partes.push(
+        `Tipo Prestador: ${tp ? `${tp.codigo} - ${tp.nome}` : filtroTipoPrestador}`,
+      );
     }
     return partes.join(" | ");
   }, [filtroRede, filtroTipoPrestador]);
@@ -153,7 +166,11 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
     if (!pesquisou || !filtroRede) return [];
     return lista.filter((item) => {
       if (item.rede !== filtroRede) return false;
-      if (filtroTipoPrestador && item.codTipoPrestador !== filtroTipoPrestador) return false;
+      if (
+        filtroTipoPrestador &&
+        item.codTipoPrestador !== filtroTipoPrestador
+      )
+        return false;
       return true;
     });
   }, [lista, pesquisou, filtroRede, filtroTipoPrestador]);
@@ -179,18 +196,24 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
       return;
     }
 
-    const tp = TIPOS_PRESTADOR.find((t) => t.codigo === formTipoPrestador);
-    const tc = TIPOS_COBERTURA.find((t) => t.codigo === formTipoCobertura);
+    const tp = TIPOS_PRESTADOR.find(
+      (t) => t.codigo === formTipoPrestador,
+    );
+    const tc = TIPOS_COBERTURA.find(
+      (t) => t.codigo === formTipoCobertura,
+    );
     if (!tp || !tc) return;
 
     const duplicado = lista.some(
       (v) =>
         v.rede === formRede &&
         v.codTipoPrestador === formTipoPrestador &&
-        v.codTipoCobertura === formTipoCobertura
+        v.codTipoCobertura === formTipoCobertura,
     );
     if (duplicado) {
-      toast.error("Vínculo já cadastrado para esta combinação.");
+      toast.error(
+        "Vínculo já cadastrado para esta combinação.",
+      );
       return;
     }
 
@@ -207,7 +230,11 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
       status: "A",
     };
     setLista((prev) => [...prev, novo]);
-    registrar(`Vínculo ${id}`, "", `${labelRede(novo.rede)} / ${tp.nome} / ${tc.nome}`);
+    registrar(
+      `Vínculo ${id}`,
+      "",
+      `${labelRede(novo.rede)} / ${tp.nome} / ${tc.nome}`,
+    );
     setFiltroRede(formRede);
     setFiltroTipoPrestador(formTipoPrestador);
     setPesquisou(true);
@@ -219,18 +246,29 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
     if (item.status === status) return;
     setLista((prev) =>
       prev.map((v) =>
-        v.id === item.id ? { ...v, status, dtAtualizacao: formatarDataHora() } : v
-      )
+        v.id === item.id
+          ? { ...v, status, dtAtualizacao: formatarDataHora() }
+          : v,
+      ),
     );
-    registrar(`Vínculo ${item.id} status`, labelStatus(item.status), labelStatus(status));
+    registrar(
+      `Vínculo ${item.id} status`,
+      labelStatus(item.status),
+      labelStatus(status),
+    );
     toast.success("Status alterado.");
   };
 
   return (
     <GmPage>
-      <div style={{ marginBottom: 8, fontSize: 12, color: "#777" }}>
-        TOP Saúde V12 &gt; Gestão Prestador &gt; Rede Indireta &gt;{" "}
-        <strong style={{ color: "#333" }}>Vinculo Tipo Prestador Estab x Tipo Cobertura</strong>
+      <div
+        style={{ marginBottom: 8, fontSize: 12, color: "#777" }}
+      >
+        TOP Saúde V12 &gt; Gestão Prestador &gt; Rede Indireta
+        &gt;{" "}
+        <strong style={{ color: "#333" }}>
+          Vinculo Tipo Prestador Estab x Tipo Cobertura
+        </strong>
       </div>
 
       <GmToolbar
@@ -274,7 +312,10 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
             }}
           >
             {OPCOES_REDE.map((o) => (
-              <option key={o.value || "rede-vazio"} value={o.value}>
+              <option
+                key={o.value || "rede-vazio"}
+                value={o.value}
+              >
                 {o.label}
               </option>
             ))}
@@ -284,7 +325,9 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
           <select
             value={filtroTipoPrestador}
             disabled={!filtroRede}
-            onChange={(e) => setFiltroTipoPrestador(e.target.value)}
+            onChange={(e) =>
+              setFiltroTipoPrestador(e.target.value)
+            }
           >
             <option value="" />
             {TIPOS_PRESTADOR.map((t) => (
@@ -298,10 +341,20 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
 
       <GmSection title="Vinculos Cadastrados">
         {!pesquisou ? (
-          <p className="gm-empty">Informe a Rede e clique em Continuar.</p>
+          <p className="gm-empty">
+            Informe a Rede e clique em Continuar.
+          </p>
         ) : (
           <>
-            <p style={{ margin: "0 0 10px", fontSize: 12, fontWeight: 600 }}>{legendaFiltro}</p>
+            <p
+              style={{
+                margin: "0 0 10px",
+                fontSize: 12,
+                fontWeight: 600,
+              }}
+            >
+              {legendaFiltro}
+            </p>
             <div className="gm-table-wrap">
               <table className="gm-table">
                 <thead>
@@ -327,12 +380,22 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
                         <td>{idx + 1}</td>
                         <td>{item.codTipoPrestador}</td>
                         <td>{item.nomeTipoPrestador}</td>
-                        <td>{formatarTipoCobertura(item.codTipoCobertura, item.nomeTipoCobertura)}</td>
+                        <td>
+                          {formatarTipoCobertura(
+                            item.codTipoCobertura,
+                            item.nomeTipoCobertura,
+                          )}
+                        </td>
                         <td>{item.dtAtualizacao}</td>
                         <td>
                           <select
                             value={item.status}
-                            onChange={(e) => alterarStatus(item, e.target.value as "A" | "I")}
+                            onChange={(e) =>
+                              alterarStatus(
+                                item,
+                                e.target.value as "A" | "I",
+                              )
+                            }
                             style={{ minWidth: 90 }}
                           >
                             <option value="A">Ativo</option>
@@ -356,7 +419,9 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
         footer={
           <>
             <GmBtn onClick={incluir}>Incluir</GmBtn>
-            <GmBtn onClick={() => setCadOpen(false)}>Voltar</GmBtn>
+            <GmBtn onClick={() => setCadOpen(false)}>
+              Voltar
+            </GmBtn>
           </>
         }
       >
@@ -369,7 +434,10 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
             }}
           >
             {OPCOES_REDE.map((o) => (
-              <option key={o.value || "form-rede-vazio"} value={o.value}>
+              <option
+                key={o.value || "form-rede-vazio"}
+                value={o.value}
+              >
                 {o.label}
               </option>
             ))}
@@ -379,7 +447,9 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
           <select
             value={formTipoPrestador}
             disabled={!formRede}
-            onChange={(e) => setFormTipoPrestador(e.target.value)}
+            onChange={(e) =>
+              setFormTipoPrestador(e.target.value)
+            }
           >
             <option value="" />
             {TIPOS_PRESTADOR.map((t) => (
@@ -390,7 +460,12 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
           </select>
         </GmField>
         <GmField label="Tipo Cobertura">
-          <select value={formTipoCobertura} onChange={(e) => setFormTipoCobertura(e.target.value)}>
+          <select
+            value={formTipoCobertura}
+            onChange={(e) =>
+              setFormTipoCobertura(e.target.value)
+            }
+          >
             <option value="" />
             {TIPOS_COBERTURA.map((t) => (
               <option key={t.codigo} value={t.codigo}>
