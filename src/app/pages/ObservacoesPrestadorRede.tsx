@@ -2318,7 +2318,7 @@ export function ObservacoesPrestadorRede() {
                       onChange={(e) => setFiltroVigenciaDataInicio(e.target.value)}
                       className="h-8 text-sm w-40 min-w-[9rem] border border-gray-300 rounded px-2 bg-white"
                     />
-                    <span className="text-red-600 text-sm font-medium">a</span>
+                    <span className="text-black text-sm font-medium">a</span>
                     <Input
                       id="busca-modal-vigencia-fim"
                       type="date"
