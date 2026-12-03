@@ -40,6 +40,14 @@ export interface VinculoObservacao {
   tituloGuiaMedico?: string;
   /** Vínculo sem observação do catálogo Guia Médico (somente contexto prestador / vigência). */
   semObservacaoGuiaMedico?: boolean;
+  /** Texto da observação do prestador editado no vínculo (substitui o texto padrão do cadastro). */
+  observacaoPrestadorDescricao?: string;
+  /** Vigência da observação do Guia Médico (quando houver). */
+  dataInicioObservacaoGuiaMedico?: Date | null;
+  dataFimObservacaoGuiaMedico?: Date | null;
+  /** Vigência da observação do prestador. */
+  dataInicioObservacaoPrestador?: Date | null;
+  dataFimObservacaoPrestador?: Date | null;
 }
 
 export interface HistoricoAlteracao {
@@ -198,6 +206,8 @@ export function observacaoGuiaMedicoNaGrade(v: VinculoObservacao): string {
 }
 
 export function textoObservacaoPrestadorDoVinculo(v: VinculoObservacao): string {
+  const custom = v.observacaoPrestadorDescricao?.trim();
+  if (custom) return custom;
   if (!v.prestadorId) return "—";
   const o = OBSERVACAO_TEXTO_POR_PRESTADOR_ID[v.prestadorId];
   if (!o) return "—";
@@ -206,9 +216,37 @@ export function textoObservacaoPrestadorDoVinculo(v: VinculoObservacao): string 
 
 /** Texto da observação do prestador para busca (título + descrição). */
 export function textoBuscaObservacaoPrestador(v: VinculoObservacao): string {
+  const custom = v.observacaoPrestadorDescricao?.trim();
+  if (custom) return custom;
   if (!v.prestadorId) return "";
   const o = OBSERVACAO_TEXTO_POR_PRESTADOR_ID[v.prestadorId];
   return o ? `${o.titulo} ${o.descricao}` : "";
+}
+
+export function formatarDataPtBr(d: Date | null | undefined): string {
+  return d ? new Intl.DateTimeFormat("pt-BR").format(d) : "-";
+}
+
+export function dataInicioGuiaMedicoExibicao(v: VinculoObservacao): Date | null {
+  if (vinculoSemObservacaoGm(v)) return null;
+  return v.dataInicioObservacaoGuiaMedico ?? v.dataInicio;
+}
+
+export function dataFimGuiaMedicoExibicao(v: VinculoObservacao): Date | null {
+  if (vinculoSemObservacaoGm(v)) return null;
+  return v.dataFimObservacaoGuiaMedico ?? v.dataFim;
+}
+
+export function dataInicioPrestadorExibicao(v: VinculoObservacao): Date | null {
+  if (v.dataInicioObservacaoPrestador != null) return v.dataInicioObservacaoPrestador;
+  if (vinculoSemObservacaoGm(v)) return v.dataInicio;
+  return null;
+}
+
+export function dataFimPrestadorExibicao(v: VinculoObservacao): Date | null {
+  if (v.dataFimObservacaoPrestador != null) return v.dataFimObservacaoPrestador;
+  if (vinculoSemObservacaoGm(v)) return v.dataFim;
+  return null;
 }
 
 /** Código do prestador + nome na grade, ou rótulo “Todos”. */

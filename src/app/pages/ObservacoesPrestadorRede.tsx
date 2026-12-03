@@ -16,6 +16,11 @@ import {
   codigoObservacaoDoVinculo,
   codigoRedeDoVinculo,
   codigoSequencialDoVinculo,
+  dataFimGuiaMedicoExibicao,
+  dataFimPrestadorExibicao,
+  dataInicioGuiaMedicoExibicao,
+  dataInicioPrestadorExibicao,
+  formatarDataPtBr,
   observacaoGuiaMedicoNaGrade,
   textoObservacaoPrestadorDoVinculo,
   textoPrestadorNaGrade,
@@ -75,6 +80,7 @@ export function ObservacoesPrestadorRede() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalNovoPrestadorId, setModalNovoPrestadorId] = useState("");
   const [modalNovoTituloGuia, setModalNovoTituloGuia] = useState("");
+  const [modalNovoDescPrestador, setModalNovoDescPrestador] = useState("");
   const [modalNovoDataInicio, setModalNovoDataInicio] = useState("");
   const [modalNovoDataFim, setModalNovoDataFim] = useState("");
   const [linhasRascunhoGuia, setLinhasRascunhoGuia] = useState<LinhaRascunhoGuia[]>([]);
@@ -102,6 +108,7 @@ export function ObservacoesPrestadorRede() {
   const [modalEditVinculo, setModalEditVinculo] = useState<VinculoObservacao | null>(null);
   const [editVinculoDataInicio, setEditVinculoDataInicio] = useState("");
   const [editVinculoDataFim, setEditVinculoDataFim] = useState("");
+  const [editVinculoDescPrestador, setEditVinculoDescPrestador] = useState("");
   const [editVinculoTituloPrestador, setEditVinculoTituloPrestador] = useState("");
   /** Grade de observações GM no modal Editar vínculo (normalmente uma linha). */
   const [editVinculoLinhasGm, setEditVinculoLinhasGm] = useState<LinhaRascunhoGuia[]>([]);
@@ -124,10 +131,6 @@ export function ObservacoesPrestadorRede() {
     }
     return prestadorModalNovo;
   }, [guiaModal2Contexto, modalEditVinculo, prestadorModalNovo]);
-
-  const textoObservacaoPrestador = modalNovoPrestadorId
-    ? OBSERVACAO_TEXTO_POR_PRESTADOR_ID[modalNovoPrestadorId]
-    : undefined;
 
   const observacaoGuiaModal2 = useMemo(
     () => OBSERVACOES_MOCK.filter((item) => item.ativo).find((o) => o.id === guiaModal2ObsId),
@@ -266,6 +269,7 @@ export function ObservacoesPrestadorRede() {
   const abrirModalNovoVinculo = () => {
     setModalNovoPrestadorId("");
     setModalNovoTituloGuia("");
+    setModalNovoDescPrestador("");
     setModalNovoDataInicio("");
     setModalNovoDataFim("");
     setLinhasRascunhoGuia([]);
@@ -276,6 +280,7 @@ export function ObservacoesPrestadorRede() {
     setIsModalOpen(false);
     setModalNovoPrestadorId("");
     setModalNovoTituloGuia("");
+    setModalNovoDescPrestador("");
     setModalNovoDataInicio("");
     setModalNovoDataFim("");
     setLinhasRascunhoGuia([]);
@@ -320,13 +325,16 @@ export function ObservacoesPrestadorRede() {
       toast.error("Inclua apenas uma observação do Guia Médico por vínculo. Edite ou remova a linha atual.");
       return;
     }
+    const v = modalEditVinculo;
+    const gmIni = toInputDateIso(dataInicioGuiaMedicoExibicao(v));
+    const gmFim = toInputDateIso(dataFimGuiaMedicoExibicao(v));
     setGuiaModal2Contexto("vinculo-edicao");
     setGuiaModal2LinhaEditandoId(null);
     setGuiaModal2ObsId("");
     setGuiaModal2RedeId("");
     setGuiaModal2Endereco("Todos");
-    setGuiaModal2DataInicio(editVinculoDataInicio);
-    setGuiaModal2DataFim(editVinculoDataFim);
+    setGuiaModal2DataInicio(gmIni);
+    setGuiaModal2DataFim(gmFim);
     setIsModalAddObsGuiaOpen(true);
   };
 
@@ -337,8 +345,8 @@ export function ObservacoesPrestadorRede() {
     setGuiaModal2ObsId(linha.observacaoId);
     setGuiaModal2RedeId(linha.redeId ?? "");
     setGuiaModal2Endereco(linha.endereco);
-    setGuiaModal2DataInicio(linha.dataInicio || editVinculoDataInicio);
-    setGuiaModal2DataFim(linha.dataFim || editVinculoDataFim);
+    setGuiaModal2DataInicio(linha.dataInicio || "");
+    setGuiaModal2DataFim(linha.dataFim || "");
     setIsModalAddObsGuiaOpen(true);
   };
 
@@ -401,8 +409,6 @@ export function ObservacoesPrestadorRede() {
       setLinhasRascunhoGuia((prev) => prev.map((l) => (l.id === idLinha ? linha : l)));
     } else if (guiaModal2Contexto === "vinculo-edicao") {
       setEditVinculoLinhasGm([linha]);
-      setEditVinculoDataInicio(linha.dataInicio);
-      setEditVinculoDataFim(linha.dataFim);
     }
 
     fecharModalAddObsGuia();
@@ -430,7 +436,7 @@ export function ObservacoesPrestadorRede() {
 
     if (linhasRascunhoGuia.length === 0) {
       if (!modalNovoDataInicio.trim()) {
-        toast.error("Informe data de início de vigência.");
+        toast.error("Informe data de início da vigência da observação do prestador.");
         return;
       }
       const dIni = new Date(`${modalNovoDataInicio}T12:00:00`);
@@ -463,6 +469,9 @@ export function ObservacoesPrestadorRede() {
         ativo: true,
         tituloGuiaMedico: modalNovoTituloGuia.trim(),
         semObservacaoGuiaMedico: true,
+        observacaoPrestadorDescricao: modalNovoDescPrestador.trim() || undefined,
+        dataInicioObservacaoPrestador: dIni,
+        dataFimObservacaoPrestador: dFim,
       };
       const msg = validarBloqueioNovoVinculo(novo, vinculos);
       if (msg) {
@@ -482,6 +491,24 @@ export function ObservacoesPrestadorRede() {
     }
 
     const novos: VinculoObservacao[] = [];
+    if (!modalNovoDataInicio.trim()) {
+      toast.error("Informe data de início da vigência da observação do prestador.");
+      return;
+    }
+    const dIniPrest = new Date(`${modalNovoDataInicio}T12:00:00`);
+    if (Number.isNaN(dIniPrest.getTime())) {
+      toast.error("Data de início (prestador) inválida.");
+      return;
+    }
+    const dFimPrest = parseDataVigenciaFimInput(modalNovoDataFim);
+    if (modalNovoDataFim.trim() && dFimPrest === null) {
+      toast.error("Data fim (prestador) inválida.");
+      return;
+    }
+    if (dFimPrest && dFimPrest < dIniPrest) {
+      toast.error("Na vigência do prestador, a data fim deve ser igual ou posterior à data início.");
+      return;
+    }
     for (const linha of linhasRascunhoGuia) {
       if (!linha.dataInicio?.trim()) {
         toast.error("Todas as linhas da grade precisam de data de início de vigência.");
@@ -511,12 +538,17 @@ export function ObservacoesPrestadorRede() {
         observacaoId: linha.observacaoId,
         observacaoTitulo: linha.observacaoTitulo,
         observacaoDescricao: linha.observacaoDescricao,
-        dataInicio: dIni,
-        dataFim: dFim,
+        dataInicio: dIniPrest,
+        dataFim: dFimPrest,
         endereco: linha.endereco,
         ativo: true,
         tituloGuiaMedico: modalNovoTituloGuia.trim(),
         semObservacaoGuiaMedico: false,
+        observacaoPrestadorDescricao: modalNovoDescPrestador.trim() || undefined,
+        dataInicioObservacaoGuiaMedico: dIni,
+        dataFimObservacaoGuiaMedico: dFim,
+        dataInicioObservacaoPrestador: dIniPrest,
+        dataFimObservacaoPrestador: dFimPrest,
       };
       const msg = validarBloqueioNovoVinculo(novo, [...vinculos, ...novos]);
       if (msg) {
@@ -628,14 +660,21 @@ export function ObservacoesPrestadorRede() {
 
   const abrirEditarVinculo = (vinculo: VinculoObservacao) => {
     setModalEditVinculo(vinculo);
-    const ini = toInputDateIso(vinculo.dataInicio);
-    const fim = toInputDateIso(vinculo.dataFim);
-    setEditVinculoDataInicio(ini);
-    setEditVinculoDataFim(fim);
+    const prestIni = dataInicioPrestadorExibicao(vinculo);
+    const prestFim = dataFimPrestadorExibicao(vinculo);
+    setEditVinculoDataInicio(toInputDateIso(prestIni));
+    setEditVinculoDataFim(toInputDateIso(prestFim));
+    const mockDesc =
+      vinculo.prestadorId && OBSERVACAO_TEXTO_POR_PRESTADOR_ID[vinculo.prestadorId]
+        ? OBSERVACAO_TEXTO_POR_PRESTADOR_ID[vinculo.prestadorId].descricao
+        : "";
+    setEditVinculoDescPrestador(vinculo.observacaoPrestadorDescricao ?? mockDesc);
     setEditVinculoTituloPrestador(vinculo.tituloGuiaMedico ?? "");
     if (vinculo.semObservacaoGuiaMedico || !vinculo.observacaoId) {
       setEditVinculoLinhasGm([]);
     } else {
+      const gmIni = dataInicioGuiaMedicoExibicao(vinculo);
+      const gmFim = dataFimGuiaMedicoExibicao(vinculo);
       setEditVinculoLinhasGm([
         {
           id: vinculo.id,
@@ -645,8 +684,8 @@ export function ObservacoesPrestadorRede() {
           redeId: vinculo.redeId,
           redeNome: vinculo.redeNome,
           endereco: vinculo.endereco,
-          dataInicio: ini,
-          dataFim: fim,
+          dataInicio: toInputDateIso(gmIni),
+          dataFim: toInputDateIso(gmFim),
         },
       ]);
     }
@@ -661,7 +700,7 @@ export function ObservacoesPrestadorRede() {
   const salvarEdicaoVinculo = () => {
     if (!modalEditVinculo) return;
     if (!editVinculoDataInicio.trim()) {
-      toast.error("Informe data de início.");
+      toast.error("Informe data de início da vigência da observação do prestador.");
       return;
     }
     const dIni = new Date(`${editVinculoDataInicio}T12:00:00`);
@@ -688,6 +727,11 @@ export function ObservacoesPrestadorRede() {
         observacaoId: "",
         observacaoTitulo: "",
         observacaoDescricao: "",
+        observacaoPrestadorDescricao: editVinculoDescPrestador.trim() || undefined,
+        dataInicioObservacaoPrestador: dIni,
+        dataFimObservacaoPrestador: dFim,
+        dataInicioObservacaoGuiaMedico: undefined,
+        dataFimObservacaoGuiaMedico: undefined,
       };
 
       setVinculos((prev) => prev.map((v) => (v.id === modalEditVinculo.id ? atualizado : v)));
@@ -712,6 +756,25 @@ export function ObservacoesPrestadorRede() {
       return;
     }
 
+    if (!linha.dataInicio?.trim()) {
+      toast.error("Informe data de início da observação do Guia Médico.");
+      return;
+    }
+    const dGmIni = new Date(`${linha.dataInicio}T12:00:00`);
+    if (Number.isNaN(dGmIni.getTime())) {
+      toast.error("Data de início (Guia Médico) inválida.");
+      return;
+    }
+    const dGmFim = parseDataVigenciaFimInput(linha.dataFim ?? "");
+    if (linha.dataFim?.trim() && dGmFim === null) {
+      toast.error("Data fim (Guia Médico) inválida.");
+      return;
+    }
+    if (dGmFim && dGmFim < dGmIni) {
+      toast.error("Na vigência do Guia Médico, a data fim deve ser igual ou posterior à data início.");
+      return;
+    }
+
     const atualizado: VinculoObservacao = {
       ...modalEditVinculo,
       dataInicio: dIni,
@@ -724,6 +787,11 @@ export function ObservacoesPrestadorRede() {
       redeId: linha.redeId,
       redeNome: linha.redeNome,
       endereco: linha.endereco,
+      observacaoPrestadorDescricao: editVinculoDescPrestador.trim() || undefined,
+      dataInicioObservacaoGuiaMedico: dGmIni,
+      dataFimObservacaoGuiaMedico: dGmFim,
+      dataInicioObservacaoPrestador: dIni,
+      dataFimObservacaoPrestador: dFim,
     };
 
     setVinculos((prev) => prev.map((v) => (v.id === modalEditVinculo.id ? atualizado : v)));
@@ -744,7 +812,7 @@ export function ObservacoesPrestadorRede() {
     }
 
     const cabecalho =
-      "Código,Título,Código observação,Código rede,Código prestador,Cód. endereço prestador,Dt início,Dt fim\n";
+      "Código,Título,Código observação,Código rede,Código prestador,Cód. endereço prestador,Dt início GM,Dt fim GM,Dt início prestador,Dt fim prestador\n";
     const linhas = lista
       .map((vinculo) => {
         const codRede = codigoRedeDoVinculo(vinculo);
@@ -753,12 +821,12 @@ export function ObservacoesPrestadorRede() {
         const titulo = (vinculo.tituloGuiaMedico?.trim() || vinculo.observacaoTitulo || "-").replace(/"/g, '""');
         const codObs = codigoObservacaoDoVinculo(vinculo);
         const codEnd = codEnderecoPrestadorDoVinculo(vinculo);
-        const dataInicio = vinculo.dataInicio
-          ? new Intl.DateTimeFormat("pt-BR").format(vinculo.dataInicio)
-          : "-";
-        const dataFim = vinculo.dataFim ? new Intl.DateTimeFormat("pt-BR").format(vinculo.dataFim) : "-";
+        const gmIni = formatarDataPtBr(dataInicioGuiaMedicoExibicao(vinculo));
+        const gmFim = formatarDataPtBr(dataFimGuiaMedicoExibicao(vinculo));
+        const prIni = formatarDataPtBr(dataInicioPrestadorExibicao(vinculo));
+        const prFim = formatarDataPtBr(dataFimPrestadorExibicao(vinculo));
 
-        return `${codigoSequencialDoVinculo(vinculo, vinculos)},"${titulo.replace(/"/g, '""')}",${codObs},${codRede},${codPrestador},${codEnd},${dataInicio},${dataFim}`;
+        return `${codigoSequencialDoVinculo(vinculo, vinculos)},"${titulo.replace(/"/g, '""')}",${codObs},${codRede},${codPrestador},${codEnd},${gmIni},${gmFim},${prIni},${prFim}`;
       })
       .join("\n");
 
@@ -830,6 +898,8 @@ export function ObservacoesPrestadorRede() {
           observacaoDescricao: observacao.descricao,
           dataInicio: observacao.dataInicio,
           dataFim: observacao.dataFim,
+          dataInicioObservacaoGuiaMedico: observacao.dataInicio,
+          dataFimObservacaoGuiaMedico: observacao.dataFim,
           endereco: "Todos",
           ativo: true,
         };
@@ -911,7 +981,7 @@ export function ObservacoesPrestadorRede() {
 
       {!buscaAplicada && (
       <div className="bg-white border border-gray-300 overflow-x-auto mb-8">
-        <table className="w-full text-sm min-w-[1280px]">
+        <table className="w-full text-sm min-w-[1680px]">
           <thead>
             <tr className="bg-[#008B8B] text-white">
               <th className="px-3 py-2 text-left font-semibold border-r border-gray-400 whitespace-nowrap">Código</th>
@@ -920,8 +990,10 @@ export function ObservacoesPrestadorRede() {
               <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Endereço</th>
               <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Título</th>
               <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Observação Guia Médico</th>
-              <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data início</th>
-              <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data fim</th>
+              <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Início GM</th>
+              <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Fim GM</th>
+              <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Início prestador</th>
+              <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Fim prestador</th>
               <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Observação prestador</th>
               <th className="px-3 py-2 text-center font-semibold">Ações</th>
             </tr>
@@ -929,13 +1001,13 @@ export function ObservacoesPrestadorRede() {
           <tbody>
             {ultimos100Vinculos.length === 0 ? (
               <tr>
-                <td colSpan={10} className="px-4 py-8 text-center text-gray-500">
+                <td colSpan={12} className="px-4 py-8 text-center text-gray-500">
                   Nenhum vínculo cadastrado ainda.
                 </td>
               </tr>
             ) : ultimos100Exibicao.length === 0 ? (
               <tr>
-                <td colSpan={10} className="px-4 py-8 text-center text-gray-500">
+                <td colSpan={12} className="px-4 py-8 text-center text-gray-500">
                   Nenhum vínculo encontrado com o ID informado.
                 </td>
               </tr>
@@ -964,10 +1036,16 @@ export function ObservacoesPrestadorRede() {
                     {observacaoGuiaMedicoNaGrade(vinculo)}
                   </td>
                   <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
-                    {vinculo.dataInicio ? new Intl.DateTimeFormat("pt-BR").format(vinculo.dataInicio) : "-"}
+                    {formatarDataPtBr(dataInicioGuiaMedicoExibicao(vinculo))}
                   </td>
                   <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
-                    {vinculo.dataFim ? new Intl.DateTimeFormat("pt-BR").format(vinculo.dataFim) : "-"}
+                    {formatarDataPtBr(dataFimGuiaMedicoExibicao(vinculo))}
+                  </td>
+                  <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
+                    {formatarDataPtBr(dataInicioPrestadorExibicao(vinculo))}
+                  </td>
+                  <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
+                    {formatarDataPtBr(dataFimPrestadorExibicao(vinculo))}
                   </td>
                   <td className="px-3 py-2 border-r border-gray-200 max-w-[220px] truncate" title={textoObservacaoPrestadorDoVinculo(vinculo)}>
                     {textoObservacaoPrestadorDoVinculo(vinculo)}
@@ -1012,7 +1090,7 @@ export function ObservacoesPrestadorRede() {
       {buscaAplicada && (
         <>
           <div className="bg-white border border-gray-300 overflow-x-auto mb-4">
-            <table className="w-full text-sm min-w-[1280px]">
+            <table className="w-full text-sm min-w-[1680px]">
               <thead>
                 <tr className="bg-[#008B8B] text-white">
                   <th className="px-3 py-2 text-left font-semibold border-r border-gray-400 whitespace-nowrap">Código</th>
@@ -1021,8 +1099,10 @@ export function ObservacoesPrestadorRede() {
                   <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Endereço</th>
                   <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Título</th>
                   <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Observação Guia Médico</th>
-                  <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data início</th>
-                  <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data fim</th>
+                  <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Início GM</th>
+                  <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Fim GM</th>
+                  <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Início prestador</th>
+                  <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Fim prestador</th>
                   <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Observação prestador</th>
                   <th className="px-3 py-2 text-center font-semibold">Ações</th>
                 </tr>
@@ -1030,7 +1110,7 @@ export function ObservacoesPrestadorRede() {
               <tbody>
                 {listaPaginada.length === 0 ? (
                   <tr>
-                    <td colSpan={10} className="px-4 py-8 text-center text-gray-500">
+                    <td colSpan={12} className="px-4 py-8 text-center text-gray-500">
                       Nenhum registro encontrado com os filtros atuais.
                     </td>
                   </tr>
@@ -1065,10 +1145,16 @@ export function ObservacoesPrestadorRede() {
                         {observacaoGuiaMedicoNaGrade(vinculo)}
                       </td>
                       <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
-                        {vinculo.dataInicio ? new Intl.DateTimeFormat("pt-BR").format(vinculo.dataInicio) : "-"}
+                        {formatarDataPtBr(dataInicioGuiaMedicoExibicao(vinculo))}
                       </td>
                       <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
-                        {vinculo.dataFim ? new Intl.DateTimeFormat("pt-BR").format(vinculo.dataFim) : "-"}
+                        {formatarDataPtBr(dataFimGuiaMedicoExibicao(vinculo))}
+                      </td>
+                      <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
+                        {formatarDataPtBr(dataInicioPrestadorExibicao(vinculo))}
+                      </td>
+                      <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
+                        {formatarDataPtBr(dataFimPrestadorExibicao(vinculo))}
                       </td>
                       <td
                         className="px-3 py-2 border-r border-gray-200 max-w-[220px] truncate"
@@ -1187,10 +1273,13 @@ export function ObservacoesPrestadorRede() {
                   id="modal-novo-prestador"
                   value={modalNovoPrestadorId}
                   onChange={(e) => {
-                    setModalNovoPrestadorId(e.target.value);
+                    const id = e.target.value;
+                    setModalNovoPrestadorId(id);
                     setLinhasRascunhoGuia([]);
                     setModalNovoDataInicio("");
                     setModalNovoDataFim("");
+                    const sug = id ? OBSERVACAO_TEXTO_POR_PRESTADOR_ID[id]?.descricao ?? "" : "";
+                    setModalNovoDescPrestador(sug);
                   }}
                   className="w-full h-9 text-sm border border-gray-300 rounded px-2 bg-white"
                 >
@@ -1217,30 +1306,25 @@ export function ObservacoesPrestadorRede() {
                 />
               </div>
 
-              {textoObservacaoPrestador && (
+              {modalNovoPrestadorId && (
                 <div>
                   <label className="text-sm font-medium block mb-1" htmlFor="modal-novo-obs-prest">
-                    Observação do prestador
+                    Descrição da observação do prestador
                   </label>
                   <Textarea
                     id="modal-novo-obs-prest"
-                    readOnly
-                    value={`${textoObservacaoPrestador.titulo}\n\n${textoObservacaoPrestador.descricao}`}
-                    className="text-sm min-h-[120px] bg-gray-50 border-gray-300 cursor-default resize-y"
+                    value={modalNovoDescPrestador}
+                    onChange={(e) => setModalNovoDescPrestador(e.target.value)}
+                    className="text-sm min-h-[120px] border-gray-300 resize-y"
+                    placeholder="Texto exibido no contexto prestador (pode editar o texto sugerido do cadastro)"
                   />
                 </div>
-              )}
-
-              {modalNovoPrestadorId && !textoObservacaoPrestador && (
-                <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded p-2">
-                  Não há texto de observação cadastrado para este prestador no Guia Médico.
-                </p>
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="text-sm font-medium block mb-1" htmlFor="modal-novo-dt-ini">
-                    Data início de vigência <span className="text-red-600">*</span>
+                    Data início vigência — observação prestador <span className="text-red-600">*</span>
                   </label>
                   <Input
                     id="modal-novo-dt-ini"
@@ -1248,12 +1332,13 @@ export function ObservacoesPrestadorRede() {
                     value={modalNovoDataInicio}
                     onChange={(e) => setModalNovoDataInicio(e.target.value)}
                     className="h-9 text-sm"
-                    disabled={!modalNovoPrestadorId || linhasRascunhoGuia.length > 0}
+                    disabled={!modalNovoPrestadorId}
                   />
                 </div>
                 <div>
                   <label className="text-sm font-medium block mb-1" htmlFor="modal-novo-dt-fim">
-                    Data fim de vigência <span className="text-gray-500 font-normal">(opcional)</span>
+                    Data fim vigência — observação prestador{" "}
+                    <span className="text-gray-500 font-normal">(opcional)</span>
                   </label>
                   <Input
                     id="modal-novo-dt-fim"
@@ -1261,13 +1346,14 @@ export function ObservacoesPrestadorRede() {
                     value={modalNovoDataFim}
                     onChange={(e) => setModalNovoDataFim(e.target.value)}
                     className="h-9 text-sm"
-                    disabled={!modalNovoPrestadorId || linhasRascunhoGuia.length > 0}
+                    disabled={!modalNovoPrestadorId}
                   />
                 </div>
               </div>
               {linhasRascunhoGuia.length > 0 && (
                 <p className="text-xs text-gray-600">
-                  Com linhas na grade de Guia Médico, a vigência de cada linha é a informada ao adicionar/editar a observação.
+                  As datas da observação do Guia Médico ficam na grade abaixo (por linha). As datas acima referem-se
+                  apenas à observação do prestador.
                 </p>
               )}
 
@@ -1747,14 +1833,10 @@ export function ObservacoesPrestadorRede() {
                         {modalGuiaMedicoVinculo.endereco}
                       </td>
                       <td className="px-3 py-2 text-center border-b border-gray-200 text-xs whitespace-nowrap">
-                        {modalGuiaMedicoVinculo.dataInicio
-                          ? new Intl.DateTimeFormat("pt-BR").format(modalGuiaMedicoVinculo.dataInicio)
-                          : "—"}
+                        {formatarDataPtBr(dataInicioGuiaMedicoExibicao(modalGuiaMedicoVinculo))}
                       </td>
                       <td className="px-3 py-2 text-center border-b border-gray-200 text-xs whitespace-nowrap">
-                        {modalGuiaMedicoVinculo.dataFim
-                          ? new Intl.DateTimeFormat("pt-BR").format(modalGuiaMedicoVinculo.dataFim)
-                          : "—"}
+                        {formatarDataPtBr(dataFimGuiaMedicoExibicao(modalGuiaMedicoVinculo))}
                       </td>
                     </tr>
                   </tbody>
@@ -1793,40 +1875,41 @@ export function ObservacoesPrestadorRede() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="font-medium block mb-1" htmlFor="edit-v-dt-ini">
-                    Data início de vigência
+                    Data início vigência — observação prestador <span className="text-red-600">*</span>
                   </label>
                   <Input
                     id="edit-v-dt-ini"
                     type="date"
                     value={editVinculoDataInicio}
-                    onChange={(e) => {
-                      const v = e.target.value;
-                      setEditVinculoDataInicio(v);
-                      setEditVinculoLinhasGm((prev) =>
-                        prev.length ? prev.map((l, i) => (i === 0 ? { ...l, dataInicio: v } : l)) : prev
-                      );
-                    }}
+                    onChange={(e) => setEditVinculoDataInicio(e.target.value)}
                     className="h-9 text-sm"
                   />
                 </div>
                 <div>
                   <label className="font-medium block mb-1" htmlFor="edit-v-dt-fim">
-                    Data fim de vigência <span className="text-gray-500 font-normal text-sm">(opcional)</span>
+                    Data fim vigência — observação prestador{" "}
+                    <span className="text-gray-500 font-normal text-sm">(opcional)</span>
                   </label>
                   <Input
                     id="edit-v-dt-fim"
                     type="date"
                     value={editVinculoDataFim}
-                    onChange={(e) => {
-                      const v = e.target.value;
-                      setEditVinculoDataFim(v);
-                      setEditVinculoLinhasGm((prev) =>
-                        prev.length ? prev.map((l, i) => (i === 0 ? { ...l, dataFim: v } : l)) : prev
-                      );
-                    }}
+                    onChange={(e) => setEditVinculoDataFim(e.target.value)}
                     className="h-9 text-sm"
                   />
                 </div>
+              </div>
+              <div>
+                <label className="font-medium block mb-1" htmlFor="edit-v-desc-prest">
+                  Descrição da observação do prestador
+                </label>
+                <Textarea
+                  id="edit-v-desc-prest"
+                  value={editVinculoDescPrestador}
+                  onChange={(e) => setEditVinculoDescPrestador(e.target.value)}
+                  className="text-sm min-h-[100px] border-gray-300 resize-y"
+                  placeholder="Texto exibido no contexto prestador"
+                />
               </div>
               <div>
                 <label className="font-medium block mb-1" htmlFor="edit-v-titulo-prest">

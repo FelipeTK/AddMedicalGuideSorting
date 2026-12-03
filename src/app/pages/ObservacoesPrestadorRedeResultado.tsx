@@ -8,6 +8,11 @@ import { useObservacoesPrestadorRede } from "./ObservacoesPrestadorRedeContext";
 import {
   aplicarCriterioBusca,
   codigoSequencialDoVinculo,
+  dataFimGuiaMedicoExibicao,
+  dataFimPrestadorExibicao,
+  dataInicioGuiaMedicoExibicao,
+  dataInicioPrestadorExibicao,
+  formatarDataPtBr,
   observacaoGuiaMedicoNaGrade,
   textoBuscaObservacaoPrestador,
   textoObservacaoPrestadorDoVinculo,
@@ -168,7 +173,7 @@ export function ObservacoesPrestadorRedeResultado() {
       </div>
 
       <div className="bg-white border border-gray-300 overflow-x-auto mb-4">
-        <table className="w-full text-sm min-w-[1280px]">
+        <table className="w-full text-sm min-w-[1680px]">
           <thead>
             <tr className="bg-[#008B8B] text-white">
               <th className="px-3 py-2 text-left font-semibold border-r border-gray-400 whitespace-nowrap">Código</th>
@@ -177,8 +182,10 @@ export function ObservacoesPrestadorRedeResultado() {
               <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Endereço</th>
               <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Título</th>
               <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Observação Guia Médico</th>
-              <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data início</th>
-              <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data fim</th>
+              <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Início GM</th>
+              <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Fim GM</th>
+              <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Início prestador</th>
+              <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Fim prestador</th>
               <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Observação prestador</th>
               <th className="px-3 py-2 text-center font-semibold">Ações</th>
             </tr>
@@ -186,7 +193,7 @@ export function ObservacoesPrestadorRedeResultado() {
           <tbody>
             {listaExibida.length === 0 ? (
               <tr>
-                <td colSpan={10} className="px-4 py-8 text-center text-gray-500">
+                <td colSpan={12} className="px-4 py-8 text-center text-gray-500">
                   Nenhum registro encontrado com os filtros atuais.
                 </td>
               </tr>
@@ -224,10 +231,16 @@ export function ObservacoesPrestadorRedeResultado() {
                     {observacaoGuiaMedicoNaGrade(vinculo)}
                   </td>
                   <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
-                    {vinculo.dataInicio ? new Intl.DateTimeFormat("pt-BR").format(vinculo.dataInicio) : "-"}
+                    {formatarDataPtBr(dataInicioGuiaMedicoExibicao(vinculo))}
                   </td>
                   <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
-                    {vinculo.dataFim ? new Intl.DateTimeFormat("pt-BR").format(vinculo.dataFim) : "-"}
+                    {formatarDataPtBr(dataFimGuiaMedicoExibicao(vinculo))}
+                  </td>
+                  <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
+                    {formatarDataPtBr(dataInicioPrestadorExibicao(vinculo))}
+                  </td>
+                  <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
+                    {formatarDataPtBr(dataFimPrestadorExibicao(vinculo))}
                   </td>
                   <td
                     className="px-3 py-2 border-r border-gray-200 max-w-[220px] truncate"
