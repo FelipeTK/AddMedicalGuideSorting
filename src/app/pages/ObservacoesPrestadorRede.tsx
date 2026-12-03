@@ -812,7 +812,7 @@ export function ObservacoesPrestadorRede() {
     }
 
     const cabecalho =
-      "Código,Título,Código observação,Código rede,Código prestador,Cód. endereço prestador,Dt início GM,Dt fim GM,Dt início prestador,Dt fim prestador\n";
+      "Código,Título,Código observação,Código rede,Código prestador,Cód. endereço prestador,Data Início,Data Fim,Data Início,Data Fim\n";
     const linhas = lista
       .map((vinculo) => {
         const codRede = codigoRedeDoVinculo(vinculo);
@@ -990,11 +990,11 @@ export function ObservacoesPrestadorRede() {
               <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Endereço</th>
               <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Título</th>
               <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Observação Guia Médico</th>
-              <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Início GM</th>
-              <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Fim GM</th>
-              <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Início prestador</th>
-              <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Fim prestador</th>
-              <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Observação prestador</th>
+              <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data Início</th>
+              <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data Fim</th>
+              <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data Início</th>
+              <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data Fim</th>
+              <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Observação Prestador(A400)</th>
               <th className="px-3 py-2 text-center font-semibold">Ações</th>
             </tr>
           </thead>
@@ -1099,11 +1099,11 @@ export function ObservacoesPrestadorRede() {
                   <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Endereço</th>
                   <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Título</th>
                   <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Observação Guia Médico</th>
-                  <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Início GM</th>
-                  <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Fim GM</th>
-                  <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Início prestador</th>
-                  <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Fim prestador</th>
-                  <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Observação prestador</th>
+                  <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data Início</th>
+                  <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data Fim</th>
+                  <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data Início</th>
+                  <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data Fim</th>
+                  <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Observação Prestador(A400)</th>
                   <th className="px-3 py-2 text-center font-semibold">Ações</th>
                 </tr>
               </thead>
