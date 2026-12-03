@@ -88,6 +88,11 @@ const menuItems: MenuItem[] = [
           },
         ],
       },
+      {
+        id: "geracao-pdf",
+        label: "Geração de PDF",
+        path: "/geracao-pdf",
+      },
     ],
   },
 ];
