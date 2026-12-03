@@ -3,10 +3,9 @@ import { useNavigate } from "react-router";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { toast } from "sonner";
-import { History, Plus, Play, Search, X } from "lucide-react";
+import { History, Plus, Search, X, Trash2 } from "lucide-react";
 import { useObservacoesPrestadorRede } from "./ObservacoesPrestadorRedeContext";
 import type {
-  BuscaPrestadorRedeCriterio,
   ModoSelecao,
   Prestador,
   Rede,
@@ -18,7 +17,7 @@ export function ObservacoesPrestadorRede() {
   const navigate = useNavigate();
   const { vinculos, setVinculos, registrarHistorico } = useObservacoesPrestadorRede();
 
-  const [filtrarPor, setFiltrarPor] = useState<"nenhum" | "rede" | "prestador">("rede");
+  const [filtrarPor, setFiltrarPor] = useState<"" | "rede" | "prestador">("");
   const [modoFiltroRede, setModoFiltroRede] = useState<ModoSelecao>("todos");
   const [modoFiltroPrestador, setModoFiltroPrestador] = useState<ModoSelecao>("todos");
   /** Só usado quando há prestador específico no filtro: "todos" ou texto do endereço */
@@ -43,25 +42,62 @@ export function ObservacoesPrestadorRede() {
 
   const observacoesAtivas = OBSERVACOES_MOCK.filter((item) => item.ativo);
 
-  const redesFiltradasPopup = useMemo(
-    () =>
-      REDES_MOCK.filter(
-        (rede) =>
-          rede.codigo.toLowerCase().includes(buscaPopupRede.toLowerCase()) ||
-          rede.nome.toLowerCase().includes(buscaPopupRede.toLowerCase())
-      ),
-    [buscaPopupRede]
-  );
+  // Lógica para filtrar vinculos baseado nos critérios
+  const vinculosFiltrados = useMemo(() => {
+    // Se não há filtro definido, não exibir nada
+    if (!filtrarPor) return [];
 
-  const prestadoresFiltradosPopup = useMemo(
-    () =>
-      PRESTADORES_MOCK.filter(
-        (prestador) =>
-          prestador.codigo.toLowerCase().includes(buscaPopupPrestador.toLowerCase()) ||
-          prestador.nome.toLowerCase().includes(buscaPopupPrestador.toLowerCase())
-      ),
-    [buscaPopupPrestador]
-  );
+    let resultado = vinculos;
+
+    if (filtrarPor === "rede") {
+      if (modoFiltroRede === "especifico" && redeFiltroSelecionada) {
+        resultado = resultado.filter(v => v.redeId === redeFiltroSelecionada.id || v.redeId === null);
+      }
+    } else if (filtrarPor === "prestador") {
+      if (modoFiltroPrestador === "especifico" && prestadorFiltroSelecionado) {
+        resultado = resultado.filter(v => {
+          // Incluir vínculos que são "Todos" ou que correspondem ao prestador específico
+          if (v.prestadorId === null) return true;
+          if (v.prestadorId !== prestadorFiltroSelecionado.id) return false;
+          
+          // Filtro de endereço
+          if (filtroEnderecoPrestador === "todos") return true;
+          return v.endereco === filtroEnderecoPrestador;
+        });
+      }
+    }
+
+    return resultado;
+  }, [vinculos, filtrarPor, modoFiltroRede, redeFiltroSelecionada, modoFiltroPrestador, prestadorFiltroSelecionado, filtroEnderecoPrestador]);
+
+  // Filtros adicionais de refinamento
+  const [filtroId, setFiltroId] = useState("");
+  const [filtroRede, setFiltroRede] = useState("");
+  const [filtroPrestador, setFiltroPrestador] = useState("");
+  const [filtroDescricao, setFiltroDescricao] = useState("");
+  const [filtroEndereco, setFiltroEndereco] = useState("");
+
+  const listaExibida = useMemo(() => {
+    const idQ = filtroId.trim().toLowerCase();
+    const redeQ = filtroRede.trim().toLowerCase();
+    const prestQ = filtroPrestador.trim().toLowerCase();
+    const descQ = filtroDescricao.trim().toLowerCase();
+    const endQ = filtroEndereco.trim().toLowerCase();
+
+    return vinculosFiltrados.filter((item) => {
+      const prestadorTexto =
+        item.prestadorCodigoExibicao === "Todos"
+          ? "todos"
+          : `${item.prestadorCodigoExibicao} ${item.prestadorNomeExibicao}`.toLowerCase();
+
+      if (idQ && !item.id.toLowerCase().includes(idQ)) return false;
+      if (redeQ && !item.redeNome.toLowerCase().includes(redeQ)) return false;
+      if (prestQ && !prestadorTexto.includes(prestQ)) return false;
+      if (descQ && !item.observacaoDescricao.toLowerCase().includes(descQ)) return false;
+      if (endQ && !item.endereco.toLowerCase().includes(endQ)) return false;
+      return true;
+    });
+  }, [vinculosFiltrados, filtroId, filtroRede, filtroPrestador, filtroDescricao, filtroEndereco]);
 
   const abrirPopupRede = (destino: "filtro" | "modal") => {
     setDestinoPopupRede(destino);
@@ -103,26 +139,6 @@ export function ObservacoesPrestadorRede() {
     setPrestadorSelecionadoModal(null);
     setEnderecoSelecionado("todos");
     setIsModalOpen(true);
-  };
-
-  const executarBusca = () => {
-    if (filtrarPor === "rede" && modoFiltroRede === "especifico" && !redeFiltroSelecionada) {
-      toast.error("Selecione uma rede antes de executar a busca.");
-      return;
-    }
-    if (filtrarPor === "prestador" && modoFiltroPrestador === "especifico" && !prestadorFiltroSelecionado) {
-      toast.error("Selecione um prestador antes de executar a busca.");
-      return;
-    }
-    const criterio: BuscaPrestadorRedeCriterio = {
-      filtrarPor,
-      modoFiltroRede,
-      redeFiltroId: redeFiltroSelecionada?.id ?? null,
-      modoFiltroPrestador,
-      prestadorFiltroId: prestadorFiltroSelecionado?.id ?? null,
-      filtroEnderecoPrestador,
-    };
-    navigate("resultado", { state: { criterio } });
   };
 
   const handleSalvarVinculo = () => {
@@ -188,6 +204,18 @@ export function ObservacoesPrestadorRede() {
     toast.success("Vínculo criado com sucesso.");
   };
 
+  const excluirVinculo = (vinculo: VinculoObservacao) => {
+    if (!confirm(`Deseja realmente excluir o vínculo ${vinculo.id}?`)) return;
+    setVinculos((prev) => prev.filter((item) => item.id !== vinculo.id));
+    registrarHistorico(
+      vinculo.prestadorNomeExibicao,
+      vinculo.observacaoDescricao,
+      vinculo.redeNome,
+      "Exclusão de Vínculo"
+    );
+    toast.success("Vínculo excluído com sucesso.");
+  };
+
   return (
     <div className="p-6">
       <div className="mb-4 text-sm text-gray-600">
@@ -207,19 +235,11 @@ export function ObservacoesPrestadorRede() {
             <History className="w-4 h-4 mr-2" />
             Histórico
           </Button>
-          <Button
-            type="button"
-            onClick={executarBusca}
-            className="h-9 text-sm bg-[#008B8B] hover:bg-[#007070] text-white"
-          >
-            <Play className="w-4 h-4 mr-2" />
-            Executar
-          </Button>
         </div>
       </div>
 
       <p className="text-sm text-gray-600 mb-4 max-w-2xl">
-        Defina os filtros abaixo e clique em <strong>Executar</strong> para ver o resultado na próxima tela. Use{" "}
+        Defina os filtros abaixo para visualizar os vínculos correspondentes. Use{" "}
         <strong>Histórico</strong> para consultar alterações e auditoria.
       </p>
 
@@ -231,10 +251,10 @@ export function ObservacoesPrestadorRede() {
           <select
             id="filtro-por-principal"
             value={filtrarPor}
-            onChange={(e) => setFiltrarPor(e.target.value as "nenhum" | "rede" | "prestador")}
+            onChange={(e) => setFiltrarPor(e.target.value as "" | "rede" | "prestador")}
             className="flex-1 min-w-0 h-8 text-sm border border-gray-300 rounded px-2 bg-white"
           >
-            <option value="nenhum">Sem filtro</option>
+            <option value="">Selecione...</option>
             <option value="rede">Rede</option>
             <option value="prestador">Prestador</option>
           </select>
@@ -362,6 +382,107 @@ export function ObservacoesPrestadorRede() {
           Novo Vínculo
         </Button>
       </div>
+
+      {/* Área de resultados - só exibe se há filtros aplicados */}
+      {filtrarPor && (
+        <>
+          <div className="bg-gray-50 border border-gray-300 p-4 mb-4">
+            <p className="text-sm font-semibold text-gray-800 mb-3 flex items-center gap-2">
+              <Search className="w-4 h-4" />
+              Refinar resultado
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div>
+                <label className="text-xs font-medium text-gray-600 block mb-1">ID do vínculo</label>
+                <Input value={filtroId} onChange={(e) => setFiltroId(e.target.value)} placeholder="Filtrar..." className="h-8 text-sm" />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-gray-600 block mb-1">Rede</label>
+                <Input value={filtroRede} onChange={(e) => setFiltroRede(e.target.value)} placeholder="Filtrar..." className="h-8 text-sm" />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-gray-600 block mb-1">Prestador</label>
+                <Input
+                  value={filtroPrestador}
+                  onChange={(e) => setFiltroPrestador(e.target.value)}
+                  placeholder="Código ou nome..."
+                  className="h-8 text-sm"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-gray-600 block mb-1">Descrição</label>
+                <Input
+                  value={filtroDescricao}
+                  onChange={(e) => setFiltroDescricao(e.target.value)}
+                  placeholder="Filtrar..."
+                  className="h-8 text-sm"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-gray-600 block mb-1">Endereço</label>
+                <Input
+                  value={filtroEndereco}
+                  onChange={(e) => setFiltroEndereco(e.target.value)}
+                  placeholder="Filtrar..."
+                  className="h-8 text-sm"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white border border-gray-300 overflow-hidden mb-4">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-[#008B8B] text-white">
+                  <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">ID do Vínculo</th>
+                  <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Rede</th>
+                  <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Prestador</th>
+                  <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Descrição</th>
+                  <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Endereço</th>
+                  <th className="px-4 py-2 text-center font-semibold">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {listaExibida.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="px-4 py-8 text-center text-gray-500">
+                      Nenhum registro encontrado com os filtros atuais.
+                    </td>
+                  </tr>
+                ) : (
+                  listaExibida.map((vinculo, index) => (
+                    <tr key={vinculo.id} className={`${index % 2 === 0 ? "bg-white" : "bg-gray-50"} border-b border-gray-200`}>
+                      <td className="px-4 py-2 border-r border-gray-200">{vinculo.id}</td>
+                      <td className="px-4 py-2 border-r border-gray-200">{vinculo.redeNome}</td>
+                      <td className="px-4 py-2 border-r border-gray-200">
+                        {vinculo.prestadorCodigoExibicao === "Todos"
+                          ? "Todos"
+                          : `${vinculo.prestadorCodigoExibicao} - ${vinculo.prestadorNomeExibicao}`}
+                      </td>
+                      <td className="px-4 py-2 border-r border-gray-200">{vinculo.observacaoDescricao}</td>
+                      <td className="px-4 py-2 border-r border-gray-200">{vinculo.endereco}</td>
+                      <td className="px-4 py-2 text-center">
+                        <button
+                          type="button"
+                          onClick={() => excluirVinculo(vinculo)}
+                          className="text-red-600 hover:text-red-800 p-1"
+                          title="Excluir vínculo"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          <p className="text-xs text-gray-500">
+            Total após refinamento: {listaExibida.length} registro(s).
+          </p>
+        </>
+      )}
 
       {isModalOpen && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
