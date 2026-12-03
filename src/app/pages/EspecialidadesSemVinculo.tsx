@@ -9,7 +9,7 @@ interface EspecialidadeTOP {
   id: string;
   codigo: string;
   descricao: string;
-  tipoEstabelecimento?: string;
+  tipo?: string;
   analisada: boolean;
 }
 
@@ -24,20 +24,20 @@ interface HistoricoAlteracao {
 
 // Dados mock - Especialidades TOP sem vínculo com Guia Médico
 const ESPECIALIDADES_SEM_VINCULO_MOCK: EspecialidadeTOP[] = [
-  { id: "1", codigo: "E007", descricao: "Acupuntura", tipoEstabelecimento: "Clínica", analisada: false },
-  { id: "2", codigo: "E008", descricao: "Análises Clínicas", tipoEstabelecimento: "Laboratório", analisada: false },
-  { id: "3", codigo: "E009", descricao: "Anestesiologia", tipoEstabelecimento: "Hospital", analisada: false },
-  { id: "4", codigo: "E010", descricao: "Audiologia", tipoEstabelecimento: "Clínica", analisada: false },
-  { id: "5", codigo: "E011", descricao: "Biomedicina", tipoEstabelecimento: "Laboratório", analisada: false },
-  { id: "6", codigo: "E012", descricao: "Cirurgia Bariátrica", tipoEstabelecimento: "Hospital", analisada: false },
-  { id: "7", codigo: "E013", descricao: "Fisioterapia Respiratória", tipoEstabelecimento: "Clínica", analisada: false },
-  { id: "8", codigo: "E014", descricao: "Fonoaudiologia", tipoEstabelecimento: "Clínica", analisada: false },
-  { id: "9", codigo: "E015", descricao: "Genética Médica", tipoEstabelecimento: "Laboratório", analisada: false },
-  { id: "10", codigo: "E016", descricao: "Geriatria", tipoEstabelecimento: "Hospital", analisada: false },
-  { id: "11", codigo: "E017", descricao: "Homeopatia", tipoEstabelecimento: "Clínica", analisada: true },
-  { id: "12", codigo: "E018", descricao: "Medicina do Trabalho", tipoEstabelecimento: "Clínica", analisada: true },
-  { id: "13", codigo: "E019", descricao: "Medicina Esportiva", tipoEstabelecimento: "Clínica", analisada: true },
-  { id: "14", codigo: "E020", descricao: "Musicoterapia", tipoEstabelecimento: "Clínica", analisada: true },
+  { id: "1", codigo: "E007", descricao: "Acupuntura", tipo: "Especialidade", analisada: false },
+  { id: "2", codigo: "E008", descricao: "Análises Clínicas", tipo: "Outros", analisada: false },
+  { id: "3", codigo: "E009", descricao: "Anestesiologia", tipo: "Especialidade", analisada: false },
+  { id: "4", codigo: "E010", descricao: "Audiologia", tipo: "Area de Atuação", analisada: false },
+  { id: "5", codigo: "E011", descricao: "Biomedicina", tipo: "Outros", analisada: false },
+  { id: "6", codigo: "E012", descricao: "Cirurgia Bariátrica", tipo: "Especialidade", analisada: false },
+  { id: "7", codigo: "E013", descricao: "Fisioterapia Respiratória", tipo: "Area de Atuação", analisada: false },
+  { id: "8", codigo: "E014", descricao: "Fonoaudiologia", tipo: "Area de Atuação", analisada: false },
+  { id: "9", codigo: "E015", descricao: "Genética Médica", tipo: "Especialidade", analisada: false },
+  { id: "10", codigo: "E016", descricao: "Geriatria", tipo: "Especialidade", analisada: false },
+  { id: "11", codigo: "E017", descricao: "Homeopatia", tipo: "Especialidade", analisada: true },
+  { id: "12", codigo: "E018", descricao: "Medicina do Trabalho", tipo: "Area de Atuação", analisada: true },
+  { id: "13", codigo: "E019", descricao: "Medicina Esportiva", tipo: "Especialidade", analisada: true },
+  { id: "14", codigo: "E020", descricao: "Musicoterapia", tipo: "Outros", analisada: true },
 ];
 
 export function EspecialidadesSemVinculo() {
@@ -84,14 +84,14 @@ export function EspecialidadesSemVinculo() {
     (e) =>
       e.codigo.toLowerCase().includes(busca.toLowerCase()) ||
       e.descricao.toLowerCase().includes(busca.toLowerCase()) ||
-      e.tipoEstabelecimento?.toLowerCase().includes(busca.toLowerCase())
+      e.tipo?.toLowerCase().includes(busca.toLowerCase())
   );
 
   const especialidadesAnalisadasFiltradas = especialidadesAnalisadas.filter(
     (e) =>
       e.codigo.toLowerCase().includes(buscaAnalisadas.toLowerCase()) ||
       e.descricao.toLowerCase().includes(buscaAnalisadas.toLowerCase()) ||
-      e.tipoEstabelecimento?.toLowerCase().includes(buscaAnalisadas.toLowerCase())
+      e.tipo?.toLowerCase().includes(buscaAnalisadas.toLowerCase())
   );
 
   const toggleSelecaoSemVinculo = (id: string) => {
@@ -297,7 +297,7 @@ export function EspecialidadesSemVinculo() {
               <th className="px-4 py-2 text-left font-semibold border-r border-gray-300">
                 Descrição
               </th>
-              <th className="px-4 py-2 text-left font-semibold">Tipo Estabelecimento</th>
+              <th className="px-4 py-2 text-left font-semibold">Tipo</th>
             </tr>
           </thead>
           <tbody>
@@ -329,7 +329,7 @@ export function EspecialidadesSemVinculo() {
                     {esp.codigo}
                   </td>
                   <td className="px-4 py-2 border-r border-gray-200">{esp.descricao}</td>
-                  <td className="px-4 py-2">{esp.tipoEstabelecimento || "-"}</td>
+                  <td className="px-4 py-2">{esp.tipo || "-"}</td>
                 </tr>
               ))
             )}
@@ -424,7 +424,7 @@ export function EspecialidadesSemVinculo() {
               <th className="px-4 py-2 text-left font-semibold border-r border-gray-300">
                 Descrição
               </th>
-              <th className="px-4 py-2 text-left font-semibold">Tipo Estabelecimento</th>
+              <th className="px-4 py-2 text-left font-semibold">Tipo</th>
             </tr>
           </thead>
           <tbody>
@@ -456,7 +456,7 @@ export function EspecialidadesSemVinculo() {
                     {esp.codigo}
                   </td>
                   <td className="px-4 py-2 border-r border-gray-200">{esp.descricao}</td>
-                  <td className="px-4 py-2">{esp.tipoEstabelecimento || "-"}</td>
+                  <td className="px-4 py-2">{esp.tipo || "-"}</td>
                 </tr>
               ))
             )}
