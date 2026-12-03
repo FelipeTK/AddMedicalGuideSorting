@@ -98,16 +98,16 @@ const menuItems: MenuItem[] = [
         label: "Geração de PDF",
         path: "/geracao-pdf",
       },
+    ],
+  },
+  {
+    id: "sub-rede-indireta",
+    label: "Rede Indireta",
+    children: [
       {
-        id: "sub-rede-indireta",
-        label: "Rede Indireta",
-        children: [
-          {
-            id: "excecao-prestadores",
-            label: "Exceção de Prestadores",
-            path: "/excecao-prestadores",
-          },
-        ],
+        id: "excecao-prestadores",
+        label: "Exceção de Prestadores",
+        path: "/excecao-prestadores",
       },
     ],
   },

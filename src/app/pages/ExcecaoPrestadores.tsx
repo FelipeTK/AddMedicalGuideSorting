@@ -449,24 +449,30 @@ export function ExcecaoPrestadores() {
           {unimedField}
         </>
       )}
-      <GmField label="Rede">
-        <select value={formRede} onChange={(e) => setFormRede(e.target.value)}>
-          {OPCOES_SN.map((o) => (
-            <option key={o.value || "vazio"} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-      </GmField>
-      <GmField label="Urg/Emergência">
-        <select value={formUrgEmerg} onChange={(e) => setFormUrgEmerg(e.target.value)}>
-          {OPCOES_SN.map((o) => (
-            <option key={o.value || "vazio-u"} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-      </GmField>
+      <div className="gm-row">
+        <div className="gm-col-6">
+          <GmField label="Urg/Emergência">
+            <select value={formUrgEmerg} onChange={(e) => setFormUrgEmerg(e.target.value)}>
+              {OPCOES_SN.map((o) => (
+                <option key={o.value || "vazio-u"} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </GmField>
+        </div>
+        <div className="gm-col-6">
+          <GmField label="Rede">
+            <select value={formRede} onChange={(e) => setFormRede(e.target.value)}>
+              {OPCOES_SN.map((o) => (
+                <option key={o.value || "vazio"} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </GmField>
+        </div>
+      </div>
       <GmField label="Divulga Guia Médico">
         <select value={formDivGuia} onChange={(e) => setFormDivGuia(e.target.value)}>
           {OPCOES_SN.map((o) => (
@@ -524,7 +530,7 @@ export function ExcecaoPrestadores() {
         headerRight={
           <GmBtn onClick={abrirIncluir}>
             <Plus className="w-3.5 h-3.5" />
-            Adicionar +
+            Adicionar
           </GmBtn>
         }
       >
