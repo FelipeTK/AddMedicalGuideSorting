@@ -8,6 +8,7 @@ interface ExcecaoUF {
   id: string;
   uf: string;
   raio: number;
+  raioOrdenacao: number;
 }
 
 interface ExcecaoMunicipio {
@@ -15,6 +16,7 @@ interface ExcecaoMunicipio {
   uf: string;
   municipio: string;
   raio: number;
+  raioOrdenacao: number;
 }
 
 interface HistoricoAlteracao {
@@ -47,12 +49,13 @@ const MUNICIPIOS_POR_UF: Record<string, string[]> = {
 
 export function DefinicaoRaioGuiaMedico() {
   const [raioPadrao, setRaioPadrao] = useState<string>("50");
+  const [raioOrdenacaoPadrao, setRaioOrdenacaoPadrao] = useState<string>("40");
   const [excecoesUF, setExcecoesUF] = useState<ExcecaoUF[]>([
-    { id: "1", uf: "SP", raio: 30 },
-    { id: "2", uf: "RJ", raio: 25 },
+    { id: "1", uf: "SP", raio: 30, raioOrdenacao: 25 },
+    { id: "2", uf: "RJ", raio: 25, raioOrdenacao: 20 },
   ]);
   const [excecoesMunicipio, setExcecoesMunicipio] = useState<ExcecaoMunicipio[]>([
-    { id: "1", uf: "SP", municipio: "São Paulo", raio: 20 },
+    { id: "1", uf: "SP", municipio: "São Paulo", raio: 20, raioOrdenacao: 15 },
   ]);
   const [historico, setHistorico] = useState<HistoricoAlteracao[]>([]);
   const [historicoExpanded, setHistoricoExpanded] = useState(false);
@@ -66,9 +69,11 @@ export function DefinicaoRaioGuiaMedico() {
   // Estados para formulários
   const [formUF, setFormUF] = useState("");
   const [formRaioUF, setFormRaioUF] = useState("");
+  const [formRaioOrdenacaoUF, setFormRaioOrdenacaoUF] = useState("");
   const [formUFMunicipio, setFormUFMunicipio] = useState("");
   const [formMunicipio, setFormMunicipio] = useState("");
   const [formRaioMunicipio, setFormRaioMunicipio] = useState("");
+  const [formRaioOrdenacaoMunicipio, setFormRaioOrdenacaoMunicipio] = useState("");
 
   const registrarHistorico = (
     campoModificado: string,
@@ -93,22 +98,36 @@ export function DefinicaoRaioGuiaMedico() {
 
   const handleSalvarRaioPadrao = () => {
     if (!raioPadrao.trim()) {
-      toast.error("O campo Raio Padrão é obrigatório!");
+      toast.error("O campo Raio do Filtro (KM) é obrigatório!");
+      return;
+    }
+
+    if (!raioOrdenacaoPadrao.trim()) {
+      toast.error("O campo Raio de Ordenação (KM) é obrigatório!");
       return;
     }
 
     if (!validarNumeroInteiro(raioPadrao)) {
-      toast.error("Informe um valor inteiro válido para o campo Raio/KM.");
+      toast.error("Informe um valor inteiro válido para o campo Raio do Filtro (KM).");
       return;
     }
 
-    // Simular salvamento (em produção seria uma chamada à API)
+    if (!validarNumeroInteiro(raioOrdenacaoPadrao)) {
+      toast.error("Informe um valor inteiro válido para o campo Raio de Ordenação (KM).");
+      return;
+    }
+
     registrarHistorico(
-      "Raio Padrão (KM)",
-      "50", // Valor anterior simulado
+      "Raio do Filtro (KM)",
+      "50",
       raioPadrao
     );
-    toast.success("Raio padrão atualizado com sucesso!");
+    registrarHistorico(
+      "Raio de Ordenação (KM)",
+      "40",
+      raioOrdenacaoPadrao
+    );
+    toast.success("Raios de abrangência atualizados com sucesso!");
   };
 
   // Funções para Exceção por UF
@@ -116,6 +135,7 @@ export function DefinicaoRaioGuiaMedico() {
     setEditandoUF(null);
     setFormUF("");
     setFormRaioUF("");
+    setFormRaioOrdenacaoUF("");
     setModalUFOpen(true);
   };
 
@@ -123,6 +143,7 @@ export function DefinicaoRaioGuiaMedico() {
     setEditandoUF(excecao);
     setFormUF(excecao.uf);
     setFormRaioUF(excecao.raio.toString());
+    setFormRaioOrdenacaoUF(excecao.raioOrdenacao.toString());
     setModalUFOpen(true);
   };
 
@@ -131,6 +152,7 @@ export function DefinicaoRaioGuiaMedico() {
     setEditandoUF(null);
     setFormUF("");
     setFormRaioUF("");
+    setFormRaioOrdenacaoUF("");
   };
 
   const handleSalvarExcecaoUF = () => {
@@ -140,12 +162,22 @@ export function DefinicaoRaioGuiaMedico() {
     }
 
     if (!formRaioUF.trim()) {
-      toast.error("O campo Raio é obrigatório!");
+      toast.error("O campo Raio do Filtro (KM) é obrigatório!");
+      return;
+    }
+
+    if (!formRaioOrdenacaoUF.trim()) {
+      toast.error("O campo Raio de Ordenação (KM) é obrigatório!");
       return;
     }
 
     if (!validarNumeroInteiro(formRaioUF)) {
-      toast.error("Informe um valor inteiro válido para o campo Raio/KM.");
+      toast.error("Informe um valor inteiro válido para o campo Raio do Filtro (KM).");
+      return;
+    }
+
+    if (!validarNumeroInteiro(formRaioOrdenacaoUF)) {
+      toast.error("Informe um valor inteiro válido para o campo Raio de Ordenação (KM).");
       return;
     }
 
@@ -164,14 +196,24 @@ export function DefinicaoRaioGuiaMedico() {
       setExcecoesUF((prev) =>
         prev.map((e) =>
           e.id === editandoUF.id
-            ? { ...e, uf: formUF, raio: Number(formRaioUF) }
+            ? {
+                ...e,
+                uf: formUF,
+                raio: Number(formRaioUF),
+                raioOrdenacao: Number(formRaioOrdenacaoUF),
+              }
             : e
         )
       );
       registrarHistorico(
-        `Exceção por UF - ${formUF}`,
+        `Exceção por UF - ${formUF} (Filtro)`,
         `${editandoUF.raio} KM`,
         `${formRaioUF} KM`
+      );
+      registrarHistorico(
+        `Exceção por UF - ${formUF} (Ordenação)`,
+        `${editandoUF.raioOrdenacao} KM`,
+        `${formRaioOrdenacaoUF} KM`
       );
       toast.success("Exceção por UF atualizada com sucesso!");
     } else {
@@ -180,12 +222,18 @@ export function DefinicaoRaioGuiaMedico() {
         id: `${Date.now()}`,
         uf: formUF,
         raio: Number(formRaioUF),
+        raioOrdenacao: Number(formRaioOrdenacaoUF),
       };
       setExcecoesUF((prev) => [...prev, novaExcecao]);
       registrarHistorico(
-        `Exceção por UF - ${formUF}`,
+        `Exceção por UF - ${formUF} (Filtro)`,
         "-",
         `${formRaioUF} KM`
+      );
+      registrarHistorico(
+        `Exceção por UF - ${formUF} (Ordenação)`,
+        "-",
+        `${formRaioOrdenacaoUF} KM`
       );
       toast.success("Exceção por UF incluída com sucesso!");
     }
@@ -211,6 +259,7 @@ export function DefinicaoRaioGuiaMedico() {
     setFormUFMunicipio("");
     setFormMunicipio("");
     setFormRaioMunicipio("");
+    setFormRaioOrdenacaoMunicipio("");
     setModalMunicipioOpen(true);
   };
 
@@ -219,6 +268,7 @@ export function DefinicaoRaioGuiaMedico() {
     setFormUFMunicipio(excecao.uf);
     setFormMunicipio(excecao.municipio);
     setFormRaioMunicipio(excecao.raio.toString());
+    setFormRaioOrdenacaoMunicipio(excecao.raioOrdenacao.toString());
     setModalMunicipioOpen(true);
   };
 
@@ -228,6 +278,7 @@ export function DefinicaoRaioGuiaMedico() {
     setFormUFMunicipio("");
     setFormMunicipio("");
     setFormRaioMunicipio("");
+    setFormRaioOrdenacaoMunicipio("");
   };
 
   const handleSalvarExcecaoMunicipio = () => {
@@ -242,12 +293,22 @@ export function DefinicaoRaioGuiaMedico() {
     }
 
     if (!formRaioMunicipio.trim()) {
-      toast.error("O campo Raio é obrigatório!");
+      toast.error("O campo Raio do Filtro (KM) é obrigatório!");
+      return;
+    }
+
+    if (!formRaioOrdenacaoMunicipio.trim()) {
+      toast.error("O campo Raio de Ordenação (KM) é obrigatório!");
       return;
     }
 
     if (!validarNumeroInteiro(formRaioMunicipio)) {
-      toast.error("Informe um valor inteiro válido para o campo Raio/KM.");
+      toast.error("Informe um valor inteiro válido para o campo Raio do Filtro (KM).");
+      return;
+    }
+
+    if (!validarNumeroInteiro(formRaioOrdenacaoMunicipio)) {
+      toast.error("Informe um valor inteiro válido para o campo Raio de Ordenação (KM).");
       return;
     }
 
@@ -276,14 +337,20 @@ export function DefinicaoRaioGuiaMedico() {
                 uf: formUFMunicipio,
                 municipio: formMunicipio,
                 raio: Number(formRaioMunicipio),
+                raioOrdenacao: Number(formRaioOrdenacaoMunicipio),
               }
             : e
         )
       );
       registrarHistorico(
-        `Exceção por Município - ${formMunicipio}/${formUFMunicipio}`,
+        `Exceção por Município - ${formMunicipio}/${formUFMunicipio} (Filtro)`,
         `${editandoMunicipio.raio} KM`,
         `${formRaioMunicipio} KM`
+      );
+      registrarHistorico(
+        `Exceção por Município - ${formMunicipio}/${formUFMunicipio} (Ordenação)`,
+        `${editandoMunicipio.raioOrdenacao} KM`,
+        `${formRaioOrdenacaoMunicipio} KM`
       );
       toast.success("Exceção por Município atualizada com sucesso!");
     } else {
@@ -293,12 +360,18 @@ export function DefinicaoRaioGuiaMedico() {
         uf: formUFMunicipio,
         municipio: formMunicipio,
         raio: Number(formRaioMunicipio),
+        raioOrdenacao: Number(formRaioOrdenacaoMunicipio),
       };
       setExcecoesMunicipio((prev) => [...prev, novaExcecao]);
       registrarHistorico(
-        `Exceção por Município - ${formMunicipio}/${formUFMunicipio}`,
+        `Exceção por Município - ${formMunicipio}/${formUFMunicipio} (Filtro)`,
         "-",
         `${formRaioMunicipio} KM`
+      );
+      registrarHistorico(
+        `Exceção por Município - ${formMunicipio}/${formUFMunicipio} (Ordenação)`,
+        "-",
+        `${formRaioOrdenacaoMunicipio} KM`
       );
       toast.success("Exceção por Município incluída com sucesso!");
     }
@@ -346,26 +419,38 @@ export function DefinicaoRaioGuiaMedico() {
         Definição do Raio de Abrangência
       </h1>
 
-      {/* Raio Padrão */}
+      {/* Raios de abrangência */}
       <div className="bg-gray-50 border border-gray-300 p-4 mb-6">
         <h2 className="text-lg font-semibold text-[#008B8B] mb-4">
-          Raio Padrão (Obrigatório)
+          Raios de abrangência (obrigatório)
         </h2>
         <div className="bg-white border border-gray-300 p-4">
           <table className="w-full">
             <tbody>
               <tr>
-                <td className="py-2 pr-4 text-right text-sm font-medium w-1/4">
-                  Raio (KM): <span className="text-red-600">*</span>
+                <td className="py-2 pr-4 text-right text-sm font-medium w-1/4 align-middle">
+                  Raio do Filtro (KM): <span className="text-red-600">*</span>
                 </td>
-                <td className="py-2">
+                <td className="py-2 align-middle">
+                  <Input
+                    type="text"
+                    value={raioPadrao}
+                    onChange={(e) => setRaioPadrao(e.target.value)}
+                    className="w-32 h-8 text-sm"
+                    placeholder="Ex: 50"
+                  />
+                </td>
+                <td className="py-2 pl-8 pr-4 text-right text-sm font-medium whitespace-nowrap align-middle">
+                  Raio de Ordenação (KM): <span className="text-red-600">*</span>
+                </td>
+                <td className="py-2 align-middle">
                   <div className="flex items-center gap-4">
                     <Input
                       type="text"
-                      value={raioPadrao}
-                      onChange={(e) => setRaioPadrao(e.target.value)}
+                      value={raioOrdenacaoPadrao}
+                      onChange={(e) => setRaioOrdenacaoPadrao(e.target.value)}
                       className="w-32 h-8 text-sm"
-                      placeholder="Ex: 50"
+                      placeholder="Ex: 40"
                     />
                     <Button
                       onClick={handleSalvarRaioPadrao}
@@ -374,8 +459,12 @@ export function DefinicaoRaioGuiaMedico() {
                       Salvar
                     </Button>
                   </div>
-                  <p className="text-xs text-gray-500 mt-1">
-                    Este valor será utilizado quando não houver configuração específica por UF ou Município
+                </td>
+              </tr>
+              <tr>
+                <td colSpan={4} className="pt-1 pb-2">
+                  <p className="text-xs text-gray-500">
+                    Estes valores serão utilizados quando não houver configuração específica por UF ou Município
                   </p>
                 </td>
               </tr>
@@ -404,14 +493,15 @@ export function DefinicaoRaioGuiaMedico() {
             <thead>
               <tr className="bg-[#008B8B] text-white">
                 <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">UF</th>
-                <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Raio (KM)</th>
+                <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Raio de Filtro (KM)</th>
+                <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Raio de Ordenação (KM)</th>
                 <th className="px-4 py-2 text-center font-semibold">Ações</th>
               </tr>
             </thead>
             <tbody>
               {excecoesUF.length === 0 ? (
                 <tr>
-                  <td colSpan={3} className="px-4 py-8 text-center text-gray-500">
+                  <td colSpan={4} className="px-4 py-8 text-center text-gray-500">
                     Nenhuma exceção por UF cadastrada
                   </td>
                 </tr>
@@ -430,6 +520,9 @@ export function DefinicaoRaioGuiaMedico() {
                       </td>
                       <td className="px-4 py-2 border-r border-gray-200">
                         {excecao.raio} KM
+                      </td>
+                      <td className="px-4 py-2 border-r border-gray-200">
+                        {excecao.raioOrdenacao} KM
                       </td>
                       <td className="px-4 py-2 text-center">
                         <div className="flex items-center justify-center gap-2">
@@ -478,14 +571,15 @@ export function DefinicaoRaioGuiaMedico() {
               <tr className="bg-[#008B8B] text-white">
                 <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">UF</th>
                 <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Município</th>
-                <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Raio (KM)</th>
+                <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Raio de Filtro (KM)</th>
+                <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Raio de Ordenação (KM)</th>
                 <th className="px-4 py-2 text-center font-semibold">Ações</th>
               </tr>
             </thead>
             <tbody>
               {excecoesMunicipio.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-4 py-8 text-center text-gray-500">
+                  <td colSpan={5} className="px-4 py-8 text-center text-gray-500">
                     Nenhuma exceção por Município cadastrada
                   </td>
                 </tr>
@@ -510,6 +604,9 @@ export function DefinicaoRaioGuiaMedico() {
                       </td>
                       <td className="px-4 py-2 border-r border-gray-200">
                         {excecao.raio} KM
+                      </td>
+                      <td className="px-4 py-2 border-r border-gray-200">
+                        {excecao.raioOrdenacao} KM
                       </td>
                       <td className="px-4 py-2 text-center">
                         <div className="flex items-center justify-center gap-2">
@@ -633,10 +730,10 @@ export function DefinicaoRaioGuiaMedico() {
                     </td>
                   </tr>
                   <tr>
-                    <td className="py-2 pr-4 text-right text-sm font-medium">
-                      Raio (KM): <span className="text-red-600">*</span>
+                    <td className="py-2 pr-4 text-right text-sm font-medium align-middle">
+                      Raio do Filtro (KM): <span className="text-red-600">*</span>
                     </td>
-                    <td className="py-2">
+                    <td className="py-2 align-middle">
                       <Input
                         type="text"
                         value={formRaioUF}
@@ -644,7 +741,23 @@ export function DefinicaoRaioGuiaMedico() {
                         className="w-32 h-8 text-sm"
                         placeholder="Ex: 30"
                       />
-                      <p className="text-xs text-gray-500 mt-1">
+                    </td>
+                    <td className="py-2 pl-6 pr-4 text-right text-sm font-medium whitespace-nowrap align-middle">
+                      Raio de Ordenação (KM): <span className="text-red-600">*</span>
+                    </td>
+                    <td className="py-2 align-middle">
+                      <Input
+                        type="text"
+                        value={formRaioOrdenacaoUF}
+                        onChange={(e) => setFormRaioOrdenacaoUF(e.target.value)}
+                        className="w-32 h-8 text-sm"
+                        placeholder="Ex: 25"
+                      />
+                    </td>
+                  </tr>
+                  <tr>
+                    <td colSpan={4} className="pt-1 pb-2">
+                      <p className="text-xs text-gray-500">
                         Informe apenas números inteiros
                       </p>
                     </td>
@@ -740,10 +853,10 @@ export function DefinicaoRaioGuiaMedico() {
                     </td>
                   </tr>
                   <tr>
-                    <td className="py-2 pr-4 text-right text-sm font-medium">
-                      Raio (KM): <span className="text-red-600">*</span>
+                    <td className="py-2 pr-4 text-right text-sm font-medium align-middle">
+                      Raio do Filtro (KM): <span className="text-red-600">*</span>
                     </td>
-                    <td className="py-2">
+                    <td className="py-2 align-middle">
                       <Input
                         type="text"
                         value={formRaioMunicipio}
@@ -751,7 +864,23 @@ export function DefinicaoRaioGuiaMedico() {
                         className="w-32 h-8 text-sm"
                         placeholder="Ex: 20"
                       />
-                      <p className="text-xs text-gray-500 mt-1">
+                    </td>
+                    <td className="py-2 pl-6 pr-4 text-right text-sm font-medium whitespace-nowrap align-middle">
+                      Raio de Ordenação (KM): <span className="text-red-600">*</span>
+                    </td>
+                    <td className="py-2 align-middle">
+                      <Input
+                        type="text"
+                        value={formRaioOrdenacaoMunicipio}
+                        onChange={(e) => setFormRaioOrdenacaoMunicipio(e.target.value)}
+                        className="w-32 h-8 text-sm"
+                        placeholder="Ex: 15"
+                      />
+                    </td>
+                  </tr>
+                  <tr>
+                    <td colSpan={4} className="pt-1 pb-2">
+                      <p className="text-xs text-gray-500">
                         Informe apenas números inteiros
                       </p>
                     </td>

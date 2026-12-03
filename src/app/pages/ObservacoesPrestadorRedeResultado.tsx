@@ -107,7 +107,7 @@ export function ObservacoesPrestadorRedeResultado() {
     <div className="p-6">
       <div className="mb-4 text-sm text-gray-600">
         TOP Saúde V12 &gt; Gestão Prestador &gt; Regras do Guia Médico &gt;{" "}
-        <span className="text-gray-700">Observações de Prestador x Rede x Endereço</span> &gt;{" "}
+        <span className="text-gray-700">Vinculação de Observações de Prestador x Rede x Endereço</span> &gt;{" "}
         <span className="font-semibold text-black">Resultado da busca</span>
       </div>
 

@@ -6,7 +6,7 @@ import { Textarea } from "../components/ui/textarea";
 import { toast } from "sonner";
 import { History, Plus, Search, X, Trash2, Upload, Download, BookOpen, Pencil } from "lucide-react";
 import { useObservacoesPrestadorRede } from "./ObservacoesPrestadorRedeContext";
-import type { Prestador, Rede, VinculoObservacao } from "./observacoesPrestadorRedeShared";
+import type { CriticidadeObservacao, Prestador, Rede, VinculoObservacao } from "./observacoesPrestadorRedeShared";
 import {
   OBSERVACAO_TEXTO_POR_PRESTADOR_ID,
   OBSERVACOES_MOCK,
@@ -79,6 +79,7 @@ export function ObservacoesPrestadorRede() {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalNovoPrestadorId, setModalNovoPrestadorId] = useState("");
+  const [modalNovoCriticidade, setModalNovoCriticidade] = useState<CriticidadeObservacao | "">("");
   const [modalNovoTituloGuia, setModalNovoTituloGuia] = useState("");
   const [modalNovoDescPrestador, setModalNovoDescPrestador] = useState("");
   const [modalNovoDataInicio, setModalNovoDataInicio] = useState("");
@@ -268,6 +269,7 @@ export function ObservacoesPrestadorRede() {
 
   const abrirModalNovoVinculo = () => {
     setModalNovoPrestadorId("");
+    setModalNovoCriticidade("");
     setModalNovoTituloGuia("");
     setModalNovoDescPrestador("");
     setModalNovoDataInicio("");
@@ -279,6 +281,7 @@ export function ObservacoesPrestadorRede() {
   const fecharModalNovoVinculo = () => {
     setIsModalOpen(false);
     setModalNovoPrestadorId("");
+    setModalNovoCriticidade("");
     setModalNovoTituloGuia("");
     setModalNovoDescPrestador("");
     setModalNovoDataInicio("");
@@ -423,6 +426,10 @@ export function ObservacoesPrestadorRede() {
       toast.error("Selecione um prestador.");
       return;
     }
+    if (!modalNovoCriticidade) {
+      toast.error("Selecione a criticidade.");
+      return;
+    }
     if (!modalNovoTituloGuia.trim()) {
       toast.error("Informe o título da observação.");
       return;
@@ -472,6 +479,7 @@ export function ObservacoesPrestadorRede() {
         observacaoPrestadorDescricao: modalNovoDescPrestador.trim() || undefined,
         dataInicioObservacaoPrestador: dIni,
         dataFimObservacaoPrestador: dFim,
+        criticidade: modalNovoCriticidade,
       };
       const msg = validarBloqueioNovoVinculo(novo, vinculos);
       if (msg) {
@@ -549,6 +557,7 @@ export function ObservacoesPrestadorRede() {
         dataFimObservacaoGuiaMedico: dFim,
         dataInicioObservacaoPrestador: dIniPrest,
         dataFimObservacaoPrestador: dFimPrest,
+        criticidade: modalNovoCriticidade,
       };
       const msg = validarBloqueioNovoVinculo(novo, [...vinculos, ...novos]);
       if (msg) {
@@ -937,7 +946,7 @@ export function ObservacoesPrestadorRede() {
     <div className="p-6">
       <div className="mb-4 text-sm text-gray-600">
         TOP Saúde V12 &gt; Gestão Prestador &gt; Regras do Guia Médico &gt;{" "}
-        <span className="font-semibold text-black">Observações de Prestador x Rede x Endereço</span>
+        <span className="font-semibold text-black">Vinculação de Observações de Prestador x Rede x Endereço</span>
       </div>
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
@@ -1307,10 +1316,28 @@ export function ObservacoesPrestadorRede() {
                 />
               </div>
 
+              <div>
+                <label className="text-sm font-medium block mb-1" htmlFor="modal-novo-criticidade">
+                  Criticidade: <span className="text-red-600">*</span>
+                </label>
+                <select
+                  id="modal-novo-criticidade"
+                  value={modalNovoCriticidade}
+                  onChange={(e) => setModalNovoCriticidade(e.target.value as CriticidadeObservacao | "")}
+                  className="w-full h-9 text-sm border border-gray-300 rounded px-2 bg-white"
+                  disabled={!modalNovoPrestadorId}
+                >
+                  <option value="">Selecione a criticidade...</option>
+                  <option value="baixa">Baixa</option>
+                  <option value="media">Média</option>
+                  <option value="alta">Alta</option>
+                </select>
+              </div>
+
               {modalNovoPrestadorId && (
                 <div>
                   <label className="text-sm font-medium block mb-1" htmlFor="modal-novo-obs-prest">
-                    Descrição da observação do prestador
+                    Descrição da Observação do Prestador (A400)
                   </label>
                   <Textarea
                     id="modal-novo-obs-prest"
@@ -1902,7 +1929,7 @@ export function ObservacoesPrestadorRede() {
               </div>
               <div>
                 <label className="font-medium block mb-1" htmlFor="edit-v-desc-prest">
-                  Descrição da observação do prestador
+                  Descrição da Observação do Prestador (A400)
                 </label>
                 <Textarea
                   id="edit-v-desc-prest"

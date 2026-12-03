@@ -22,6 +22,8 @@ export interface Observacao {
   ativo: boolean;
 }
 
+export type CriticidadeObservacao = "baixa" | "media" | "alta";
+
 export interface VinculoObservacao {
   id: string;
   redeId: string | null;
@@ -48,6 +50,8 @@ export interface VinculoObservacao {
   /** Vigência da observação do prestador. */
   dataInicioObservacaoPrestador?: Date | null;
   dataFimObservacaoPrestador?: Date | null;
+  /** Criticidade do vínculo (baixa, média ou alta). */
+  criticidade?: CriticidadeObservacao;
 }
 
 export interface HistoricoAlteracao {
@@ -155,8 +159,8 @@ export const OBSERVACOES_MOCK: Observacao[] = [
   {
     id: "3",
     codigo: "OBS-003",
-    titulo: "Estacionamento Disponível",
-    descricao: "Unidade com estacionamento",
+    titulo: "Mudança de endereço",
+    descricao: "Informação sobre mudança de endereço do prestador",
     dataInicio: new Date("2026-01-01"),
     dataFim: null,
     ativo: true
