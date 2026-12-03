@@ -812,7 +812,7 @@ export function ObservacoesPrestadorRede() {
     }
 
     const cabecalho =
-      "Código,Título,Código observação,Código rede,Código prestador,Cód. endereço prestador,Data Início,Data Fim,Data Início,Data Fim\n";
+      "Código,Título,Código observação,Código rede,Código prestador,Cód. endereço prestador,Data Início,Data Fim,Observação Prestador(A400),Data Início,Data Fim\n";
     const linhas = lista
       .map((vinculo) => {
         const codRede = codigoRedeDoVinculo(vinculo);
@@ -823,10 +823,11 @@ export function ObservacoesPrestadorRede() {
         const codEnd = codEnderecoPrestadorDoVinculo(vinculo);
         const gmIni = formatarDataPtBr(dataInicioGuiaMedicoExibicao(vinculo));
         const gmFim = formatarDataPtBr(dataFimGuiaMedicoExibicao(vinculo));
+        const obsPrest = textoObservacaoPrestadorDoVinculo(vinculo).replace(/"/g, '""');
         const prIni = formatarDataPtBr(dataInicioPrestadorExibicao(vinculo));
         const prFim = formatarDataPtBr(dataFimPrestadorExibicao(vinculo));
 
-        return `${codigoSequencialDoVinculo(vinculo, vinculos)},"${titulo.replace(/"/g, '""')}",${codObs},${codRede},${codPrestador},${codEnd},${gmIni},${gmFim},${prIni},${prFim}`;
+        return `${codigoSequencialDoVinculo(vinculo, vinculos)},"${titulo.replace(/"/g, '""')}",${codObs},${codRede},${codPrestador},${codEnd},${gmIni},${gmFim},"${obsPrest}",${prIni},${prFim}`;
       })
       .join("\n");
 
@@ -992,9 +993,9 @@ export function ObservacoesPrestadorRede() {
               <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Observação Guia Médico</th>
               <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data Início</th>
               <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data Fim</th>
+              <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Observação Prestador(A400)</th>
               <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data Início</th>
               <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data Fim</th>
-              <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Observação Prestador(A400)</th>
               <th className="px-3 py-2 text-center font-semibold">Ações</th>
             </tr>
           </thead>
@@ -1041,14 +1042,14 @@ export function ObservacoesPrestadorRede() {
                   <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
                     {formatarDataPtBr(dataFimGuiaMedicoExibicao(vinculo))}
                   </td>
+                  <td className="px-3 py-2 border-r border-gray-200 max-w-[220px] truncate" title={textoObservacaoPrestadorDoVinculo(vinculo)}>
+                    {textoObservacaoPrestadorDoVinculo(vinculo)}
+                  </td>
                   <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
                     {formatarDataPtBr(dataInicioPrestadorExibicao(vinculo))}
                   </td>
                   <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
                     {formatarDataPtBr(dataFimPrestadorExibicao(vinculo))}
-                  </td>
-                  <td className="px-3 py-2 border-r border-gray-200 max-w-[220px] truncate" title={textoObservacaoPrestadorDoVinculo(vinculo)}>
-                    {textoObservacaoPrestadorDoVinculo(vinculo)}
                   </td>
                   <td className="px-3 py-2 text-center">
                     <div className="inline-flex flex-wrap items-center justify-center gap-0.5">
@@ -1101,9 +1102,9 @@ export function ObservacoesPrestadorRede() {
                   <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Observação Guia Médico</th>
                   <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data Início</th>
                   <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data Fim</th>
+                  <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Observação Prestador(A400)</th>
                   <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data Início</th>
                   <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data Fim</th>
-                  <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Observação Prestador(A400)</th>
                   <th className="px-3 py-2 text-center font-semibold">Ações</th>
                 </tr>
               </thead>
@@ -1150,17 +1151,17 @@ export function ObservacoesPrestadorRede() {
                       <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
                         {formatarDataPtBr(dataFimGuiaMedicoExibicao(vinculo))}
                       </td>
-                      <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
-                        {formatarDataPtBr(dataInicioPrestadorExibicao(vinculo))}
-                      </td>
-                      <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
-                        {formatarDataPtBr(dataFimPrestadorExibicao(vinculo))}
-                      </td>
                       <td
                         className="px-3 py-2 border-r border-gray-200 max-w-[220px] truncate"
                         title={textoObservacaoPrestadorDoVinculo(vinculo)}
                       >
                         {textoObservacaoPrestadorDoVinculo(vinculo)}
+                      </td>
+                      <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
+                        {formatarDataPtBr(dataInicioPrestadorExibicao(vinculo))}
+                      </td>
+                      <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
+                        {formatarDataPtBr(dataFimPrestadorExibicao(vinculo))}
                       </td>
                       <td className="px-3 py-2 text-center">
                         <div className="inline-flex flex-wrap items-center justify-center gap-0.5">
