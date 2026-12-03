@@ -1,6 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
 import { toast } from "sonner";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
@@ -31,8 +30,6 @@ export function OrdenacaoGuiaMedico() {
   const [historico, setHistorico] = useState<HistoricoAlteracao[]>([]);
   const [isEditMode, setIsEditMode] = useState(false);
   const [historicoExpanded, setHistoricoExpanded] = useState(false);
-  const [raioKm, setRaioKm] = useState<string>("");
-  const [raioKmSalvo, setRaioKmSalvo] = useState<string>("");
 
   const validarDuplicidade = (criteriosAtuais: CriterioOrdenacao[]): boolean => {
     const posicoesPreenchidas = criteriosAtuais
@@ -54,13 +51,6 @@ export function OrdenacaoGuiaMedico() {
     );
   };
 
-  const handleRaioKmChange = (valor: string) => {
-    // Aceita apenas números positivos
-    if (valor === "" || /^\d+$/.test(valor)) {
-      setRaioKm(valor);
-    }
-  };
-
   const handleSalvar = () => {
     if (!validarDuplicidade(criterios)) {
       toast.error(
@@ -71,7 +61,7 @@ export function OrdenacaoGuiaMedico() {
 
     // Registrar alterações no histórico
     const novasAlteracoes: HistoricoAlteracao[] = [];
-    const usuario = "Administrador do Sistema"; // Em produção, viria do contexto de autenticação
+    const usuario = "Administrador do Sistema";
     const agora = new Date();
 
     criterios.forEach((criterioAtual, index) => {
@@ -88,25 +78,12 @@ export function OrdenacaoGuiaMedico() {
       }
     });
 
-    // Registrar alteração do Raio/KM
-    if (raioKm !== raioKmSalvo) {
-      novasAlteracoes.push({
-        id: `${Date.now()}-raio`,
-        dataHora: agora,
-        usuario,
-        campo: "Raio (KM)",
-        valorAnterior: raioKmSalvo || "(vazio)",
-        valorNovo: raioKm || "(vazio)",
-      });
-    }
-
     if (novasAlteracoes.length > 0) {
       setHistorico((prev) => [...novasAlteracoes, ...prev]);
       toast.success("Parametrização salva com sucesso!");
     }
 
     setCriteriosSalvos([...criterios]);
-    setRaioKmSalvo(raioKm);
     setIsEditMode(false);
   };
 
@@ -116,7 +93,6 @@ export function OrdenacaoGuiaMedico() {
 
   const handleCancelar = () => {
     setCriterios([...criteriosSalvos]);
-    setRaioKm(raioKmSalvo);
     setIsEditMode(false);
   };
 
@@ -131,7 +107,7 @@ export function OrdenacaoGuiaMedico() {
     });
   };
 
-  const hasChanges = JSON.stringify(criterios) !== JSON.stringify(criteriosSalvos) || raioKm !== raioKmSalvo;
+  const hasChanges = JSON.stringify(criterios) !== JSON.stringify(criteriosSalvos);
 
   return (
     <div className="p-6">
@@ -170,26 +146,6 @@ export function OrdenacaoGuiaMedico() {
                   </td>
                 </tr>
               ))}
-              
-              {/* Campo Raio/KM */}
-              <tr>
-                <td className="text-right pr-4 py-2 text-sm font-medium w-1/4">
-                  Raio (KM):
-                </td>
-                <td className="py-2">
-                  <div className="flex items-center gap-2">
-                    <Input
-                      type="text"
-                      value={raioKm}
-                      onChange={(e) => handleRaioKmChange(e.target.value)}
-                      disabled={!isEditMode}
-                      placeholder="Ex: 10"
-                      className="w-32 h-7 text-sm disabled:bg-gray-50 disabled:text-gray-500"
-                    />
-                    <span className="text-sm text-gray-500">km</span>
-                  </div>
-                </td>
-              </tr>
 
               {/* Linha de Botões */}
               <tr>
