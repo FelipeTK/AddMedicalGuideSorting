@@ -137,6 +137,18 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
     setPesquisou(true);
   };
 
+  const legendaFiltro = useMemo(() => {
+    const partes: string[] = [];
+    if (filtroRede) {
+      partes.push(`Rede: ${labelRede(filtroRede)}`);
+    }
+    if (filtroTipoPrestador) {
+      const tp = TIPOS_PRESTADOR.find((t) => t.codigo === filtroTipoPrestador);
+      partes.push(`Tipo Prestador: ${tp ? `${tp.codigo} - ${tp.nome}` : filtroTipoPrestador}`);
+    }
+    return partes.join(" | ");
+  }, [filtroRede, filtroTipoPrestador]);
+
   const filtrados = useMemo(() => {
     if (!pesquisou || !filtroRede) return [];
     return lista.filter((item) => {
@@ -253,21 +265,31 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
           </GmBtn>
         }
       >
-        <GmField label="Tipo Prestador">
-          <select value={filtroTipoPrestador} onChange={(e) => setFiltroTipoPrestador(e.target.value)}>
-            <option value="" />
-            {TIPOS_PRESTADOR.map((t) => (
-              <option key={t.codigo} value={t.codigo}>
-                {t.codigo} - {t.nome}
+        <GmField label="Rede">
+          <select
+            value={filtroRede}
+            onChange={(e) => {
+              setFiltroRede(e.target.value);
+              setFiltroTipoPrestador("");
+            }}
+          >
+            {OPCOES_REDE.map((o) => (
+              <option key={o.value || "rede-vazio"} value={o.value}>
+                {o.label}
               </option>
             ))}
           </select>
         </GmField>
-        <GmField label="Rede">
-          <select value={filtroRede} onChange={(e) => setFiltroRede(e.target.value)}>
-            {OPCOES_REDE.map((o) => (
-              <option key={o.value || "rede-vazio"} value={o.value}>
-                {o.label}
+        <GmField label="Tipo Prestador">
+          <select
+            value={filtroTipoPrestador}
+            disabled={!filtroRede}
+            onChange={(e) => setFiltroTipoPrestador(e.target.value)}
+          >
+            <option value="" />
+            {TIPOS_PRESTADOR.map((t) => (
+              <option key={t.codigo} value={t.codigo}>
+                {t.codigo} - {t.nome}
               </option>
             ))}
           </select>
@@ -279,9 +301,7 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
           <p className="gm-empty">Informe a Rede e clique em Continuar.</p>
         ) : (
           <>
-            <p style={{ margin: "0 0 10px", fontSize: 12, fontWeight: 600 }}>
-              Rede {labelRede(filtroRede)}
-            </p>
+            <p style={{ margin: "0 0 10px", fontSize: 12, fontWeight: 600 }}>{legendaFiltro}</p>
             <div className="gm-table-wrap">
               <table className="gm-table">
                 <thead>
