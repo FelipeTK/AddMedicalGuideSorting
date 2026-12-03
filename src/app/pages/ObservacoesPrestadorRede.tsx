@@ -2307,7 +2307,7 @@ export function ObservacoesPrestadorRede() {
                 </div>
 
                 <div className="pt-2">
-                  <label className="text-sm font-semibold text-red-600 block mb-1">
+                  <label className="text-sm font-semibold text-black block mb-1">
                     Data fim de vigência
                   </label>
                   <div className="flex items-center gap-2 flex-wrap">
