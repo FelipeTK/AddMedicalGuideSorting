@@ -381,7 +381,7 @@ export function VinculacaoEspecialidade() {
           className="bg-green-600 hover:bg-green-700 text-white h-9 px-4 text-sm"
         >
           <AlertCircle className="w-4 h-4 mr-2" />
-          Especialidades sem Vínculo
+          Especialidades TOP sem Vínculo
         </Button>
       </div>
 
