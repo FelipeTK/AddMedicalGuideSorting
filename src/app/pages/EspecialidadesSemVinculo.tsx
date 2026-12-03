@@ -208,17 +208,11 @@ export function EspecialidadesSemVinculo() {
       <div className="bg-blue-50 border border-blue-200 rounded p-4 mb-6">
         <p className="text-sm text-blue-800">
           <strong>Objetivo:</strong> Esta tela exibe as especialidades cadastradas no sistema TOP que{" "}
-          <strong>não possuem vínculo (de/para)</strong> com especialidades do Guia Médico.
-        </p>
-        <p className="text-xs text-blue-700 mt-2">
-          • <strong>Grid Superior:</strong> Especialidades sem vínculo que aguardam análise
-          <br />
-          • <strong>Grid Inferior:</strong> Especialidades analisadas e confirmadas como corretas (não
-          necessitam de de/para)
+          <strong>não possuem vínculo </strong> com especialidades do Guia Médico.
         </p>
       </div>
 
-      {/* Grid Superior: Especialidades sem Vínculo */}
+      {/* Especialidades aguardando análise */}
       <div className="bg-white border border-gray-300 mb-6">
         <div className="bg-[#008B8B] text-white px-4 py-2 flex items-center justify-between">
           <h3 className="font-semibold text-sm">Especialidades sem Vínculo (Aguardando Análise)</h3>
@@ -343,7 +337,7 @@ export function EspecialidadesSemVinculo() {
         </table>
       </div>
 
-      {/* Grid Inferior: Especialidades Analisadas e Confirmadas */}
+      {/* Especialidades analisadas e confirmadas */}
       <div className="bg-white border border-gray-300 mb-6">
         <div className="bg-green-700 text-white px-4 py-2 flex items-center justify-between">
           <h3 className="font-semibold text-sm">

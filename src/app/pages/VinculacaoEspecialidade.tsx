@@ -378,7 +378,7 @@ export function VinculacaoEspecialidade() {
         </h1>
         <Button
           onClick={() => navigate("/especialidades-sem-vinculo")}
-          className="bg-orange-600 hover:bg-orange-700 text-white h-9 px-4 text-sm"
+          className="bg-green-600 hover:bg-green-700 text-white h-9 px-4 text-sm"
         >
           <AlertCircle className="w-4 h-4 mr-2" />
           Especialidades sem Vínculo
