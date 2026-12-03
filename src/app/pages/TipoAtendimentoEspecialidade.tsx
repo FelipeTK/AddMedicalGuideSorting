@@ -267,23 +267,6 @@ export function TipoAtendimentoEspecialidade() {
         <table className="w-full">
           <tbody>
             <tr>
-              <td className="py-2 pr-4 text-right text-sm w-1/5">Especialidade GME:</td>
-              <td className="py-2">
-                <select
-                  value={filtroEspecialidade}
-                  onChange={(e) => setFiltroEspecialidade(e.target.value)}
-                  className="h-9 text-sm border border-gray-300 rounded px-3 w-full max-w-md"
-                >
-                  <option value="">Todas</option>
-                  {ESPECIALIDADES_GME_MOCK.map((esp) => (
-                    <option key={esp.id} value={esp.id}>
-                      {esp.codigo} - {esp.descricao} {!esp.ativo && "(Inativa)"}
-                    </option>
-                  ))}
-                </select>
-              </td>
-            </tr>
-            <tr>
               <td className="py-2 pr-4 text-right text-sm w-1/5">Tipo de Atendimento:</td>
               <td className="py-2">
                 <select
@@ -295,6 +278,23 @@ export function TipoAtendimentoEspecialidade() {
                   {TIPOS_ATENDIMENTO_MOCK.map((tipo) => (
                     <option key={tipo.id} value={tipo.id}>
                       {tipo.descricao}
+                    </option>
+                  ))}
+                </select>
+              </td>
+            </tr>
+            <tr>
+              <td className="py-2 pr-4 text-right text-sm w-1/5">Especialidade GME:</td>
+              <td className="py-2">
+                <select
+                  value={filtroEspecialidade}
+                  onChange={(e) => setFiltroEspecialidade(e.target.value)}
+                  className="h-9 text-sm border border-gray-300 rounded px-3 w-full max-w-md"
+                >
+                  <option value="">Todas</option>
+                  {ESPECIALIDADES_GME_MOCK.map((esp) => (
+                    <option key={esp.id} value={esp.id}>
+                      {esp.codigo} - {esp.descricao} {!esp.ativo && "(Inativa)"}
                     </option>
                   ))}
                 </select>
@@ -352,10 +352,10 @@ export function TipoAtendimentoEspecialidade() {
           <thead>
             <tr className="bg-gray-100 border-b border-gray-300">
               <th className="px-4 py-2 text-left font-semibold border-r border-gray-300">
-                Especialidade GME
+                Tipo de Atendimento
               </th>
               <th className="px-4 py-2 text-left font-semibold border-r border-gray-300">
-                Tipo de Atendimento
+                Especialidade GME
               </th>
               <th className="px-4 py-2 text-center font-semibold border-r border-gray-300">
                 Status
@@ -379,10 +379,10 @@ export function TipoAtendimentoEspecialidade() {
                   } hover:bg-gray-100 border-b border-gray-200`}
                 >
                   <td className="px-4 py-2 border-r border-gray-200">
-                    {getEspecialidadeGMENome(vinculo.especialidadeGMEId)}
+                    {getTipoAtendimentoNome(vinculo.tipoAtendimentoId)}
                   </td>
                   <td className="px-4 py-2 border-r border-gray-200">
-                    {getTipoAtendimentoNome(vinculo.tipoAtendimentoId)}
+                    {getEspecialidadeGMENome(vinculo.especialidadeGMEId)}
                   </td>
                   <td className="px-4 py-2 text-center border-r border-gray-200">
                     <span
@@ -449,8 +449,8 @@ export function TipoAtendimentoEspecialidade() {
                   <tr className="bg-gray-100 border-b border-gray-300">
                     <th className="px-4 py-2 text-left font-semibold">Data/Hora</th>
                     <th className="px-4 py-2 text-left font-semibold">Usuário</th>
-                    <th className="px-4 py-2 text-left font-semibold">Especialidade GME</th>
                     <th className="px-4 py-2 text-left font-semibold">Tipo de Atendimento</th>
+                    <th className="px-4 py-2 text-left font-semibold">Especialidade GME</th>
                     <th className="px-4 py-2 text-left font-semibold">Ação</th>
                     <th className="px-4 py-2 text-left font-semibold">Valor Anterior</th>
                     <th className="px-4 py-2 text-left font-semibold">Valor Novo</th>
@@ -464,8 +464,8 @@ export function TipoAtendimentoEspecialidade() {
                     >
                       <td className="px-4 py-2">{formatarDataHora(registro.dataHora)}</td>
                       <td className="px-4 py-2">{registro.usuario}</td>
-                      <td className="px-4 py-2">{registro.especialidadeGME}</td>
                       <td className="px-4 py-2">{registro.tipoAtendimento}</td>
+                      <td className="px-4 py-2">{registro.especialidadeGME}</td>
                       <td className="px-4 py-2">{registro.acao}</td>
                       <td className="px-4 py-2 text-red-600">{registro.valorAnterior}</td>
                       <td className="px-4 py-2 text-green-600">{registro.valorNovo}</td>
@@ -625,10 +625,10 @@ export function TipoAtendimentoEspecialidade() {
                         #
                       </th>
                       <th className="px-6 py-3 text-left font-semibold border-r border-gray-300 w-4/12">
-                        Especialidade GME
+                        Tipo de Atendimento
                       </th>
                       <th className="px-6 py-3 text-left font-semibold border-r border-gray-300 w-4/12">
-                        Tipo de Atendimento
+                        Especialidade GME
                       </th>
                       <th className="px-6 py-3 text-center font-semibold border-r border-gray-300 w-2/12">
                         Status
@@ -656,15 +656,15 @@ export function TipoAtendimentoEspecialidade() {
                           </td>
                           <td className="px-6 py-4 border-r border-gray-200">
                             <div className="flex flex-col">
-                              <span className="font-semibold text-gray-900">
-                                {getEspecialidadeGMENome(vinculo.especialidadeGMEId)}
+                              <span className="text-gray-900">
+                                {getTipoAtendimentoNome(vinculo.tipoAtendimentoId)}
                               </span>
                             </div>
                           </td>
                           <td className="px-6 py-4 border-r border-gray-200">
                             <div className="flex flex-col">
-                              <span className="text-gray-900">
-                                {getTipoAtendimentoNome(vinculo.tipoAtendimentoId)}
+                              <span className="font-semibold text-gray-900">
+                                {getEspecialidadeGMENome(vinculo.especialidadeGMEId)}
                               </span>
                             </div>
                           </td>
