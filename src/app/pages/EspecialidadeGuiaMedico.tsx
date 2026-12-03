@@ -23,14 +23,15 @@ type Especialidade = {
   descricao: string;
   status: "A" | "I";
   vinculos: number;
+  urgenciaEmergencia: boolean;
 };
 
 const MOCK: Especialidade[] = [
-  { codigo: 1, descricao: "Cardiologia", status: "A", vinculos: 5 },
-  { codigo: 2, descricao: "Ortopedia", status: "A", vinculos: 3 },
-  { codigo: 3, descricao: "Pediatria", status: "A", vinculos: 0 },
-  { codigo: 4, descricao: "Dermatologia", status: "A", vinculos: 0 },
-  { codigo: 5, descricao: "Neurologia", status: "I", vinculos: 0 },
+  { codigo: 1, descricao: "Cardiologia",   status: "A", vinculos: 5, urgenciaEmergencia: true  },
+  { codigo: 2, descricao: "Ortopedia",     status: "A", vinculos: 3, urgenciaEmergencia: false },
+  { codigo: 3, descricao: "Pediatria",     status: "A", vinculos: 0, urgenciaEmergencia: true  },
+  { codigo: 4, descricao: "Dermatologia",  status: "A", vinculos: 0, urgenciaEmergencia: false },
+  { codigo: 5, descricao: "Neurologia",    status: "I", vinculos: 0, urgenciaEmergencia: false },
 ];
 
 export function EspecialidadeGuiaMedico() {
@@ -46,6 +47,7 @@ export function EspecialidadeGuiaMedico() {
   const [editando, setEditando] = useState<Especialidade | null>(null);
   const [formDesc, setFormDesc] = useState("");
   const [formStatus, setFormStatus] = useState<"A" | "I">("A");
+  const [formUrgEmer, setFormUrgEmer] = useState(false);
   const [histOpen, setHistOpen] = useState(false);
   const [historico, setHistorico] = useState<HistoricoItem[]>([]);
 
@@ -93,6 +95,7 @@ export function EspecialidadeGuiaMedico() {
     setEditando(null);
     setFormDesc("");
     setFormStatus("A");
+    setFormUrgEmer(false);
     setCadOpen(true);
   };
 
@@ -100,6 +103,7 @@ export function EspecialidadeGuiaMedico() {
     setEditando(e);
     setFormDesc(e.descricao);
     setFormStatus(e.status);
+    setFormUrgEmer(e.urgenciaEmergencia);
     setCadOpen(true);
   };
 
@@ -117,10 +121,17 @@ export function EspecialidadeGuiaMedico() {
           formStatus === "A" ? "Ativo" : "Inativo"
         );
       }
+      if (editando.urgenciaEmergencia !== formUrgEmer) {
+        registrar(
+          `Urgência/Emergência especialidade ${editando.codigo}`,
+          editando.urgenciaEmergencia ? "Sim" : "Não",
+          formUrgEmer ? "Sim" : "Não"
+        );
+      }
       setLista((prev) =>
         prev.map((x) =>
           x.codigo === editando.codigo
-            ? { ...x, descricao: formDesc.trim(), status: formStatus }
+            ? { ...x, descricao: formDesc.trim(), status: formStatus, urgenciaEmergencia: formUrgEmer }
             : x
         )
       );
@@ -129,7 +140,7 @@ export function EspecialidadeGuiaMedico() {
       setSeq((n) => n + 1);
       setLista((prev) => [
         ...prev,
-        { codigo, descricao: formDesc.trim(), status: formStatus, vinculos: 0 },
+        { codigo, descricao: formDesc.trim(), status: formStatus, vinculos: 0, urgenciaEmergencia: formUrgEmer },
       ]);
       registrar(`Especialidade ${codigo}`, "", formDesc.trim());
     }
@@ -202,6 +213,7 @@ export function EspecialidadeGuiaMedico() {
                   <th>Código</th>
                   <th>Descrição</th>
                   <th>Status</th>
+                  <th>Urgência/Emergência</th>
                   <th>Número de Vínculos</th>
                   <th>Ações</th>
                 </tr>
@@ -209,7 +221,7 @@ export function EspecialidadeGuiaMedico() {
               <tbody>
                 {filtradas.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="gm-empty">
+                    <td colSpan={6} className="gm-empty">
                       Nenhum registro encontrado.
                     </td>
                   </tr>
@@ -221,6 +233,11 @@ export function EspecialidadeGuiaMedico() {
                       <td>
                         <span className={e.status === "A" ? "gm-status-ativo" : "gm-status-inativo"}>
                           {e.status === "A" ? "Ativo" : "Inativo"}
+                        </span>
+                      </td>
+                      <td>
+                        <span className={e.urgenciaEmergencia ? "gm-status-ativo" : "gm-status-inativo"}>
+                          {e.urgenciaEmergencia ? "Sim" : "Não"}
                         </span>
                       </td>
                       <td>{e.vinculos}</td>
@@ -340,6 +357,26 @@ export function EspecialidadeGuiaMedico() {
                 onChange={() => setFormStatus("I")}
               />{" "}
               Inativo
+            </label>
+          </div>
+        </GmField>
+        <GmField label="Urgência/Emergência" required>
+          <div className="gm-control-box">
+            <label className="gm-radio-inline">
+              <input
+                type="radio"
+                checked={formUrgEmer === true}
+                onChange={() => setFormUrgEmer(true)}
+              />{" "}
+              Sim
+            </label>
+            <label className="gm-radio-inline">
+              <input
+                type="radio"
+                checked={formUrgEmer === false}
+                onChange={() => setFormUrgEmer(false)}
+              />{" "}
+              Não
             </label>
           </div>
         </GmField>
