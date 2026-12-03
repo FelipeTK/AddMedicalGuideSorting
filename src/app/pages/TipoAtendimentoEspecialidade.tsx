@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "../components/ui/button";
 import { toast } from "sonner";
-import { ChevronDown, ChevronUp, Plus, Trash2, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Plus, Trash2, X, Maximize2 } from "lucide-react";
 
 interface EspecialidadeGME {
   id: string;
@@ -54,6 +54,7 @@ export function TipoAtendimentoEspecialidade() {
   const [historico, setHistorico] = useState<HistoricoAlteracao[]>([]);
   const [historicoExpanded, setHistoricoExpanded] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isExibirTudoModalOpen, setIsExibirTudoModalOpen] = useState(false);
   const [especialidadeSelecionada, setEspecialidadeSelecionada] = useState<string>("");
   const [tipoAtendimentoSelecionado, setTipoAtendimentoSelecionado] = useState<string>("");
   const [filtroEspecialidade, setFiltroEspecialidade] = useState<string>("");
@@ -334,10 +335,18 @@ export function TipoAtendimentoEspecialidade() {
 
       {/* Tabela de Vínculos */}
       <div className="bg-white border border-gray-300 overflow-hidden mb-6">
-        <div className="bg-[#008B8B] text-white px-4 py-2">
+        <div className="bg-[#008B8B] text-white px-4 py-2 flex items-center justify-between">
           <h3 className="font-semibold text-sm">
             Vínculos Cadastrados ({vinculosFiltrados.length})
           </h3>
+          <Button
+            onClick={() => setIsExibirTudoModalOpen(true)}
+            className="bg-white hover:bg-gray-100 text-[#008B8B] h-7 px-3 text-xs font-semibold"
+            disabled={vinculosFiltrados.length === 0}
+          >
+            <Maximize2 className="w-3 h-3 mr-1" />
+            Exibir Tudo
+          </Button>
         </div>
         <table className="w-full text-sm">
           <thead>
@@ -547,6 +556,167 @@ export function TipoAtendimentoEspecialidade() {
                 className="bg-[#006400] hover:bg-[#005000] text-white h-8 px-4 text-sm"
               >
                 Adicionar
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de Exibir Tudo */}
+      {isExibirTudoModalOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white border-2 border-gray-400 shadow-lg w-full max-w-7xl max-h-[90vh] flex flex-col">
+            {/* Header do Modal */}
+            <div className="bg-[#008B8B] text-white px-4 py-3 flex items-center justify-between">
+              <h2 className="font-semibold">Visualização Completa - Vínculos Cadastrados</h2>
+              <button
+                onClick={() => setIsExibirTudoModalOpen(false)}
+                className="text-white hover:text-gray-200"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Corpo do Modal com Scroll */}
+            <div className="flex-1 overflow-auto p-6">
+              <div className="mb-4 p-4 bg-blue-50 border border-blue-300 rounded">
+                <div className="flex items-start gap-3">
+                  <div className="flex-1">
+                    <p className="text-sm text-blue-900 mb-2">
+                      <strong>Filtros Aplicados:</strong>
+                    </p>
+                    <div className="grid grid-cols-3 gap-4 text-sm">
+                      <div>
+                        <span className="font-semibold text-blue-900">Especialidade GME:</span>{" "}
+                        <span className="text-blue-700">
+                          {filtroEspecialidade
+                            ? getEspecialidadeGMENome(filtroEspecialidade)
+                            : "Todas"}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="font-semibold text-blue-900">Tipo de Atendimento:</span>{" "}
+                        <span className="text-blue-700">
+                          {filtroTipoAtendimento
+                            ? getTipoAtendimentoNome(filtroTipoAtendimento)
+                            : "Todos"}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="font-semibold text-blue-900">Status:</span>{" "}
+                        <span className="text-blue-700">
+                          {filtroStatus === "todos"
+                            ? "Todos"
+                            : filtroStatus === "ativo"
+                            ? "Ativos"
+                            : "Inativos"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white border border-gray-300">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="bg-gray-100 border-b border-gray-300">
+                      <th className="px-6 py-3 text-left font-semibold border-r border-gray-300 w-1/12">
+                        #
+                      </th>
+                      <th className="px-6 py-3 text-left font-semibold border-r border-gray-300 w-4/12">
+                        Especialidade GME
+                      </th>
+                      <th className="px-6 py-3 text-left font-semibold border-r border-gray-300 w-4/12">
+                        Tipo de Atendimento
+                      </th>
+                      <th className="px-6 py-3 text-center font-semibold border-r border-gray-300 w-2/12">
+                        Status
+                      </th>
+                      <th className="px-6 py-3 text-center font-semibold w-1/12">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {vinculosFiltrados.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="px-6 py-12 text-center text-gray-500">
+                          Nenhum vínculo encontrado
+                        </td>
+                      </tr>
+                    ) : (
+                      vinculosFiltrados.map((vinculo, index) => (
+                        <tr
+                          key={vinculo.id}
+                          className={`${
+                            index % 2 === 0 ? "bg-white" : "bg-gray-50"
+                          } hover:bg-gray-100 border-b border-gray-200`}
+                        >
+                          <td className="px-6 py-4 border-r border-gray-200 text-gray-600">
+                            {index + 1}
+                          </td>
+                          <td className="px-6 py-4 border-r border-gray-200">
+                            <div className="flex flex-col">
+                              <span className="font-semibold text-gray-900">
+                                {getEspecialidadeGMENome(vinculo.especialidadeGMEId)}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 border-r border-gray-200">
+                            <div className="flex flex-col">
+                              <span className="text-gray-900">
+                                {getTipoAtendimentoNome(vinculo.tipoAtendimentoId)}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 text-center border-r border-gray-200">
+                            <span
+                              className={`px-3 py-1 rounded text-xs font-semibold ${\n                                vinculo.ativo\n                                  ? "bg-green-100 text-green-800"\n                                  : "bg-red-100 text-red-800"\n                              }`}
+                            >
+                              {vinculo.ativo ? "Ativo" : "Inativo"}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 text-center">
+                            <div className="flex flex-col items-center gap-2">
+                              <button
+                                onClick={() => {
+                                  toggleStatusVinculo(vinculo.id);
+                                }}
+                                className={`px-3 py-1 rounded text-xs font-semibold w-20 ${\n                                  vinculo.ativo\n                                    ? "bg-orange-500 hover:bg-orange-600 text-white"\n                                    : "bg-green-500 hover:bg-green-600 text-white"\n                                }`}
+                                title={vinculo.ativo ? "Inativar" : "Ativar"}
+                              >
+                                {vinculo.ativo ? "Inativar" : "Ativar"}
+                              </button>
+                              <button
+                                onClick={() => excluirVinculo(vinculo)}
+                                className="text-red-600 hover:text-red-800 p-1 flex items-center gap-1"
+                                title="Excluir"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                                <span className="text-xs">Excluir</span>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="mt-4 p-3 bg-gray-50 border border-gray-300 rounded">
+                <p className="text-sm text-gray-700">
+                  <strong>Total de vínculos exibidos:</strong> {vinculosFiltrados.length}
+                </p>
+              </div>
+            </div>
+
+            {/* Footer do Modal */}
+            <div className="bg-gray-100 px-6 py-3 flex justify-end border-t border-gray-300">
+              <Button
+                onClick={() => setIsExibirTudoModalOpen(false)}
+                className="bg-gray-500 hover:bg-gray-600 text-white h-8 px-4 text-sm"
+              >
+                Fechar
               </Button>
             </div>
           </div>
