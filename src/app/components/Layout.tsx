@@ -16,6 +16,7 @@ const menuItems: MenuItem[] = [
     label: "Regras do Guia Médico",
     children: [
       { id: "ordenacao-guia-medico", label: "Ordenação do Guia Médico", path: "/ordenacao-guia-medico" },
+      { id: "definicao-raio-guia-medico", label: "Definição do Raio no Guia Médico", path: "/definicao-raio-guia-medico" },
       { id: "especialidade-guia-medico", label: "Especialidade do Guia Médico", path: "/especialidade-guia-medico" },
       { id: "vinculacao-especialidade", label: "Vinculação de Especialidade do Guia Médico", path: "/vinculacao-especialidade" },
       { id: "tipo-atendimento-especialidade", label: "Tipo de Atendimento x Especialidade", path: "/tipo-atendimento-especialidade" },
