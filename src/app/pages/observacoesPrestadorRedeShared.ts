@@ -13,7 +13,10 @@ export interface Rede {
 
 export interface Observacao {
   id: string;
+  titulo: string;
   descricao: string;
+  dataInicio: Date | null;
+  dataFim: Date | null;
   ativo: boolean;
 }
 
@@ -25,7 +28,10 @@ export interface VinculoObservacao {
   prestadorCodigoExibicao: string;
   prestadorNomeExibicao: string;
   observacaoId: string;
+  observacaoTitulo: string;
   observacaoDescricao: string;
+  dataInicio: Date | null;
+  dataFim: Date | null;
   endereco: string;
   ativo: boolean;
 }
@@ -77,9 +83,30 @@ export const REDES_MOCK: Rede[] = [
 ];
 
 export const OBSERVACOES_MOCK: Observacao[] = [
-  { id: "1", descricao: "Atendimento Urgencia e Emergencia", ativo: true },
-  { id: "2", descricao: "Atendimento com agendamento previo", ativo: true },
-  { id: "3", descricao: "Unidade com estacionamento", ativo: true },
+  {
+    id: "1",
+    titulo: "Atendimento de Urgência",
+    descricao: "Atendimento Urgencia e Emergencia",
+    dataInicio: new Date("2026-01-01"),
+    dataFim: new Date("2026-12-31"),
+    ativo: true
+  },
+  {
+    id: "2",
+    titulo: "Agendamento Prévio",
+    descricao: "Atendimento com agendamento previo",
+    dataInicio: new Date("2026-01-01"),
+    dataFim: null,
+    ativo: true
+  },
+  {
+    id: "3",
+    titulo: "Estacionamento Disponível",
+    descricao: "Unidade com estacionamento",
+    dataInicio: new Date("2026-01-01"),
+    dataFim: null,
+    ativo: true
+  },
 ];
 
 export const VINCULOS_INICIAIS: VinculoObservacao[] = [
@@ -91,7 +118,10 @@ export const VINCULOS_INICIAIS: VinculoObservacao[] = [
     prestadorCodigoExibicao: "Todos",
     prestadorNomeExibicao: "Todos",
     observacaoId: "1",
+    observacaoTitulo: "Atendimento de Urgência",
     observacaoDescricao: "Descricao aqui",
+    dataInicio: new Date("2026-01-01"),
+    dataFim: new Date("2026-12-31"),
     endereco: "Todos",
     ativo: true,
   },

@@ -307,7 +307,10 @@ export function ObservacoesPrestadorRede() {
       prestadorNomeExibicao:
         tipoVinculoPrestador === "todos" ? "Todos" : prestadorSelecionadoModal!.nome,
       observacaoId: observacao.id,
+      observacaoTitulo: observacao.titulo,
       observacaoDescricao: observacao.descricao,
+      dataInicio: observacao.dataInicio,
+      dataFim: observacao.dataFim,
       endereco: enderecoExibicao,
       ativo: true,
     };
@@ -347,15 +350,17 @@ export function ObservacoesPrestadorRede() {
       return;
     }
 
-    const cabecalho = "ID do Vínculo,Cod Rede,Nome Rede,Cod Prestador,Nome Prestador,Cod Observação,Observação,Endereço\n";
+    const cabecalho = "ID do Vínculo,Cod Rede,Nome Rede,Cod Prestador,Nome Prestador,Título,Observação,Data Início,Data Fim,Endereço\n";
     const linhas = listaExibida.map((vinculo) => {
       const codRede = REDES_MOCK.find(r => r.id === vinculo.redeId)?.codigo || "-";
       const codPrestador = vinculo.prestadorCodigoExibicao === "Todos" ? "-" : vinculo.prestadorCodigoExibicao;
       const nomePrestador = vinculo.prestadorNomeExibicao;
-      const codObservacao = vinculo.observacaoId;
+      const titulo = vinculo.observacaoTitulo;
       const observacao = vinculo.observacaoDescricao;
+      const dataInicio = vinculo.dataInicio ? new Intl.DateTimeFormat("pt-BR").format(vinculo.dataInicio) : "-";
+      const dataFim = vinculo.dataFim ? new Intl.DateTimeFormat("pt-BR").format(vinculo.dataFim) : "-";
 
-      return `${vinculo.id},${codRede},${vinculo.redeNome},${codPrestador},${nomePrestador},${codObservacao},"${observacao}",${vinculo.endereco}`;
+      return `${vinculo.id},${codRede},${vinculo.redeNome},${codPrestador},${nomePrestador},"${titulo}","${observacao}",${dataInicio},${dataFim},${vinculo.endereco}`;
     }).join("\n");
 
     const csvContent = cabecalho + linhas;
@@ -414,7 +419,10 @@ export function ObservacoesPrestadorRede() {
           prestadorCodigoExibicao: prestador?.codigo || "Todos",
           prestadorNomeExibicao: prestador?.nome || "Todos",
           observacaoId: observacao.id,
+          observacaoTitulo: observacao.titulo,
           observacaoDescricao: observacao.descricao,
+          dataInicio: observacao.dataInicio,
+          dataFim: observacao.dataFim,
           endereco: "Todos",
           ativo: true,
         };
@@ -683,7 +691,10 @@ export function ObservacoesPrestadorRede() {
                   <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">ID do Vínculo</th>
                   <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Rede</th>
                   <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Prestador</th>
+                  <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Título</th>
                   <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Observação</th>
+                  <th className="px-4 py-2 text-center font-semibold border-r border-gray-400">Data Início</th>
+                  <th className="px-4 py-2 text-center font-semibold border-r border-gray-400">Data Fim</th>
                   <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Endereço</th>
                   <th className="px-4 py-2 text-center font-semibold">Ações</th>
                 </tr>
@@ -691,7 +702,7 @@ export function ObservacoesPrestadorRede() {
               <tbody>
                 {listaPaginada.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center text-gray-500">
+                    <td colSpan={9} className="px-4 py-8 text-center text-gray-500">
                       Nenhum registro encontrado com os filtros atuais.
                     </td>
                   </tr>
@@ -705,7 +716,14 @@ export function ObservacoesPrestadorRede() {
                           ? "Todos"
                           : `${vinculo.prestadorCodigoExibicao} - ${vinculo.prestadorNomeExibicao}`}
                       </td>
+                      <td className="px-4 py-2 border-r border-gray-200 font-semibold">{vinculo.observacaoTitulo}</td>
                       <td className="px-4 py-2 border-r border-gray-200">{vinculo.observacaoDescricao}</td>
+                      <td className="px-4 py-2 text-center border-r border-gray-200 text-xs">
+                        {vinculo.dataInicio ? new Intl.DateTimeFormat("pt-BR").format(vinculo.dataInicio) : "-"}
+                      </td>
+                      <td className="px-4 py-2 text-center border-r border-gray-200 text-xs">
+                        {vinculo.dataFim ? new Intl.DateTimeFormat("pt-BR").format(vinculo.dataFim) : "-"}
+                      </td>
                       <td className="px-4 py-2 border-r border-gray-200">{vinculo.endereco}</td>
                       <td className="px-4 py-2 text-center">
                         <button
@@ -1117,6 +1135,7 @@ RR-001,-,OBS-003`}
                   <li>Use <strong>vírgula (,)</strong> como separador de colunas</li>
                   <li>Para vincular a <strong>todos os prestadores</strong>, use <strong>"-"</strong> no campo Cod Prestador</li>
                   <li>Certifique-se de que os códigos de Rede, Prestador e Observação existem no sistema</li>
+                  <li>O título e as datas de vigência serão obtidos automaticamente da observação vinculada</li>
                   <li>Linhas com códigos inválidos serão ignoradas</li>
                   <li>Vínculos duplicados não serão importados</li>
                 </ul>
