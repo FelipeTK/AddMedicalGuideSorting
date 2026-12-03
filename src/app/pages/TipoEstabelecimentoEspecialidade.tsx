@@ -10,15 +10,15 @@ interface EspecialidadeGME {
   ativo: boolean;
 }
 
-interface TipoAtendimento {
+interface TipoEstabelecimento {
   id: string;
   descricao: string;
 }
 
-interface VinculoTipoAtendimento {
+interface VinculoTipoEstabelecimento {
   id: string;
   especialidadeGMEId: string;
-  tipoAtendimentoId: string;
+  tipoEstabelecimentoId: string;
   ativo: boolean;
 }
 
@@ -27,7 +27,7 @@ interface HistoricoAlteracao {
   dataHora: Date;
   usuario: string;
   especialidadeGME: string;
-  tipoAtendimento: string;
+  tipoEstabelecimento: string;
   acao: string;
   valorAnterior: string;
   valorNovo: string;
@@ -42,28 +42,28 @@ const ESPECIALIDADES_GME_MOCK: EspecialidadeGME[] = [
   { id: "5", codigo: "005", descricao: "Neurologia", ativo: true },
 ];
 
-const TIPOS_ATENDIMENTO_MOCK: TipoAtendimento[] = [
+const TIPOS_ESTABELECIMENTO_MOCK: TipoEstabelecimento[] = [
   { id: "1", descricao: "Médico/Clínica" },
   { id: "2", descricao: "Hospital" },
   { id: "3", descricao: "Laboratório" },
   { id: "4", descricao: "Pronto-Socorro" },
 ];
 
-export function TipoAtendimentoEspecialidade() {
-  const [vinculos, setVinculos] = useState<VinculoTipoAtendimento[]>([]);
+export function TipoEstabelecimentoEspecialidade() {
+  const [vinculos, setVinculos] = useState<VinculoTipoEstabelecimento[]>([]);
   const [historico, setHistorico] = useState<HistoricoAlteracao[]>([]);
   const [historicoExpanded, setHistoricoExpanded] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isExibirTudoModalOpen, setIsExibirTudoModalOpen] = useState(false);
   const [especialidadeSelecionada, setEspecialidadeSelecionada] = useState<string>("");
-  const [tipoAtendimentoSelecionado, setTipoAtendimentoSelecionado] = useState<string>("");
+  const [tipoEstabelecimentoSelecionado, settipoEstabelecimentoSelecionado] = useState<string>("");
   const [filtroEspecialidade, setFiltroEspecialidade] = useState<string>("");
-  const [filtroTipoAtendimento, setFiltroTipoAtendimento] = useState<string>("");
+  const [filtrotipoEstabelecimento, setFiltroTipoEstabelecimento] = useState<string>("");
   const [filtroStatus, setFiltroStatus] = useState<string>("todos");
 
   const registrarHistorico = (
     especialidadeGME: string,
-    tipoAtendimento: string,
+    tipoEstabelecimento: string,
     acao: string,
     valorAnterior: string,
     valorNovo: string
@@ -73,7 +73,7 @@ export function TipoAtendimentoEspecialidade() {
       dataHora: new Date(),
       usuario: "Administrador do Sistema",
       especialidadeGME,
-      tipoAtendimento,
+      tipoEstabelecimento,
       acao,
       valorAnterior,
       valorNovo,
@@ -86,8 +86,8 @@ export function TipoAtendimentoEspecialidade() {
     return esp ? `${esp.codigo} - ${esp.descricao}` : "";
   };
 
-  const getTipoAtendimentoNome = (id: string): string => {
-    const tipo = TIPOS_ATENDIMENTO_MOCK.find((t) => t.id === id);
+  const getTipoEstabelecimentoNome = (id: string): string => {
+    const tipo = TIPOS_ESTABELECIMENTO_MOCK.find((t) => t.id === id);
     return tipo ? `${tipo.descricao}` : "";
   };
 
@@ -97,14 +97,14 @@ export function TipoAtendimentoEspecialidade() {
 
   const abrirModal = () => {
     setEspecialidadeSelecionada("");
-    setTipoAtendimentoSelecionado("");
+    settipoEstabelecimentoSelecionado("");
     setIsModalOpen(true);
   };
 
   const fecharModal = () => {
     setIsModalOpen(false);
     setEspecialidadeSelecionada("");
-    setTipoAtendimentoSelecionado("");
+    settipoEstabelecimentoSelecionado("");
   };
 
   const adicionarVinculo = () => {
@@ -113,8 +113,8 @@ export function TipoAtendimentoEspecialidade() {
       return;
     }
 
-    if (!tipoAtendimentoSelecionado) {
-      toast.error("Selecione um Tipo de Atendimento!");
+    if (!tipoEstabelecimentoSelecionado) {
+      toast.error("Selecione um Tipo de Estabelecimento!");
       return;
     }
 
@@ -129,12 +129,12 @@ export function TipoAtendimentoEspecialidade() {
     const vinculoAtivo = vinculos.find(
       (v) =>
         v.especialidadeGMEId === especialidadeSelecionada &&
-        v.tipoAtendimentoId === tipoAtendimentoSelecionado &&
+        v.tipoEstabelecimentoId === tipoEstabelecimentoSelecionado &&
         v.ativo
     );
 
     if (vinculoAtivo) {
-      toast.error("Já existe um vínculo ativo para esta combinação de Especialidade GME e Tipo de Atendimento!");
+      toast.error("Já existe um vínculo ativo para esta combinação de Especialidade GME e Tipo de Estabelecimento!");
       return;
     }
 
@@ -142,7 +142,7 @@ export function TipoAtendimentoEspecialidade() {
     const vinculoInativo = vinculos.find(
       (v) =>
         v.especialidadeGMEId === especialidadeSelecionada &&
-        v.tipoAtendimentoId === tipoAtendimentoSelecionado &&
+        v.tipoEstabelecimentoId === tipoEstabelecimentoSelecionado &&
         !v.ativo
     );
 
@@ -151,10 +151,10 @@ export function TipoAtendimentoEspecialidade() {
       return;
     }
 
-    const novoVinculo: VinculoTipoAtendimento = {
+    const novoVinculo: VinculoTipoEstabelecimento = {
       id: `${Date.now()}`,
       especialidadeGMEId: especialidadeSelecionada,
-      tipoAtendimentoId: tipoAtendimentoSelecionado,
+      tipoEstabelecimentoId: tipoEstabelecimentoSelecionado,
       ativo: true,
     };
 
@@ -162,7 +162,7 @@ export function TipoAtendimentoEspecialidade() {
 
     registrarHistorico(
       getEspecialidadeGMENome(especialidadeSelecionada),
-      getTipoAtendimentoNome(tipoAtendimentoSelecionado),
+      getTipoEstabelecimentoNome(tipoEstabelecimentoSelecionado),
       "Inclusão",
       "-",
       "Vínculo criado (Ativo)"
@@ -183,7 +183,7 @@ export function TipoAtendimentoEspecialidade() {
         if (v.id === vinculoId) {
           registrarHistorico(
             getEspecialidadeGMENome(v.especialidadeGMEId),
-            getTipoAtendimentoNome(v.tipoAtendimentoId),
+            getTipoEstabelecimentoNome(v.tipoEstabelecimentoId),
             "Alteração de Status",
             v.ativo ? "Ativo" : "Inativo",
             novoStatus ? "Ativo" : "Inativo"
@@ -197,11 +197,11 @@ export function TipoAtendimentoEspecialidade() {
     toast.success(`Vínculo ${novoStatus ? "ativado" : "inativado"} com sucesso!`);
   };
 
-  const excluirVinculo = (vinculo: VinculoTipoAtendimento) => {
+  const excluirVinculo = (vinculo: VinculoTipoEstabelecimento) => {
     if (confirm("Deseja realmente excluir este vínculo?")) {
       registrarHistorico(
         getEspecialidadeGMENome(vinculo.especialidadeGMEId),
-        getTipoAtendimentoNome(vinculo.tipoAtendimentoId),
+        getTipoEstabelecimentoNome(vinculo.tipoEstabelecimentoId),
         "Exclusão",
         vinculo.ativo ? "Ativo" : "Inativo",
         "Excluído"
@@ -224,7 +224,7 @@ export function TipoAtendimentoEspecialidade() {
 
   const limparFiltros = () => {
     setFiltroEspecialidade("");
-    setFiltroTipoAtendimento("");
+    setFiltroTipoEstabelecimento("");
     setFiltroStatus("todos");
   };
 
@@ -233,7 +233,7 @@ export function TipoAtendimentoEspecialidade() {
     if (filtroEspecialidade && vinculo.especialidadeGMEId !== filtroEspecialidade) {
       return false;
     }
-    if (filtroTipoAtendimento && vinculo.tipoAtendimentoId !== filtroTipoAtendimento) {
+    if (filtroTipoEstabelecimento && vinculo.tipoEstabelecimentoId !== filtroTipoEstabelecimento) {
       return false;
     }
     if (filtroStatus === "ativo" && !vinculo.ativo) {
@@ -253,12 +253,12 @@ export function TipoAtendimentoEspecialidade() {
       {/* Breadcrumb */}
       <div className="mb-4 text-sm text-gray-600">
         TOP Saúde V12 &gt; Gestão Prestador &gt; Regras do Guia Médico &gt;{" "}
-        <span className="font-semibold text-black">Tipo de Atendimento x Especialidade</span>
+        <span className="font-semibold text-black">Tipo de Estabelecimento x Especialidade</span>
       </div>
 
       {/* Título */}
       <h1 className="text-2xl font-bold mb-6 text-[#008B8B]">
-        Tipo de Atendimento x Especialidade GME
+        Tipo de Estabelecimento x Especialidade GME
       </h1>
 
       {/* Filtros */}
@@ -267,15 +267,15 @@ export function TipoAtendimentoEspecialidade() {
         <table className="w-full">
           <tbody>
             <tr>
-              <td className="py-2 pr-4 text-right text-sm w-1/5">Tipo de Atendimento:</td>
+              <td className="py-2 pr-4 text-right text-sm w-1/5">Tipo de Estabelecimento:</td>
               <td className="py-2">
                 <select
-                  value={filtroTipoAtendimento}
-                  onChange={(e) => setFiltroTipoAtendimento(e.target.value)}
+                  value={filtrotipoEstabelecimento}
+                  onChange={(e) => setFiltroTipoEstabelecimento(e.target.value)}
                   className="h-9 text-sm border border-gray-300 rounded px-3 w-full max-w-md"
                 >
                   <option value="">Todos</option>
-                  {TIPOS_ATENDIMENTO_MOCK.map((tipo) => (
+                  {TIPOS_ESTABELECIMENTO_MOCK.map((tipo) => (
                     <option key={tipo.id} value={tipo.id}>
                       {tipo.descricao}
                     </option>
@@ -352,7 +352,7 @@ export function TipoAtendimentoEspecialidade() {
           <thead>
             <tr className="bg-gray-100 border-b border-gray-300">
               <th className="px-4 py-2 text-left font-semibold border-r border-gray-300">
-                Tipo de Atendimento
+                Tipo de Estabelecimento
               </th>
               <th className="px-4 py-2 text-left font-semibold border-r border-gray-300">
                 Especialidade GME
@@ -379,7 +379,7 @@ export function TipoAtendimentoEspecialidade() {
                   } hover:bg-gray-100 border-b border-gray-200`}
                 >
                   <td className="px-4 py-2 border-r border-gray-200">
-                    {getTipoAtendimentoNome(vinculo.tipoAtendimentoId)}
+                    {getTipoEstabelecimentoNome(vinculo.tipoEstabelecimentoId)}
                   </td>
                   <td className="px-4 py-2 border-r border-gray-200">
                     {getEspecialidadeGMENome(vinculo.especialidadeGMEId)}
@@ -449,7 +449,7 @@ export function TipoAtendimentoEspecialidade() {
                   <tr className="bg-gray-100 border-b border-gray-300">
                     <th className="px-4 py-2 text-left font-semibold">Data/Hora</th>
                     <th className="px-4 py-2 text-left font-semibold">Usuário</th>
-                    <th className="px-4 py-2 text-left font-semibold">Tipo de Atendimento</th>
+                    <th className="px-4 py-2 text-left font-semibold">Tipo de Estabelecimento</th>
                     <th className="px-4 py-2 text-left font-semibold">Especialidade GME</th>
                     <th className="px-4 py-2 text-left font-semibold">Ação</th>
                     <th className="px-4 py-2 text-left font-semibold">Valor Anterior</th>
@@ -464,7 +464,7 @@ export function TipoAtendimentoEspecialidade() {
                     >
                       <td className="px-4 py-2">{formatarDataHora(registro.dataHora)}</td>
                       <td className="px-4 py-2">{registro.usuario}</td>
-                      <td className="px-4 py-2">{registro.tipoAtendimento}</td>
+                      <td className="px-4 py-2">{registro.tipoEstabelecimento}</td>
                       <td className="px-4 py-2">{registro.especialidadeGME}</td>
                       <td className="px-4 py-2">{registro.acao}</td>
                       <td className="px-4 py-2 text-red-600">{registro.valorAnterior}</td>
@@ -484,7 +484,7 @@ export function TipoAtendimentoEspecialidade() {
           <div className="bg-white border-2 border-gray-400 shadow-lg w-full max-w-2xl">
             {/* Header do Modal */}
             <div className="bg-[#008B8B] text-white px-4 py-3 flex items-center justify-between">
-              <h2 className="font-semibold">Novo Vínculo - Tipo de Atendimento x Especialidade</h2>
+              <h2 className="font-semibold">Novo Vínculo - Tipo de Estabelecimento x Especialidade</h2>
               <button onClick={fecharModal} className="text-white hover:text-gray-200">
                 <X className="w-5 h-5" />
               </button>
@@ -515,16 +515,16 @@ export function TipoAtendimentoEspecialidade() {
                   </tr>
                   <tr>
                     <td className="py-2 pr-4 text-right text-sm font-medium w-1/3">
-                      Tipo de Atendimento: <span className="text-red-600">*</span>
+                      Tipo de Estabelecimento: <span className="text-red-600">*</span>
                     </td>
                     <td className="py-2">
                       <select
-                        value={tipoAtendimentoSelecionado}
-                        onChange={(e) => setTipoAtendimentoSelecionado(e.target.value)}
+                        value={tipoEstabelecimentoSelecionado}
+                        onChange={(e) => settipoEstabelecimentoSelecionado(e.target.value)}
                         className="w-full h-9 text-sm border border-gray-300 rounded px-3"
                       >
                         <option value="">Selecione...</option>
-                        {TIPOS_ATENDIMENTO_MOCK.map((tipo) => (
+                        {TIPOS_ESTABELECIMENTO_MOCK.map((tipo) => (
                           <option key={tipo.id} value={tipo.id}>
                             {tipo.descricao}
                           </option>
@@ -538,7 +538,7 @@ export function TipoAtendimentoEspecialidade() {
               <div className="mt-4 p-3 bg-yellow-50 border border-yellow-300 rounded">
                 <p className="text-xs text-yellow-800">
                   <strong>Atenção:</strong> Não será permitida a duplicidade de vínculo ativo para a mesma
-                  combinação de Especialidade GME e Tipo de Atendimento.
+                  combinação de Especialidade GME e Tipo de Estabelecimento.
                 </p>
               </div>
             </div>
@@ -595,10 +595,10 @@ export function TipoAtendimentoEspecialidade() {
                         </span>
                       </div>
                       <div>
-                        <span className="font-semibold text-blue-900">Tipo de Atendimento:</span>{" "}
+                        <span className="font-semibold text-blue-900">Tipo de Estabelecimento:</span>{" "}
                         <span className="text-blue-700">
-                          {filtroTipoAtendimento
-                            ? getTipoAtendimentoNome(filtroTipoAtendimento)
+                          {filtroTipoEstabelecimento
+                            ? getTipoEstabelecimentoNome(filtroTipoEstabelecimento)
                             : "Todos"}
                         </span>
                       </div>
@@ -625,7 +625,7 @@ export function TipoAtendimentoEspecialidade() {
                         #
                       </th>
                       <th className="px-6 py-3 text-left font-semibold border-r border-gray-300 w-4/12">
-                        Tipo de Atendimento
+                        Tipo de Estabelecimento
                       </th>
                       <th className="px-6 py-3 text-left font-semibold border-r border-gray-300 w-4/12">
                         Especialidade GME
@@ -657,7 +657,7 @@ export function TipoAtendimentoEspecialidade() {
                           <td className="px-6 py-4 border-r border-gray-200">
                             <div className="flex flex-col">
                               <span className="text-gray-900">
-                                {getTipoAtendimentoNome(vinculo.tipoAtendimentoId)}
+                                {getTipoEstabelecimentoNome(vinculo.tipoEstabelecimentoId)}
                               </span>
                             </div>
                           </td>
@@ -733,3 +733,4 @@ export function TipoAtendimentoEspecialidade() {
     </div>
   );
 }
+
