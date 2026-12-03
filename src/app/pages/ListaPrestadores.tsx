@@ -472,24 +472,23 @@ function BlocoAcreditacoes({ acreditacoes }: { acreditacoes: Acreditacao[] }) {
     return <p className="gm-empty" style={{ margin: "4px 0 8px" }}>Nenhuma acreditação informada.</p>;
   }
   return (
-    <div className="gm-table-wrap" style={{ marginTop: 4 }}>
-      <table className="gm-table">
-        <thead>
-          <tr>
-            <th>Instituição Acreditadora</th>
-            <th>Nível de Acreditação</th>
-          </tr>
-        </thead>
-        <tbody>
-          {acreditacoes.map((a, i) => (
-            <tr key={`${a.instituicao}-${a.nivel}-${i}`}>
-              <td>{a.instituicao}</td>
-              <td>{a.nivel}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <>
+      {acreditacoes.map((a, i) => (
+        <div key={`${a.instituicao}-${a.nivel}-${i}`} style={{ marginBottom: acreditacoes.length > 1 ? 10 : 0 }}>
+          {acreditacoes.length > 1 ? (
+            <div style={{ ...subTituloStyle, marginTop: i > 0 ? 8 : 0 }}>Acreditação {i + 1}</div>
+          ) : null}
+          <div className="gm-row">
+            <div className="gm-col-6">
+              <RoField label="Instituição Acreditadora" value={a.instituicao} />
+            </div>
+            <div className="gm-col-6">
+              <RoField label="Nível de Acreditação" value={a.nivel} />
+            </div>
+          </div>
+        </div>
+      ))}
+    </>
   );
 }
 
@@ -816,9 +815,7 @@ function InformacoesPrestadorModal({
               <div className="gm-col-6"><RoField label="Intercâmbio" value={dados.intercambio} /></div>
             </div>
             <RoField label="Acreditado" value={dados.acreditado} inputStyle={{ width: 80, minWidth: 80 }} />
-            <GmField label="Instituição Acreditadora / Nível" wide>
-              <BlocoAcreditacoes acreditacoes={dados.acreditacoes} />
-            </GmField>
+            <BlocoAcreditacoes acreditacoes={dados.acreditacoes} />
             <RoField label="Identificador de Titulo de Especialista" value={dados.identificadorTituloEspecialista} wide inputStyle={{ minWidth: 480, width: "100%" }} />
             <RoField label="Indicador de residencia em saude reconhecida pelo MEC" value={dados.indicadorResidenciaMec} wide inputStyle={{ minWidth: 480, width: "100%" }} />
           </GmSection>
