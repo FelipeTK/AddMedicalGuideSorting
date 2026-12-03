@@ -134,22 +134,27 @@ export function OrdenacaoGuiaMedico() {
   const hasChanges = JSON.stringify(criterios) !== JSON.stringify(criteriosSalvos) || raioKm !== raioKmSalvo;
 
   return (
-    <div className="p-4">
-      {/* Seção Principal */}
-      <div className="bg-white border border-gray-300 rounded mb-4">
-        <div className="border-b border-gray-300 px-4 py-2 bg-white">
-          <h2 className="text-sm font-normal">Ordenação do Guia Médico</h2>
-        </div>
+    <div className="p-6">
+      {/* Breadcrumb */}
+      <div className="mb-4 text-sm text-gray-600">
+        TOP Saúde V12 &gt; Gestão Prestador &gt; Regras do Guia Médico &gt;{" "}
+        <span className="font-semibold text-black">Ordenação do Guia Médico</span>
+      </div>
 
-        <div className="p-6">
+      {/* Título */}
+      <h1 className="text-2xl font-bold mb-6 text-[#008B8B]">
+        Ordenação do Guia Médico
+      </h1>
+
+      {/* Seção Principal */}
+      <div className="bg-gray-50 border border-gray-300 p-4 mb-6">
+        <div className="bg-white border border-gray-300 p-4">
           {/* Tabela de Critérios */}
           <table className="w-full border-collapse">
             <tbody>
               {criterios.map((criterio, index) => (
                 <tr key={criterio.id}>
-                  <td className="text-right pr-3 py-2 text-sm w-64">
-                    {criterio.nome}:
-                  </td>
+                  <td className="text-right pr-4 py-2 text-sm font-medium w-1/4">{criterio.nome}:</td>
                   <td className="py-2">
                     <select
                       value={criterio.posicao}
@@ -168,7 +173,7 @@ export function OrdenacaoGuiaMedico() {
               
               {/* Campo Raio/KM */}
               <tr>
-                <td className="text-right pr-3 py-2 text-sm w-64">
+                <td className="text-right pr-4 py-2 text-sm font-medium w-1/4">
                   Raio (KM):
                 </td>
                 <td className="py-2">
