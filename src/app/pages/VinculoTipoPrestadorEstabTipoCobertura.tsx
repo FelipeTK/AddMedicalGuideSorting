@@ -253,31 +253,25 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
           </GmBtn>
         }
       >
-        <div className="gm-row">
-          <div className="gm-col-6">
-            <GmField label="Rede">
-              <select value={filtroRede} onChange={(e) => setFiltroRede(e.target.value)}>
-                {OPCOES_REDE.map((o) => (
-                  <option key={o.value || "rede-vazio"} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </GmField>
-          </div>
-          <div className="gm-col-6">
-            <GmField label="Tipo Prestador">
-              <select value={filtroTipoPrestador} onChange={(e) => setFiltroTipoPrestador(e.target.value)}>
-                <option value="" />
-                {TIPOS_PRESTADOR.map((t) => (
-                  <option key={t.codigo} value={t.codigo}>
-                    {t.codigo} - {t.nome}
-                  </option>
-                ))}
-              </select>
-            </GmField>
-          </div>
-        </div>
+        <GmField label="Tipo Prestador">
+          <select value={filtroTipoPrestador} onChange={(e) => setFiltroTipoPrestador(e.target.value)}>
+            <option value="" />
+            {TIPOS_PRESTADOR.map((t) => (
+              <option key={t.codigo} value={t.codigo}>
+                {t.codigo} - {t.nome}
+              </option>
+            ))}
+          </select>
+        </GmField>
+        <GmField label="Rede">
+          <select value={filtroRede} onChange={(e) => setFiltroRede(e.target.value)}>
+            {OPCOES_REDE.map((o) => (
+              <option key={o.value || "rede-vazio"} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </GmField>
       </GmSection>
 
       <GmSection title="Vinculos Cadastrados">
