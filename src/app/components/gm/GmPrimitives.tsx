@@ -93,6 +93,7 @@ export function GmModal({
   children,
   footer,
   large,
+  xl,
 }: {
   open: boolean;
   title: string;
@@ -100,12 +101,14 @@ export function GmModal({
   children: ReactNode;
   footer?: ReactNode;
   large?: boolean;
+  xl?: boolean;
 }) {
   if (!open) return null;
+  const sizeClass = xl ? " gm-modal-xl" : large ? " gm-modal-lg" : "";
   return (
     <div className="gm-modal-backdrop" onClick={onClose}>
       <div
-        className={`gm-modal${large ? " gm-modal-lg" : ""}`}
+        className={`gm-modal${sizeClass}`}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"

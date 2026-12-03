@@ -359,6 +359,10 @@
   max-width: 860px;
 }
 
+.gm-modal-xl {
+  max-width: 980px;
+}
+
 .gm-modal-header {
   background: #fff;
   color: #333;
