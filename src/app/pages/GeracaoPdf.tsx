@@ -394,7 +394,7 @@ export function GeracaoPdf() {
           <span className="gm-field-addon">
             Plano<span className="gm-required"> *</span>:
           </span>
-          <div className="gm-field-control" style={{ display: "flex" }}>
+          <div className="gm-field-control">
             <input
               type="text"
               readOnly
@@ -404,27 +404,17 @@ export function GeracaoPdf() {
               onClick={() => beneficiarioOk && setPopupPlanoBenef(true)}
               title={beneficiarioOk ? "" : "Selecione o beneficiário antes de informar o plano"}
               style={{
-                ...lookupInput,
                 width: 260,
+                height: 28,
+                padding: "3px 8px",
+                fontSize: 12,
+                border: "1px solid #ccc",
+                borderRadius: "0 3px 3px 0",
                 background: beneficiarioOk ? "#fff" : "#eee",
                 cursor: beneficiarioOk ? "pointer" : "not-allowed",
-                borderRadius: "3px 0 0 3px",
+                boxSizing: "border-box",
               }}
             />
-            <button
-              type="button"
-              disabled={!beneficiarioOk}
-              onClick={() => setPopupPlanoBenef(true)}
-              title={beneficiarioOk ? "Selecionar plano" : "Selecione o beneficiário antes de informar o plano"}
-              style={{
-                ...lookupBtn,
-                borderRadius: "0 3px 3px 0",
-                cursor: beneficiarioOk ? "pointer" : "not-allowed",
-                background: beneficiarioOk ? "#f5f5f5" : "#eee",
-              }}
-            >
-              <Search size={13} />
-            </button>
           </div>
         </div>
 
