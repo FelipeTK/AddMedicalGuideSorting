@@ -670,7 +670,11 @@ export function TipoAtendimentoEspecialidade() {
                           </td>
                           <td className="px-6 py-4 text-center border-r border-gray-200">
                             <span
-                              className={`px-3 py-1 rounded text-xs font-semibold ${\n                                vinculo.ativo\n                                  ? "bg-green-100 text-green-800"\n                                  : "bg-red-100 text-red-800"\n                              }`}
+                              className={`px-3 py-1 rounded text-xs font-semibold ${
+                                vinculo.ativo
+                                  ? "bg-green-100 text-green-800"
+                                  : "bg-red-100 text-red-800"
+                              }`}
                             >
                               {vinculo.ativo ? "Ativo" : "Inativo"}
                             </span>
@@ -681,7 +685,11 @@ export function TipoAtendimentoEspecialidade() {
                                 onClick={() => {
                                   toggleStatusVinculo(vinculo.id);
                                 }}
-                                className={`px-3 py-1 rounded text-xs font-semibold w-20 ${\n                                  vinculo.ativo\n                                    ? "bg-orange-500 hover:bg-orange-600 text-white"\n                                    : "bg-green-500 hover:bg-green-600 text-white"\n                                }`}
+                                className={`px-3 py-1 rounded text-xs font-semibold w-20 ${
+                                  vinculo.ativo
+                                    ? "bg-orange-500 hover:bg-orange-600 text-white"
+                                    : "bg-green-500 hover:bg-green-600 text-white"
+                                }`}
                                 title={vinculo.ativo ? "Inativar" : "Ativar"}
                               >
                                 {vinculo.ativo ? "Inativar" : "Ativar"}
