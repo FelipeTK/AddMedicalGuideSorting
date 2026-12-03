@@ -7,9 +7,12 @@ import { ArrowLeft, Search, Trash2 } from "lucide-react";
 import { useObservacoesPrestadorRede } from "./ObservacoesPrestadorRedeContext";
 import {
   aplicarCriterioBusca,
-  codEnderecoPrestadorDoVinculo,
-  codigoObservacaoDoVinculo,
-  codigoRedeDoVinculo,
+  codigoSequencialDoVinculo,
+  observacaoGuiaMedicoNaGrade,
+  textoBuscaObservacaoPrestador,
+  textoObservacaoPrestadorDoVinculo,
+  textoPrestadorNaGrade,
+  tituloContextoPrestadorNaGrade,
   type BuscaPrestadorRedeCriterio,
   type VinculoObservacao,
 } from "./observacoesPrestadorRedeShared";
@@ -59,7 +62,9 @@ export function ObservacoesPrestadorRedeResultado() {
       if (prestQ && !prestadorTexto.includes(prestQ)) return false;
       if (
         descQ &&
-        !`${item.observacaoTitulo} ${item.observacaoDescricao}`.toLowerCase().includes(descQ)
+        !`${item.observacaoTitulo} ${item.observacaoDescricao} ${item.tituloGuiaMedico ?? ""} ${textoBuscaObservacaoPrestador(item)}`
+          .toLowerCase()
+          .includes(descQ)
       )
         return false;
       if (endQ && !item.endereco.toLowerCase().includes(endQ)) return false;
@@ -142,7 +147,7 @@ export function ObservacoesPrestadorRedeResultado() {
             />
           </div>
           <div>
-            <label className="text-xs font-medium text-gray-600 block mb-1">Título ou descrição</label>
+            <label className="text-xs font-medium text-gray-600 block mb-1">Título, GM ou observação prestador</label>
             <Input
               value={filtroDescricao}
               onChange={(e) => setFiltroDescricao(e.target.value)}
@@ -162,69 +167,75 @@ export function ObservacoesPrestadorRedeResultado() {
         </div>
       </div>
 
-      <div className="bg-white border border-gray-300 overflow-hidden mb-4">
-        <table className="w-full text-sm">
+      <div className="bg-white border border-gray-300 overflow-x-auto mb-4">
+        <table className="w-full text-sm min-w-[1280px]">
           <thead>
             <tr className="bg-[#008B8B] text-white">
-              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400 whitespace-nowrap">ID</th>
-              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Título</th>
-              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400 whitespace-nowrap">
-                codigo observação
-              </th>
-              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400 whitespace-nowrap">
-                codigo rede
-              </th>
-              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400 whitespace-nowrap">
-                codigo_prestador
-              </th>
-              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400 whitespace-nowrap">
-                cod_endereco_prestador
-              </th>
-              <th className="px-4 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">
-                dt_inicio
-              </th>
-              <th className="px-4 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">
-                dt_fim
-              </th>
-              <th className="px-4 py-2 text-center font-semibold">Ações</th>
+              <th className="px-3 py-2 text-left font-semibold border-r border-gray-400 whitespace-nowrap">Código</th>
+              <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Prestador</th>
+              <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Rede</th>
+              <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Endereço</th>
+              <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Título</th>
+              <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Observação Guia Médico</th>
+              <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data início</th>
+              <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data fim</th>
+              <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Observação prestador</th>
+              <th className="px-3 py-2 text-center font-semibold">Ações</th>
             </tr>
           </thead>
           <tbody>
             {listaExibida.length === 0 ? (
               <tr>
-                <td colSpan={9} className="px-4 py-8 text-center text-gray-500">
+                <td colSpan={10} className="px-4 py-8 text-center text-gray-500">
                   Nenhum registro encontrado com os filtros atuais.
                 </td>
               </tr>
             ) : (
               listaExibida.map((vinculo, index) => (
                 <tr key={vinculo.id} className={`${index % 2 === 0 ? "bg-white" : "bg-gray-50"} border-b border-gray-200`}>
-                  <td className="px-4 py-2 border-r border-gray-200 font-mono text-xs">{vinculo.id}</td>
-                  <td className="px-4 py-2 border-r border-gray-200 font-semibold">{vinculo.observacaoTitulo}</td>
-                  <td className="px-4 py-2 border-r border-gray-200 font-mono text-xs whitespace-nowrap">
-                    {codigoObservacaoDoVinculo(vinculo)}
-                  </td>
-                  <td className="px-4 py-2 border-r border-gray-200 font-mono text-xs whitespace-nowrap">
-                    {codigoRedeDoVinculo(vinculo)}
-                  </td>
-                  <td className="px-4 py-2 border-r border-gray-200 font-mono text-xs whitespace-nowrap">
-                    {vinculo.prestadorCodigoExibicao === "Todos"
-                      ? "Todos"
-                      : vinculo.prestadorCodigoExibicao}
+                  <td className="px-3 py-2 border-r border-gray-200 tabular-nums whitespace-nowrap">
+                    {codigoSequencialDoVinculo(vinculo, vinculos)}
                   </td>
                   <td
-                    className="px-4 py-2 border-r border-gray-200 font-mono text-xs whitespace-nowrap max-w-[120px] truncate"
+                    className="px-3 py-2 border-r border-gray-200 max-w-[220px] truncate"
+                    title={textoPrestadorNaGrade(vinculo)}
+                  >
+                    {textoPrestadorNaGrade(vinculo)}
+                  </td>
+                  <td className="px-3 py-2 border-r border-gray-200 max-w-[140px] truncate" title={vinculo.redeNome}>
+                    {vinculo.redeNome}
+                  </td>
+                  <td
+                    className="px-3 py-2 border-r border-gray-200 max-w-[160px] truncate"
                     title={vinculo.endereco}
                   >
-                    {codEnderecoPrestadorDoVinculo(vinculo)}
+                    {vinculo.endereco}
                   </td>
-                  <td className="px-4 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
+                  <td
+                    className="px-3 py-2 border-r border-gray-200 max-w-[140px] truncate"
+                    title={tituloContextoPrestadorNaGrade(vinculo)}
+                  >
+                    {tituloContextoPrestadorNaGrade(vinculo)}
+                  </td>
+                  <td
+                    className="px-3 py-2 border-r border-gray-200 max-w-[200px] truncate"
+                    title={observacaoGuiaMedicoNaGrade(vinculo)}
+                  >
+                    {observacaoGuiaMedicoNaGrade(vinculo)}
+                  </td>
+                  <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
                     {vinculo.dataInicio ? new Intl.DateTimeFormat("pt-BR").format(vinculo.dataInicio) : "-"}
                   </td>
-                  <td className="px-4 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
+                  <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
                     {vinculo.dataFim ? new Intl.DateTimeFormat("pt-BR").format(vinculo.dataFim) : "-"}
                   </td>
-                  <td className="px-4 py-2 text-center">
+                  <td
+                    className="px-3 py-2 border-r border-gray-200 max-w-[220px] truncate"
+                    title={textoObservacaoPrestadorDoVinculo(vinculo)}
+                  >
+                    {textoObservacaoPrestadorDoVinculo(vinculo)}
+                  </td>
+                  <td className="px-3 py-2 text-center">
                     <button
                       type="button"
                       onClick={() => excluirVinculo(vinculo)}

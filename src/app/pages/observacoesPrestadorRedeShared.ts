@@ -38,6 +38,8 @@ export interface VinculoObservacao {
   ativo: boolean;
   /** Título informado no fluxo de cadastro Guia Médico (contexto prestador). */
   tituloGuiaMedico?: string;
+  /** Vínculo sem observação do catálogo Guia Médico (somente contexto prestador / vigência). */
+  semObservacaoGuiaMedico?: boolean;
 }
 
 export interface HistoricoAlteracao {
@@ -53,6 +55,14 @@ export interface HistoricoAlteracao {
 export type ModoSelecao = "todos" | "especifico";
 
 export const PRESTADORES_MOCK: Prestador[] = [
+  {
+    id: "5",
+    codigo: "97508121",
+    nome: "Hospital Paulistano",
+    enderecos: [
+      "Rua Martiniano de carvalho, 741 – Bela Vista - São Paulo/SP - CEP 01.321-001",
+    ],
+  },
   {
     id: "1",
     codigo: "9750233",
@@ -100,6 +110,11 @@ export const OBSERVACAO_TEXTO_POR_PRESTADOR_ID: Record<
   "4": {
     titulo: "Pagamento com Cartão",
     descricao: "Aceita cartão de crédito e débito nas unidades participantes.",
+  },
+  "5": {
+    titulo: "Reestruturação rede Totalcare — Hospital Paulistano",
+    descricao:
+      "Devido ao processo de reestruturação e reformulação da rede totalcare, informamos que a partir de 06/06/2025 a unidade: AMICO SAUDE LTDA – HOSPITAL PAULISTANO – CNPJ: 51.722.957/0157-08,  localizado na Rua Martiniano de carvalho, 741 – Bela Vista- São Paulo/SP - CEP 01.321-001, encerrará a especialidade/serviços de: Hemodinâmica e Cardiologia Intervencionista.",
   },
 };
 
@@ -152,6 +167,7 @@ export function codigoRedeDoVinculo(v: VinculoObservacao): string {
 }
 
 export function codigoObservacaoDoVinculo(v: VinculoObservacao): string {
+  if (v.semObservacaoGuiaMedico || !v.observacaoId?.trim()) return "-";
   return OBSERVACOES_MOCK.find((o) => o.id === v.observacaoId)?.codigo ?? v.observacaoId;
 }
 
@@ -163,6 +179,48 @@ export function codEnderecoPrestadorDoVinculo(v: VinculoObservacao): string {
   if (!p) return v.endereco;
   const idx = p.enderecos.indexOf(v.endereco);
   return idx >= 0 ? String(idx + 1) : v.endereco;
+}
+
+export function vinculoSemObservacaoGm(v: VinculoObservacao): boolean {
+  return v.semObservacaoGuiaMedico === true || !v.observacaoId?.trim();
+}
+
+export function tituloContextoPrestadorNaGrade(v: VinculoObservacao): string {
+  const t = v.tituloGuiaMedico?.trim();
+  return t || "—";
+}
+
+export function observacaoGuiaMedicoNaGrade(v: VinculoObservacao): string {
+  if (vinculoSemObservacaoGm(v)) return "—";
+  const d = v.observacaoDescricao?.trim();
+  if (d) return d.length > 160 ? `${d.slice(0, 157)}…` : d;
+  return v.observacaoTitulo?.trim() || "—";
+}
+
+export function textoObservacaoPrestadorDoVinculo(v: VinculoObservacao): string {
+  if (!v.prestadorId) return "—";
+  const o = OBSERVACAO_TEXTO_POR_PRESTADOR_ID[v.prestadorId];
+  if (!o) return "—";
+  return o.descricao.trim();
+}
+
+/** Texto da observação do prestador para busca (título + descrição). */
+export function textoBuscaObservacaoPrestador(v: VinculoObservacao): string {
+  if (!v.prestadorId) return "";
+  const o = OBSERVACAO_TEXTO_POR_PRESTADOR_ID[v.prestadorId];
+  return o ? `${o.titulo} ${o.descricao}` : "";
+}
+
+/** Código do prestador + nome na grade, ou rótulo “Todos”. */
+export function textoPrestadorNaGrade(v: VinculoObservacao): string {
+  if (v.prestadorCodigoExibicao === "Todos") return v.prestadorNomeExibicao || "Todos";
+  return `${v.prestadorCodigoExibicao} — ${v.prestadorNomeExibicao}`;
+}
+
+/** Ordem de cadastro na lista: 1, 2, 3… */
+export function codigoSequencialDoVinculo(v: VinculoObservacao, lista: VinculoObservacao[]): string {
+  const i = lista.findIndex((x) => x.id === v.id);
+  return i >= 0 ? String(i + 1) : "—";
 }
 
 /** Critérios da busca principal (tela inicial), serializável para `location.state` */
