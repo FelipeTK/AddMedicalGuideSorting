@@ -313,11 +313,7 @@ export function ExcecaoPrestadores() {
     setEditOpen(true);
   };
 
-  const validarForm = (): boolean => {
-    if (!formCnpj.trim() || !formCnpjNome.trim()) {
-      toast.error("CNPJ/CPF é obrigatório.");
-      return false;
-    }
+  const validarInclusao = (): boolean => {
     if (!formUnimed.trim() || !formUnimedNome.trim()) {
       toast.error("Unimed é obrigatória.");
       return false;
@@ -326,7 +322,7 @@ export function ExcecaoPrestadores() {
   };
 
   const salvarInclusao = () => {
-    if (!validarForm()) return;
+    if (!validarInclusao()) return;
     const id = String(seq);
     setSeq((n) => n + 1);
     const novo: ExcecaoPrestador = {
@@ -350,7 +346,7 @@ export function ExcecaoPrestadores() {
   };
 
   const salvarAlteracao = () => {
-    if (!editando || !validarForm()) return;
+    if (!editando) return;
     const atualizado: ExcecaoPrestador = {
       ...editando,
       redeExcecao: formRede,
@@ -400,34 +396,13 @@ export function ExcecaoPrestadores() {
     setPopupUnimedOpen(true);
   };
 
-  const formModalFields = (readOnlyKeys: boolean) => (
-    <>
-      {readOnlyKeys && (
-        <div style={{ marginBottom: 8, padding: "6px 10px", background: "#f0f0f0", fontSize: 12 }}>
-          Campos protegidos
-        </div>
-      )}
-      {!readOnlyKeys && (
-        <div style={{ marginBottom: 8, padding: "6px 10px", background: "#fdecea", fontSize: 12, color: "#a94442" }}>
-          Campos obrigatórios
-        </div>
-      )}
+  const formModalFields = (mode: "incluir" | "editar") => {
+    const readOnlyKeys = mode === "editar";
+    const unimedField = (
       <CodNomeLookup
-        label="CNPJ/CPF"
-        required
-        codigo={formCnpj}
-        nome={formCnpjNome}
-        readOnly={readOnlyKeys}
-        protectedField={readOnlyKeys}
-        onCodigoChange={(v) => {
-          setFormCnpj(v);
-          setFormCnpjNome("");
-        }}
-        onBuscar={() => abrirPopupPrestador("form")}
-      />
-      <CodNomeLookup
+        key="unimed"
         label="Unimed"
-        required
+        required={mode === "incluir"}
         codigo={formUnimed}
         nome={formUnimedNome}
         readOnly={readOnlyKeys}
@@ -439,6 +414,41 @@ export function ExcecaoPrestadores() {
         }}
         onBuscar={() => abrirPopupUnimed("form")}
       />
+    );
+    const cnpjField = (
+      <CodNomeLookup
+        key="cnpj"
+        label="CNPJ/CPF"
+        codigo={formCnpj}
+        nome={formCnpjNome}
+        readOnly={readOnlyKeys}
+        protectedField={readOnlyKeys}
+        onCodigoChange={(v) => {
+          setFormCnpj(v);
+          setFormCnpjNome("");
+        }}
+        onBuscar={() => abrirPopupPrestador("form")}
+      />
+    );
+
+    return (
+    <>
+      {readOnlyKeys && (
+        <div style={{ marginBottom: 8, padding: "6px 10px", background: "#f0f0f0", fontSize: 12 }}>
+          Campos protegidos
+        </div>
+      )}
+      {mode === "incluir" ? (
+        <>
+          {unimedField}
+          {cnpjField}
+        </>
+      ) : (
+        <>
+          {cnpjField}
+          {unimedField}
+        </>
+      )}
       <GmField label="Rede">
         <select value={formRede} onChange={(e) => setFormRede(e.target.value)}>
           {OPCOES_SN.map((o) => (
@@ -471,17 +481,18 @@ export function ExcecaoPrestadores() {
           value={formObs}
           rows={4}
           maxLength={500}
+          className="gm-textarea"
           onChange={(e) => setFormObs(e.target.value)}
-          style={{ width: "100%", resize: "vertical" }}
         />
       </GmField>
     </>
-  );
+    );
+  };
 
   return (
     <GmPage>
       <div style={{ marginBottom: 8, fontSize: 12, color: "#777" }}>
-        TOP Saúde V12 &gt; Gestão Prestador &gt; Guia Médico &gt; Rede Indireta &gt;{" "}
+        TOP Saúde V12 &gt; Gestão Prestador &gt; Rede Indireta &gt;{" "}
         <strong style={{ color: "#333" }}>Exceção de Prestadores</strong>
       </div>
 
@@ -629,7 +640,7 @@ export function ExcecaoPrestadores() {
           </>
         }
       >
-        {formModalFields(false)}
+        {formModalFields("incluir")}
       </GmModal>
 
       <GmModal
@@ -658,7 +669,7 @@ export function ExcecaoPrestadores() {
             <Trash2 size={18} />
           </button>
         </div>
-        {formModalFields(true)}
+        {formModalFields("editar")}
       </GmModal>
 
       <GmModal
