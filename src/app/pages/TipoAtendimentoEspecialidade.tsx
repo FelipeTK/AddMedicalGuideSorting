@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import { Button } from "../components/ui/button";
 import { toast } from "sonner";
-import { ChevronDown, ChevronUp, Plus, Trash2, X, Maximize2 } from "lucide-react";
+import { History, Plus, Trash2, X, Maximize2 } from "lucide-react";
 
 interface EspecialidadeGME {
   id: string;
@@ -50,9 +51,8 @@ const TIPOS_ATENDIMENTO_MOCK: TipoAtendimento[] = [
 ];
 
 export function TipoAtendimentoEspecialidade() {
+  const navigate = useNavigate();
   const [vinculos, setVinculos] = useState<VinculoTipoAtendimento[]>([]);
-  const [historico, setHistorico] = useState<HistoricoAlteracao[]>([]);
-  const [historicoExpanded, setHistoricoExpanded] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isExibirTudoModalOpen, setIsExibirTudoModalOpen] = useState(false);
   const [especialidadeSelecionada, setEspecialidadeSelecionada] = useState<string>("");
@@ -78,7 +78,14 @@ export function TipoAtendimentoEspecialidade() {
       valorAnterior,
       valorNovo,
     };
-    setHistorico((prev) => [novoRegistro, ...prev]);
+    // Salvar no localStorage
+    const historicoAtual = JSON.parse(
+      localStorage.getItem("historico-tipo-atendimento-especialidade") || "[]"
+    );
+    localStorage.setItem(
+      "historico-tipo-atendimento-especialidade",
+      JSON.stringify([novoRegistro, ...historicoAtual])
+    );
   };
 
   const getEspecialidadeGMENome = (id: string): string => {
@@ -256,10 +263,23 @@ export function TipoAtendimentoEspecialidade() {
         <span className="font-semibold text-black">Tipo de Estabelecimento GME x Especialidade</span>
       </div>
 
-      {/* Título */}
-      <h1 className="text-2xl font-bold mb-6 text-[#008B8B]">
-        Tipo de Estabelecimento GME x Especialidade GME
-      </h1>
+      {/* Título e Botão de Histórico */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <h1 className="text-2xl font-bold text-[#008B8B]">
+          Tipo de Estabelecimento GME x Especialidade GME
+        </h1>
+        <div className="flex flex-wrap gap-2 shrink-0">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => navigate("/tipo-atendimento-especialidade/historico")}
+            className="h-9 text-sm border-gray-400"
+          >
+            <History className="w-4 h-4 mr-2" />
+            Histórico
+          </Button>
+        </div>
+      </div>
 
       {/* Filtros */}
       <div className="bg-gray-50 border border-gray-300 p-4 mb-6">
@@ -422,60 +442,6 @@ export function TipoAtendimentoEspecialidade() {
             )}
           </tbody>
         </table>
-      </div>
-
-      {/* Seção de Histórico */}
-      <div className="border border-gray-300 mb-6">
-        <button
-          onClick={() => setHistoricoExpanded(!historicoExpanded)}
-          className="w-full bg-[#008B8B] text-white px-4 py-2 flex items-center justify-between hover:bg-[#007070] transition-colors"
-        >
-          <span className="font-semibold">Histórico de Alterações</span>
-          {historicoExpanded ? (
-            <ChevronUp className="w-5 h-5" />
-          ) : (
-            <ChevronDown className="w-5 h-5" />
-          )}
-        </button>
-        {historicoExpanded && (
-          <div className="bg-white">
-            {historico.length === 0 ? (
-              <div className="px-4 py-8 text-center text-gray-500">
-                Nenhuma alteração registrada
-              </div>
-            ) : (
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="bg-gray-100 border-b border-gray-300">
-                    <th className="px-4 py-2 text-left font-semibold">Data/Hora</th>
-                    <th className="px-4 py-2 text-left font-semibold">Usuário</th>
-                    <th className="px-4 py-2 text-left font-semibold">Tipo de Estabelecimento GME</th>
-                    <th className="px-4 py-2 text-left font-semibold">Especialidade GME</th>
-                    <th className="px-4 py-2 text-left font-semibold">Ação</th>
-                    <th className="px-4 py-2 text-left font-semibold">Valor Anterior</th>
-                    <th className="px-4 py-2 text-left font-semibold">Valor Novo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {historico.map((registro, index) => (
-                    <tr
-                      key={registro.id}
-                      className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}
-                    >
-                      <td className="px-4 py-2">{formatarDataHora(registro.dataHora)}</td>
-                      <td className="px-4 py-2">{registro.usuario}</td>
-                      <td className="px-4 py-2">{registro.tipoAtendimento}</td>
-                      <td className="px-4 py-2">{registro.especialidadeGME}</td>
-                      <td className="px-4 py-2">{registro.acao}</td>
-                      <td className="px-4 py-2 text-red-600">{registro.valorAnterior}</td>
-                      <td className="px-4 py-2 text-green-600">{registro.valorNovo}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
-        )}
       </div>
 
       {/* Modal de Adicionar Vínculo */}

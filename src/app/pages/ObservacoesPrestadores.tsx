@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Textarea } from "../components/ui/textarea";
 import { toast } from "sonner";
-import { ChevronDown, ChevronUp, Search, Plus, Edit2, Trash2, X } from "lucide-react";
+import { History, Search, Plus, Edit2, Trash2, X } from "lucide-react";
 
 interface Observacao {
   id: string;
@@ -58,9 +59,8 @@ const OBSERVACOES_MOCK: Observacao[] = [
 ];
 
 export function ObservacoesPrestadores() {
+  const navigate = useNavigate();
   const [observacoes, setObservacoes] = useState<Observacao[]>(OBSERVACOES_MOCK);
-  const [historico, setHistorico] = useState<HistoricoAlteracao[]>([]);
-  const [historicoExpanded, setHistoricoExpanded] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modoEdicao, setModoEdicao] = useState(false);
@@ -87,7 +87,14 @@ export function ObservacoesPrestadores() {
       valorAnterior,
       valorNovo,
     };
-    setHistorico((prev) => [novoRegistro, ...prev]);
+    // Salvar no localStorage
+    const historicoAtual = JSON.parse(
+      localStorage.getItem("historico-observacoes-prestadores") || "[]"
+    );
+    localStorage.setItem(
+      "historico-observacoes-prestadores",
+      JSON.stringify([novoRegistro, ...historicoAtual])
+    );
   };
 
   const abrirModalNovo = () => {
@@ -279,10 +286,23 @@ export function ObservacoesPrestadores() {
         <span className="font-semibold text-black">Observações de Prestadores</span>
       </div>
 
-      {/* Título */}
-      <h1 className="text-2xl font-bold mb-6 text-[#008B8B]">
-        Observações de Prestadores para o Guia Médico
-      </h1>
+      {/* Título e Botão de Histórico */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <h1 className="text-2xl font-bold text-[#008B8B]">
+          Observações de Prestadores para o Guia Médico
+        </h1>
+        <div className="flex flex-wrap gap-2 shrink-0">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => navigate("/observacoes-prestadores/historico")}
+            className="h-9 text-sm border-gray-400"
+          >
+            <History className="w-4 h-4 mr-2" />
+            Histórico
+          </Button>
+        </div>
+      </div>
 
       {/* Área de Pesquisa */}
       <div className="bg-gray-50 border border-gray-300 p-4 mb-6">
@@ -393,58 +413,6 @@ export function ObservacoesPrestadores() {
             )}
           </tbody>
         </table>
-      </div>
-
-      {/* Seção de Histórico */}
-      <div className="border border-gray-300 mb-6">
-        <button
-          onClick={() => setHistoricoExpanded(!historicoExpanded)}
-          className="w-full bg-[#008B8B] text-white px-4 py-2 flex items-center justify-between hover:bg-[#007070] transition-colors"
-        >
-          <span className="font-semibold">Histórico de Alterações</span>
-          {historicoExpanded ? (
-            <ChevronUp className="w-5 h-5" />
-          ) : (
-            <ChevronDown className="w-5 h-5" />
-          )}
-        </button>
-        {historicoExpanded && (
-          <div className="bg-white">
-            {historico.length === 0 ? (
-              <div className="px-4 py-8 text-center text-gray-500">
-                Nenhuma alteração registrada
-              </div>
-            ) : (
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="bg-gray-100 border-b border-gray-300">
-                    <th className="px-4 py-2 text-left font-semibold">Data/Hora</th>
-                    <th className="px-4 py-2 text-left font-semibold">Usuário</th>
-                    <th className="px-4 py-2 text-left font-semibold">Observação</th>
-                    <th className="px-4 py-2 text-left font-semibold">Campo</th>
-                    <th className="px-4 py-2 text-left font-semibold">Valor Anterior</th>
-                    <th className="px-4 py-2 text-left font-semibold">Valor Novo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {historico.map((registro, index) => (
-                    <tr
-                      key={registro.id}
-                      className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}
-                    >
-                      <td className="px-4 py-2">{formatarDataHora(registro.dataHora)}</td>
-                      <td className="px-4 py-2">{registro.usuario}</td>
-                      <td className="px-4 py-2">{registro.observacaoDescricao}</td>
-                      <td className="px-4 py-2">{registro.campo}</td>
-                      <td className="px-4 py-2 text-red-600">{registro.valorAnterior}</td>
-                      <td className="px-4 py-2 text-green-600">{registro.valorNovo}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
-        )}
       </div>
 
       {/* Modal de Cadastro/Edição */}

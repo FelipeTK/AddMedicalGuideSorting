@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router";
 import { Button } from "../components/ui/button";
 import { toast } from "sonner";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { History } from "lucide-react";
 
 interface CriterioOrdenacao {
   id: string;
@@ -25,11 +26,10 @@ const CRITERIOS_INICIAIS: CriterioOrdenacao[] = [
 ];
 
 export function OrdenacaoGuiaMedico() {
+  const navigate = useNavigate();
   const [criterios, setCriterios] = useState<CriterioOrdenacao[]>(CRITERIOS_INICIAIS);
   const [criteriosSalvos, setCriteriosSalvos] = useState<CriterioOrdenacao[]>(CRITERIOS_INICIAIS);
-  const [historico, setHistorico] = useState<HistoricoAlteracao[]>([]);
   const [isEditMode, setIsEditMode] = useState(false);
-  const [historicoExpanded, setHistoricoExpanded] = useState(false);
 
   const validarDuplicidade = (criteriosAtuais: CriterioOrdenacao[]): boolean => {
     const posicoesPreenchidas = criteriosAtuais
@@ -79,7 +79,14 @@ export function OrdenacaoGuiaMedico() {
     });
 
     if (novasAlteracoes.length > 0) {
-      setHistorico((prev) => [...novasAlteracoes, ...prev]);
+      // Salvar no localStorage
+      const historicoAtual = JSON.parse(
+        localStorage.getItem("historico-ordenacao-guia-medico") || "[]"
+      );
+      localStorage.setItem(
+        "historico-ordenacao-guia-medico",
+        JSON.stringify([...novasAlteracoes, ...historicoAtual])
+      );
       toast.success("Parametrização salva com sucesso!");
     }
 
@@ -117,10 +124,23 @@ export function OrdenacaoGuiaMedico() {
         <span className="font-semibold text-black">Ordenação do Guia Médico</span>
       </div>
 
-      {/* Título */}
-      <h1 className="text-2xl font-bold mb-6 text-[#008B8B]">
-        Ordenação do Guia Médico
-      </h1>
+      {/* Título e Botão de Histórico */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <h1 className="text-2xl font-bold text-[#008B8B]">
+          Ordenação do Guia Médico
+        </h1>
+        <div className="flex flex-wrap gap-2 shrink-0">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => navigate("/ordenacao-guia-medico/historico")}
+            className="h-9 text-sm border-gray-400"
+          >
+            <History className="w-4 h-4 mr-2" />
+            Histórico
+          </Button>
+        </div>
+      </div>
 
       {/* Seção Principal */}
       <div className="bg-gray-50 border border-gray-300 p-4 mb-6">
@@ -183,52 +203,6 @@ export function OrdenacaoGuiaMedico() {
           </table>
         </div>
       </div>
-
-      {/* Seção de Histórico (expansível) */}
-      {historico.length > 0 && (
-        <div className="bg-white border border-gray-300 rounded">
-          <button
-            onClick={() => setHistoricoExpanded(!historicoExpanded)}
-            className="w-full flex items-center gap-2 bg-[#008B8B] text-white px-4 py-2 hover:bg-[#007373]"
-          >
-            {historicoExpanded ? (
-              <ChevronUp className="w-4 h-4" />
-            ) : (
-              <ChevronDown className="w-4 h-4" />
-            )}
-            <span className="text-sm">Histórico de Alterações</span>
-          </button>
-
-          {historicoExpanded && (
-            <div className="p-4">
-              <div className="border border-gray-300">
-                <table className="w-full text-xs">
-                  <thead>
-                    <tr className="bg-gray-100 border-b border-gray-300">
-                      <th className="text-left px-3 py-2 font-medium">Data/Hora</th>
-                      <th className="text-left px-3 py-2 font-medium">Usuário</th>
-                      <th className="text-left px-3 py-2 font-medium">Campo</th>
-                      <th className="text-left px-3 py-2 font-medium">Valor Anterior</th>
-                      <th className="text-left px-3 py-2 font-medium">Valor Novo</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {historico.map((item) => (
-                      <tr key={item.id} className="border-b border-gray-200 last:border-b-0">
-                        <td className="px-3 py-2">{formatarDataHora(item.dataHora)}</td>
-                        <td className="px-3 py-2">{item.usuario}</td>
-                        <td className="px-3 py-2">{item.campo}</td>
-                        <td className="px-3 py-2 text-red-600 font-medium">{item.valorAnterior}</td>
-                        <td className="px-3 py-2 text-green-600 font-medium">{item.valorNovo}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
     </div>
   );
 }

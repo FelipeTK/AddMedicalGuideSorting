@@ -3,11 +3,16 @@ import { Layout } from "./components/Layout";
 import { Home } from "./pages/Home";
 import { CessaoDeRede } from "./pages/CessaoDeRede";
 import { OrdenacaoGuiaMedico } from "./pages/OrdenacaoGuiaMedico";
+import { OrdenacaoGuiaMedicoHistorico } from "./pages/OrdenacaoGuiaMedicoHistorico";
 import { DefinicaoRaioGuiaMedico } from "./pages/DefinicaoRaioGuiaMedico";
 import { EspecialidadeGuiaMedico } from "./pages/EspecialidadeGuiaMedico";
+import { EspecialidadeGuiaMedicoHistorico } from "./pages/EspecialidadeGuiaMedicoHistorico";
 import { VinculacaoEspecialidade } from "./pages/VinculacaoEspecialidade";
+import { VinculacaoEspecialidadeHistorico } from "./pages/VinculacaoEspecialidadeHistorico";
 import { TipoAtendimentoEspecialidade } from "./pages/TipoAtendimentoEspecialidade";
+import { TipoAtendimentoEspecialidadeHistorico } from "./pages/TipoAtendimentoEspecialidadeHistorico";
 import { ObservacoesPrestadores } from "./pages/ObservacoesPrestadores";
+import { ObservacoesPrestadoresHistorico } from "./pages/ObservacoesPrestadoresHistorico";
 import { ObservacoesPrestadorRedeLayout } from "./pages/ObservacoesPrestadorRedeLayout";
 import { ObservacoesPrestadorRede } from "./pages/ObservacoesPrestadorRede";
 import { ObservacoesPrestadorRedeHistorico } from "./pages/ObservacoesPrestadorRedeHistorico";
@@ -32,6 +37,10 @@ export const router = createBrowserRouter([
         Component: OrdenacaoGuiaMedico,
       },
       {
+        path: "ordenacao-guia-medico/historico",
+        Component: OrdenacaoGuiaMedicoHistorico,
+      },
+      {
         path: "definicao-raio-guia-medico",
         Component: DefinicaoRaioGuiaMedico,
       },
@@ -40,16 +49,32 @@ export const router = createBrowserRouter([
         Component: EspecialidadeGuiaMedico,
       },
       {
+        path: "especialidade-guia-medico/historico",
+        Component: EspecialidadeGuiaMedicoHistorico,
+      },
+      {
         path: "vinculacao-especialidade",
         Component: VinculacaoEspecialidade,
+      },
+      {
+        path: "vinculacao-especialidade/historico",
+        Component: VinculacaoEspecialidadeHistorico,
       },
       {
         path: "tipo-atendimento-especialidade",
         Component: TipoAtendimentoEspecialidade,
       },
       {
+        path: "tipo-atendimento-especialidade/historico",
+        Component: TipoAtendimentoEspecialidadeHistorico,
+      },
+      {
         path: "observacoes-prestadores",
         Component: ObservacoesPrestadores,
+      },
+      {
+        path: "observacoes-prestadores/historico",
+        Component: ObservacoesPrestadoresHistorico,
       },
       {
         path: "observacoes-prestador-rede",
