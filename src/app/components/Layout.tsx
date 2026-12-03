@@ -11,81 +11,15 @@ interface MenuItem {
 }
 
 const menuItems: MenuItem[] = [
-  { id: "navegacao", label: "Navegacao", path: "/" },
-  {
-    id: "prestador-servico",
-    label: "Prestador x Serviço",
-    children: [
-      { id: "qualificacoes", label: "Qualificações", path: "#" },
-      { id: "anexos", label: "Anexos", path: "#" },
-      { id: "planilha-alimenticia", label: "Planilha Alimentícia", path: "#" },
-    ],
-  },
-  {
-    id: "pensao-alimenticia",
-    label: "Pensão Alimentícia",
-    children: [],
-  },
-  {
-    id: "equipamentos",
-    label: "Equipamentos Especiais",
-    children: [],
-  },
-  {
-    id: "equipe-prestador",
-    label: "Equipe Prestador",
-    children: [],
-  },
   {
     id: "regras-guia-medico",
     label: "Regras do Guia Médico",
     children: [
-      { id: "cessao-rede", label: "Cessão de Rede", path: "/cessao-de-rede" },
       { id: "ordenacao-guia-medico", label: "Ordenação do Guia Médico", path: "/ordenacao-guia-medico" },
       { id: "especialidade-guia-medico", label: "Especialidade do Guia Médico", path: "/especialidade-guia-medico" },
       { id: "vinculacao-especialidade", label: "Vinculação de Especialidade do Guia Médico", path: "/vinculacao-especialidade" },
       { id: "tipo-atendimento-especialidade", label: "Tipo de Atendimento x Especialidade", path: "/tipo-atendimento-especialidade" },
     ],
-  },
-  {
-    id: "descontos",
-    label: "Descontos Financeiros",
-    children: [],
-  },
-  {
-    id: "coexistencias",
-    label: "Coexistências",
-    children: [],
-  },
-  {
-    id: "eventos",
-    label: "Eventos e Indicadores Especiais",
-    children: [],
-  },
-  {
-    id: "prestador-procedimento",
-    label: "Prestador x Procedimento",
-    children: [],
-  },
-  {
-    id: "prestador-autorizacao",
-    label: "Prestador x Procedimento x Autorização",
-    children: [],
-  },
-  {
-    id: "suspensao-prestadores",
-    label: "Suspensão Prestadores",
-    children: [],
-  },
-  {
-    id: "suspensao-unimeds",
-    label: "Suspensão Unimeds",
-    children: [],
-  },
-  {
-    id: "convenio-unimeds",
-    label: "Convênio Unimeds",
-    children: [],
   },
 ];
 
