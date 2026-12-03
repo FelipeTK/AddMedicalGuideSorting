@@ -8,7 +8,10 @@ import { EspecialidadeGuiaMedico } from "./pages/EspecialidadeGuiaMedico";
 import { VinculacaoEspecialidade } from "./pages/VinculacaoEspecialidade";
 import { TipoAtendimentoEspecialidade } from "./pages/TipoAtendimentoEspecialidade";
 import { ObservacoesPrestadores } from "./pages/ObservacoesPrestadores";
+import { ObservacoesPrestadorRedeLayout } from "./pages/ObservacoesPrestadorRedeLayout";
 import { ObservacoesPrestadorRede } from "./pages/ObservacoesPrestadorRede";
+import { ObservacoesPrestadorRedeHistorico } from "./pages/ObservacoesPrestadorRedeHistorico";
+import { ObservacoesPrestadorRedeResultado } from "./pages/ObservacoesPrestadorRedeResultado";
 import { EspecialidadesSemVinculo } from "./pages/EspecialidadesSemVinculo";
 
 export const router = createBrowserRouter([
@@ -50,7 +53,12 @@ export const router = createBrowserRouter([
       },
       {
         path: "observacoes-prestador-rede",
-        Component: ObservacoesPrestadorRede,
+        Component: ObservacoesPrestadorRedeLayout,
+        children: [
+          { index: true, Component: ObservacoesPrestadorRede },
+          { path: "historico", Component: ObservacoesPrestadorRedeHistorico },
+          { path: "resultado", Component: ObservacoesPrestadorRedeResultado },
+        ],
       },
       {
         path: "especialidades-sem-vinculo",

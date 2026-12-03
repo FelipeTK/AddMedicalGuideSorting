@@ -1,0 +1,137 @@
+export interface Prestador {
+  id: string;
+  codigo: string;
+  nome: string;
+  enderecos: string[];
+}
+
+export interface Rede {
+  id: string;
+  codigo: string;
+  nome: string;
+}
+
+export interface Observacao {
+  id: string;
+  descricao: string;
+  ativo: boolean;
+}
+
+export interface VinculoObservacao {
+  id: string;
+  redeId: string | null;
+  redeNome: string;
+  prestadorId: string | null;
+  prestadorCodigoExibicao: string;
+  prestadorNomeExibicao: string;
+  observacaoId: string;
+  observacaoDescricao: string;
+  endereco: string;
+  ativo: boolean;
+}
+
+export interface HistoricoAlteracao {
+  id: string;
+  dataHora: Date;
+  usuario: string;
+  prestador: string;
+  observacao: string;
+  rede: string;
+  acao: string;
+}
+
+export type ModoSelecao = "todos" | "especifico";
+
+export const PRESTADORES_MOCK: Prestador[] = [
+  {
+    id: "1",
+    codigo: "9750233",
+    nome: "Academia de Natacao Ginastica e Danca Aquavida Ltda",
+    enderecos: ["Rua das Flores, 150 - Centro", "Av. Paulista, 2500 - Bela Vista"],
+  },
+  {
+    id: "2",
+    codigo: "9750239",
+    nome: "Afonso Guilherme Neiva Malta",
+    enderecos: ["Rua Monte Negro, 88 - Jardim América"],
+  },
+  {
+    id: "3",
+    codigo: "9750242",
+    nome: "Aldalice de Almeida Simao Morbeck",
+    enderecos: ["Rua Bahia, 300 - Setor Oeste", "Rua C-14, 67 - Bueno"],
+  },
+  {
+    id: "4",
+    codigo: "9750260",
+    nome: "Caroline Santos Franca",
+    enderecos: ["Av. Goiás, 1200 - Centro"],
+  },
+];
+
+export const REDES_MOCK: Rede[] = [
+  { id: "1", codigo: "123", nome: "Rede Regional" },
+  { id: "2", codigo: "124", nome: "Rede Nacional" },
+  { id: "3", codigo: "125", nome: "Rede Preferencial" },
+  { id: "4", codigo: "126", nome: "Rede Interior" },
+];
+
+export const OBSERVACOES_MOCK: Observacao[] = [
+  { id: "1", descricao: "Atendimento Urgencia e Emergencia", ativo: true },
+  { id: "2", descricao: "Atendimento com agendamento previo", ativo: true },
+  { id: "3", descricao: "Unidade com estacionamento", ativo: true },
+];
+
+export const VINCULOS_INICIAIS: VinculoObservacao[] = [
+  {
+    id: "123",
+    redeId: null,
+    redeNome: "Rede Regional",
+    prestadorId: null,
+    prestadorCodigoExibicao: "Todos",
+    prestadorNomeExibicao: "Todos",
+    observacaoId: "1",
+    observacaoDescricao: "Descricao aqui",
+    endereco: "Todos",
+    ativo: true,
+  },
+];
+
+/** Critérios da busca principal (tela inicial), serializável para `location.state` */
+export type BuscaPrestadorRedeCriterio = {
+  filtrarPor: "nenhum" | "rede" | "prestador";
+  modoFiltroRede: ModoSelecao;
+  redeFiltroId: string | null;
+  modoFiltroPrestador: ModoSelecao;
+  prestadorFiltroId: string | null;
+  filtroEnderecoPrestador: "todos" | string;
+};
+
+export function aplicarCriterioBusca(items: VinculoObservacao[], c: BuscaPrestadorRedeCriterio): VinculoObservacao[] {
+  return items.filter((item) => {
+    if (c.filtrarPor === "nenhum") return true;
+
+    if (c.filtrarPor === "rede") {
+      return c.modoFiltroRede === "todos"
+        ? true
+        : !!c.redeFiltroId && item.redeId === c.redeFiltroId;
+    }
+
+    if (c.modoFiltroPrestador === "todos") return true;
+    if (!c.prestadorFiltroId) return false;
+    if (item.prestadorId !== c.prestadorFiltroId) return false;
+    if (c.filtroEnderecoPrestador === "todos") return true;
+    return item.endereco === c.filtroEnderecoPrestador;
+  });
+}
+
+export function formatarDataHora(data: Date): string {
+  return new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).format(data);
+}

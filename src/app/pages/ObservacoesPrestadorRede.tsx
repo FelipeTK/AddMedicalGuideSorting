@@ -1,114 +1,28 @@
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { toast } from "sonner";
-import { ChevronDown, ChevronUp, Plus, Search, Trash2, X } from "lucide-react";
-
-interface Prestador {
-  id: string;
-  codigo: string;
-  nome: string;
-  enderecos: string[];
-}
-
-interface Rede {
-  id: string;
-  codigo: string;
-  nome: string;
-}
-
-interface Observacao {
-  id: string;
-  descricao: string;
-  ativo: boolean;
-}
-
-interface VinculoObservacao {
-  id: string;
-  redeId: string | null;
-  redeNome: string;
-  prestadorId: string | null;
-  prestadorCodigoExibicao: string;
-  prestadorNomeExibicao: string;
-  observacaoId: string;
-  observacaoDescricao: string;
-  endereco: string;
-  ativo: boolean;
-}
-
-interface HistoricoAlteracao {
-  id: string;
-  dataHora: Date;
-  usuario: string;
-  prestador: string;
-  observacao: string;
-  rede: string;
-  acao: string;
-}
-
-const PRESTADORES_MOCK: Prestador[] = [
-  {
-    id: "1",
-    codigo: "9750233",
-    nome: "Academia de Natacao Ginastica e Danca Aquavida Ltda",
-    enderecos: ["Rua das Flores, 150 - Centro", "Av. Paulista, 2500 - Bela Vista"],
-  },
-  {
-    id: "2",
-    codigo: "9750239",
-    nome: "Afonso Guilherme Neiva Malta",
-    enderecos: ["Rua Monte Negro, 88 - Jardim América"],
-  },
-  {
-    id: "3",
-    codigo: "9750242",
-    nome: "Aldalice de Almeida Simao Morbeck",
-    enderecos: ["Rua Bahia, 300 - Setor Oeste", "Rua C-14, 67 - Bueno"],
-  },
-  {
-    id: "4",
-    codigo: "9750260",
-    nome: "Caroline Santos Franca",
-    enderecos: ["Av. Goiás, 1200 - Centro"],
-  },
-];
-
-const REDES_MOCK: Rede[] = [
-  { id: "1", codigo: "123", nome: "Rede Regional" },
-  { id: "2", codigo: "124", nome: "Rede Nacional" },
-  { id: "3", codigo: "125", nome: "Rede Preferencial" },
-  { id: "4", codigo: "126", nome: "Rede Interior" },
-];
-
-const OBSERVACOES_MOCK: Observacao[] = [
-  { id: "1", descricao: "Atendimento Urgencia e Emergencia", ativo: true },
-  { id: "2", descricao: "Atendimento com agendamento previo", ativo: true },
-  { id: "3", descricao: "Unidade com estacionamento", ativo: true },
-];
-
-type ModoSelecao = "todos" | "especifico";
+import { History, Plus, Play, Search, X } from "lucide-react";
+import { useObservacoesPrestadorRede } from "./ObservacoesPrestadorRedeContext";
+import type {
+  BuscaPrestadorRedeCriterio,
+  ModoSelecao,
+  Prestador,
+  Rede,
+  VinculoObservacao,
+} from "./observacoesPrestadorRedeShared";
+import { OBSERVACOES_MOCK, PRESTADORES_MOCK, REDES_MOCK } from "./observacoesPrestadorRedeShared";
 
 export function ObservacoesPrestadorRede() {
-  const [vinculos, setVinculos] = useState<VinculoObservacao[]>([
-    {
-      id: "123",
-      redeId: null,
-      redeNome: "Rede Regional",
-      prestadorId: null,
-      prestadorCodigoExibicao: "Todos",
-      prestadorNomeExibicao: "Todos",
-      observacaoId: "1",
-      observacaoDescricao: "Descricao aqui",
-      endereco: "Todos",
-      ativo: true,
-    },
-  ]);
-  const [historico, setHistorico] = useState<HistoricoAlteracao[]>([]);
-  const [historicoExpanded, setHistoricoExpanded] = useState(false);
+  const navigate = useNavigate();
+  const { vinculos, setVinculos, registrarHistorico } = useObservacoesPrestadorRede();
 
-  const [filtrarPor, setFiltrarPor] = useState<"rede" | "prestador">("rede");
+  const [filtrarPor, setFiltrarPor] = useState<"nenhum" | "rede" | "prestador">("rede");
   const [modoFiltroRede, setModoFiltroRede] = useState<ModoSelecao>("todos");
   const [modoFiltroPrestador, setModoFiltroPrestador] = useState<ModoSelecao>("todos");
+  /** Só usado quando há prestador específico no filtro: "todos" ou texto do endereço */
+  const [filtroEnderecoPrestador, setFiltroEnderecoPrestador] = useState<"todos" | string>("todos");
   const [redeFiltroSelecionada, setRedeFiltroSelecionada] = useState<Rede | null>(null);
   const [prestadorFiltroSelecionado, setPrestadorFiltroSelecionado] = useState<Prestador | null>(null);
 
@@ -149,39 +63,6 @@ export function ObservacoesPrestadorRede() {
     [buscaPopupPrestador]
   );
 
-  const vinculosFiltrados = useMemo(
-    () =>
-      vinculos.filter((item) => {
-        if (filtrarPor === "rede") {
-          return modoFiltroRede === "todos"
-            ? true
-            : !!redeFiltroSelecionada && item.redeId === redeFiltroSelecionada.id;
-        }
-
-        return modoFiltroPrestador === "todos"
-          ? true
-          : !!prestadorFiltroSelecionado && item.prestadorId === prestadorFiltroSelecionado.id;
-      }),
-    [
-      vinculos,
-      filtrarPor,
-      modoFiltroRede,
-      redeFiltroSelecionada,
-      modoFiltroPrestador,
-      prestadorFiltroSelecionado,
-    ]
-  );
-
-  const formatarDataHora = (data: Date) =>
-    new Intl.DateTimeFormat("pt-BR", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    }).format(data);
-
   const abrirPopupRede = (destino: "filtro" | "modal") => {
     setDestinoPopupRede(destino);
     setBuscaPopupRede("");
@@ -206,6 +87,7 @@ export function ObservacoesPrestadorRede() {
   const selecionarPrestadorPopup = (prestador: Prestador) => {
     if (destinoPopupPrestador === "filtro") {
       setPrestadorFiltroSelecionado(prestador);
+      setFiltroEnderecoPrestador("todos");
     } else {
       setPrestadorSelecionadoModal(prestador);
       setEnderecoSelecionado("todos");
@@ -223,31 +105,24 @@ export function ObservacoesPrestadorRede() {
     setIsModalOpen(true);
   };
 
-  const registrarHistorico = (prestador: string, observacao: string, rede: string, acao: string) => {
-    setHistorico((prev) => [
-      {
-        id: `${Date.now()}-${Math.random()}`,
-        dataHora: new Date(),
-        usuario: "Administrador do Sistema",
-        prestador,
-        observacao,
-        rede,
-        acao,
-      },
-      ...prev,
-    ]);
-  };
-
-  const excluirVinculo = (vinculo: VinculoObservacao) => {
-    if (!confirm(`Deseja realmente excluir o vínculo ${vinculo.id}?`)) return;
-    setVinculos((prev) => prev.filter((item) => item.id !== vinculo.id));
-    registrarHistorico(
-      vinculo.prestadorNomeExibicao,
-      vinculo.observacaoDescricao,
-      vinculo.redeNome,
-      "Exclusão de Vínculo"
-    );
-    toast.success("Vínculo excluído com sucesso.");
+  const executarBusca = () => {
+    if (filtrarPor === "rede" && modoFiltroRede === "especifico" && !redeFiltroSelecionada) {
+      toast.error("Selecione uma rede antes de executar a busca.");
+      return;
+    }
+    if (filtrarPor === "prestador" && modoFiltroPrestador === "especifico" && !prestadorFiltroSelecionado) {
+      toast.error("Selecione um prestador antes de executar a busca.");
+      return;
+    }
+    const criterio: BuscaPrestadorRedeCriterio = {
+      filtrarPor,
+      modoFiltroRede,
+      redeFiltroId: redeFiltroSelecionada?.id ?? null,
+      modoFiltroPrestador,
+      prestadorFiltroId: prestadorFiltroSelecionado?.id ?? null,
+      filtroEnderecoPrestador,
+    };
+    navigate("resultado", { state: { criterio } });
   };
 
   const handleSalvarVinculo = () => {
@@ -320,69 +195,90 @@ export function ObservacoesPrestadorRede() {
         <span className="font-semibold text-black">Observações de Prestador x Rede</span>
       </div>
 
-      <h1 className="text-2xl font-bold mb-6 text-[#008B8B]">Vinculação de Observações de Prestador x Rede</h1>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <h1 className="text-2xl font-bold text-[#008B8B]">Vinculação de Observações de Prestador x Rede</h1>
+        <div className="flex flex-wrap gap-2 shrink-0">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => navigate("historico")}
+            className="h-9 text-sm border-gray-400"
+          >
+            <History className="w-4 h-4 mr-2" />
+            Histórico
+          </Button>
+          <Button
+            type="button"
+            onClick={executarBusca}
+            className="h-9 text-sm bg-[#008B8B] hover:bg-[#007070] text-white"
+          >
+            <Play className="w-4 h-4 mr-2" />
+            Executar
+          </Button>
+        </div>
+      </div>
+
+      <p className="text-sm text-gray-600 mb-4 max-w-2xl">
+        Defina os filtros abaixo e clique em <strong>Executar</strong> para ver o resultado na próxima tela. Use{" "}
+        <strong>Histórico</strong> para consultar alterações e auditoria.
+      </p>
 
       <div className="bg-gray-50 border border-gray-300 p-4 mb-6 space-y-4 max-w-2xl">
-        <div>
-          <span className="text-sm font-medium block mb-2">Filtrar por:</span>
-          <div className="flex flex-col gap-2">
-            <label className="flex items-center gap-2 text-sm cursor-pointer">
-              <input
-                type="radio"
-                name="filtrarPor"
-                checked={filtrarPor === "rede"}
-                onChange={() => setFiltrarPor("rede")}
-                className="w-4 h-4"
-              />
-              Rede
-            </label>
-            <label className="flex items-center gap-2 text-sm cursor-pointer">
-              <input
-                type="radio"
-                name="filtrarPor"
-                checked={filtrarPor === "prestador"}
-                onChange={() => setFiltrarPor("prestador")}
-                className="w-4 h-4"
-              />
-              Prestador
-            </label>
-          </div>
+        <div className="flex items-center gap-3">
+          <label className="text-sm font-medium shrink-0 w-32 text-right" htmlFor="filtro-por-principal">
+            Filtrar por:
+          </label>
+          <select
+            id="filtro-por-principal"
+            value={filtrarPor}
+            onChange={(e) => setFiltrarPor(e.target.value as "nenhum" | "rede" | "prestador")}
+            className="flex-1 min-w-0 h-8 text-sm border border-gray-300 rounded px-2 bg-white"
+          >
+            <option value="nenhum">Sem filtro</option>
+            <option value="rede">Rede</option>
+            <option value="prestador">Prestador</option>
+          </select>
         </div>
 
         {filtrarPor === "rede" && (
           <div className="space-y-2">
-            <label className="text-sm font-medium block" htmlFor="filtro-rede-modo">
-              Rede
-            </label>
-            <select
-              id="filtro-rede-modo"
-              value={modoFiltroRede}
-              onChange={(e) => {
-                const v = e.target.value as ModoSelecao;
-                setModoFiltroRede(v);
-                if (v === "todos") setRedeFiltroSelecionada(null);
-              }}
-              className="w-full h-8 text-sm border border-gray-300 rounded px-2 bg-white"
-            >
-              <option value="todos">Todas</option>
-              <option value="especifico">Buscar Rede</option>
-            </select>
+            <div className="flex items-center gap-3">
+              <label className="text-sm font-medium shrink-0 w-32 text-right" htmlFor="filtro-rede-modo">
+                Rede
+              </label>
+              <select
+                id="filtro-rede-modo"
+                value={modoFiltroRede}
+                onChange={(e) => {
+                  const v = e.target.value as ModoSelecao;
+                  setModoFiltroRede(v);
+                  if (v === "todos") setRedeFiltroSelecionada(null);
+                }}
+                className="flex-1 min-w-0 h-8 text-sm border border-gray-300 rounded px-2 bg-white"
+              >
+                <option value="todos">Todas</option>
+                <option value="especifico">Buscar Rede</option>
+              </select>
+            </div>
             {modoFiltroRede === "especifico" && (
-              <div className="flex gap-2">
-                <Input
-                  value={redeFiltroSelecionada ? `${redeFiltroSelecionada.codigo} - ${redeFiltroSelecionada.nome}` : ""}
-                  readOnly
-                  placeholder="Nenhuma rede selecionada"
-                  className="h-8 text-sm"
-                />
-                <Button
-                  type="button"
-                  onClick={() => abrirPopupRede("filtro")}
-                  className="h-8 bg-[#008B8B] hover:bg-[#007070] text-white text-sm"
-                >
-                  <Search className="w-4 h-4 mr-1" />
-                  Pesquisar
-                </Button>
+              <div className="flex items-center gap-3">
+                <span className="shrink-0 w-32" aria-hidden="true" />
+                <div className="flex flex-1 min-w-0 gap-2">
+                  <Input
+                    value={redeFiltroSelecionada ? `${redeFiltroSelecionada.codigo} - ${redeFiltroSelecionada.nome}` : ""}
+                    readOnly
+                    placeholder="Nenhuma rede selecionada"
+                    className="h-8 text-sm flex-1 min-w-0"
+                  />
+                  <Button
+                    type="button"
+                    onClick={() => abrirPopupRede("filtro")}
+                    className="h-8 shrink-0 bg-[#008B8B] hover:bg-[#007070] text-white text-sm"
+                  >
+                    <Search className="w-4 h-4 mr-1" />
+                    Pesquisar
+                  </Button>
+                </div>
               </div>
             )}
           </div>
@@ -390,42 +286,70 @@ export function ObservacoesPrestadorRede() {
 
         {filtrarPor === "prestador" && (
           <div className="space-y-2">
-            <label className="text-sm font-medium block" htmlFor="filtro-prestador-modo">
-              Prestador
-            </label>
-            <select
-              id="filtro-prestador-modo"
-              value={modoFiltroPrestador}
-              onChange={(e) => {
-                const v = e.target.value as ModoSelecao;
-                setModoFiltroPrestador(v);
-                if (v === "todos") setPrestadorFiltroSelecionado(null);
-              }}
-              className="w-full h-8 text-sm border border-gray-300 rounded px-2 bg-white"
-            >
-              <option value="todos">Todos</option>
-              <option value="especifico">Buscar Prestador</option>
-            </select>
-            {modoFiltroPrestador === "especifico" && (
-              <div className="flex gap-2">
-                <Input
-                  value={
-                    prestadorFiltroSelecionado
-                      ? `${prestadorFiltroSelecionado.codigo} - ${prestadorFiltroSelecionado.nome}`
-                      : ""
+            <div className="flex items-center gap-3">
+              <label className="text-sm font-medium shrink-0 w-32 text-right" htmlFor="filtro-prestador-modo">
+                Prestador
+              </label>
+              <select
+                id="filtro-prestador-modo"
+                value={modoFiltroPrestador}
+                onChange={(e) => {
+                  const v = e.target.value as ModoSelecao;
+                  setModoFiltroPrestador(v);
+                  if (v === "todos") {
+                    setPrestadorFiltroSelecionado(null);
+                    setFiltroEnderecoPrestador("todos");
                   }
-                  readOnly
-                  placeholder="Nenhum prestador selecionado"
-                  className="h-8 text-sm"
-                />
-                <Button
-                  type="button"
-                  onClick={() => abrirPopupPrestador("filtro")}
-                  className="h-8 bg-[#008B8B] hover:bg-[#007070] text-white text-sm"
+                }}
+                className="flex-1 min-w-0 h-8 text-sm border border-gray-300 rounded px-2 bg-white"
+              >
+                <option value="todos">Todos</option>
+                <option value="especifico">Buscar Prestador</option>
+              </select>
+            </div>
+            {modoFiltroPrestador === "especifico" && (
+              <div className="flex items-center gap-3">
+                <span className="shrink-0 w-32" aria-hidden="true" />
+                <div className="flex flex-1 min-w-0 gap-2">
+                  <Input
+                    value={
+                      prestadorFiltroSelecionado
+                        ? `${prestadorFiltroSelecionado.codigo} - ${prestadorFiltroSelecionado.nome}`
+                        : ""
+                    }
+                    readOnly
+                    placeholder="Nenhum prestador selecionado"
+                    className="h-8 text-sm flex-1 min-w-0"
+                  />
+                  <Button
+                    type="button"
+                    onClick={() => abrirPopupPrestador("filtro")}
+                    className="h-8 shrink-0 bg-[#008B8B] hover:bg-[#007070] text-white text-sm"
+                  >
+                    <Search className="w-4 h-4 mr-1" />
+                    Pesquisar
+                  </Button>
+                </div>
+              </div>
+            )}
+            {modoFiltroPrestador === "especifico" && prestadorFiltroSelecionado && (
+              <div className="flex items-center gap-3">
+                <label className="text-sm font-medium shrink-0 w-32 text-right" htmlFor="filtro-prestador-endereco">
+                  Endereço
+                </label>
+                <select
+                  id="filtro-prestador-endereco"
+                  value={filtroEnderecoPrestador}
+                  onChange={(e) => setFiltroEnderecoPrestador(e.target.value)}
+                  className="flex-1 min-w-0 h-8 text-sm border border-gray-300 rounded px-2 bg-white"
                 >
-                  <Search className="w-4 h-4 mr-1" />
-                  Pesquisar
-                </Button>
+                  <option value="todos">Todos os endereços</option>
+                  {prestadorFiltroSelecionado.enderecos.map((end) => (
+                    <option key={end} value={end}>
+                      {end}
+                    </option>
+                  ))}
+                </select>
               </div>
             )}
           </div>
@@ -437,91 +361,6 @@ export function ObservacoesPrestadorRede() {
           <Plus className="w-4 h-4 mr-1" />
           Novo Vínculo
         </Button>
-      </div>
-
-      <div className="bg-white border border-gray-300 overflow-hidden mb-6">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="bg-[#008B8B] text-white">
-              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">ID do Vínculo</th>
-              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Rede</th>
-              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Prestador</th>
-              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Descrição</th>
-              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Endereço</th>
-              <th className="px-4 py-2 text-center font-semibold">Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            {vinculosFiltrados.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-gray-500">
-                  Nenhum vínculo encontrado com os filtros informados
-                </td>
-              </tr>
-            ) : (
-              vinculosFiltrados.map((vinculo, index) => (
-                <tr key={vinculo.id} className={`${index % 2 === 0 ? "bg-white" : "bg-gray-50"} border-b border-gray-200`}>
-                  <td className="px-4 py-2 border-r border-gray-200">{vinculo.id}</td>
-                  <td className="px-4 py-2 border-r border-gray-200">{vinculo.redeNome}</td>
-                  <td className="px-4 py-2 border-r border-gray-200">
-                    {vinculo.prestadorCodigoExibicao === "Todos"
-                      ? "Todos"
-                      : `${vinculo.prestadorCodigoExibicao} - ${vinculo.prestadorNomeExibicao}`}
-                  </td>
-                  <td className="px-4 py-2 border-r border-gray-200">{vinculo.observacaoDescricao}</td>
-                  <td className="px-4 py-2 border-r border-gray-200">{vinculo.endereco}</td>
-                  <td className="px-4 py-2 text-center">
-                    <button onClick={() => excluirVinculo(vinculo)} className="text-red-600 hover:text-red-800 p-1" title="Excluir Vínculo">
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="border border-gray-300 mb-6">
-        <button
-          onClick={() => setHistoricoExpanded(!historicoExpanded)}
-          className="w-full bg-[#008B8B] text-white px-4 py-2 flex items-center justify-between hover:bg-[#007070] transition-colors"
-        >
-          <span className="font-semibold">Histórico de Alterações</span>
-          {historicoExpanded ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
-        </button>
-        {historicoExpanded && (
-          <div className="bg-white">
-            {historico.length === 0 ? (
-              <div className="px-4 py-8 text-center text-gray-500">Nenhuma alteração registrada</div>
-            ) : (
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="bg-gray-100 border-b border-gray-300">
-                    <th className="px-4 py-2 text-left font-semibold">Data/Hora</th>
-                    <th className="px-4 py-2 text-left font-semibold">Usuário</th>
-                    <th className="px-4 py-2 text-left font-semibold">Prestador</th>
-                    <th className="px-4 py-2 text-left font-semibold">Observação</th>
-                    <th className="px-4 py-2 text-left font-semibold">Rede</th>
-                    <th className="px-4 py-2 text-left font-semibold">Ação</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {historico.map((registro, index) => (
-                    <tr key={registro.id} className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}>
-                      <td className="px-4 py-2">{formatarDataHora(registro.dataHora)}</td>
-                      <td className="px-4 py-2">{registro.usuario}</td>
-                      <td className="px-4 py-2">{registro.prestador}</td>
-                      <td className="px-4 py-2">{registro.observacao}</td>
-                      <td className="px-4 py-2">{registro.rede}</td>
-                      <td className="px-4 py-2">{registro.acao}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
-        )}
       </div>
 
       {isModalOpen && (
