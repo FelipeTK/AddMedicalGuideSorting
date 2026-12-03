@@ -16,6 +16,7 @@ import { GeracaoPdf } from "./pages/GeracaoPdf";
 import { TipoPrestadorTipoBusca } from "./pages/TipoPrestadorTipoBusca";
 import { ExcecaoPrestadores } from "./pages/ExcecaoPrestadores";
 import { ListaPrestadores } from "./pages/ListaPrestadores";
+import { VinculoTipoPrestadorEstabTipoCobertura } from "./pages/VinculoTipoPrestadorEstabTipoCobertura";
 
 export const router = createBrowserRouter([
   {
@@ -41,6 +42,10 @@ export const router = createBrowserRouter([
       { path: "tipo-prestador-tipo-busca", Component: TipoPrestadorTipoBusca },
       { path: "excecao-prestadores", Component: ExcecaoPrestadores },
       { path: "lista-prestadores", Component: ListaPrestadores },
+      {
+        path: "vinculo-tipo-prestador-estab-tipo-cobertura",
+        Component: VinculoTipoPrestadorEstabTipoCobertura,
+      },
     ],
   },
 ]);
