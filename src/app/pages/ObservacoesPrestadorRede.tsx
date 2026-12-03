@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { toast } from "sonner";
-import { ChevronDown, ChevronUp, Search, Plus, Trash2, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Search, Plus, Trash2, X, FileSpreadsheet, Upload } from "lucide-react";
 
 interface Prestador {
   id: string;
@@ -595,6 +595,22 @@ export function ObservacoesPrestadorRede() {
                         Selecionar Redes: <span className="text-red-600">*</span>
                       </td>
                       <td className="py-2">
+                        <div className="mb-3 p-3 border border-green-200 bg-green-50 rounded">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              className="h-8 text-sm border-green-400 text-green-800 bg-white hover:bg-green-100"
+                            >
+                              <FileSpreadsheet className="w-4 h-4 mr-1" />
+                              Importar Excel de Redes
+                              <Upload className="w-4 h-4 ml-1" />
+                            </Button>
+                            <span className="text-xs text-green-700">
+                              Opção visual para anexar planilha com redes
+                            </span>
+                          </div>
+                        </div>
                         <div className="border border-gray-300 rounded p-3 bg-white max-h-48 overflow-y-auto">
                           {REDES_MOCK.map((rede) => (
                             <label
