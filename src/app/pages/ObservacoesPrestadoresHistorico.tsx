@@ -39,7 +39,7 @@ export function ObservacoesPrestadoresHistorico() {
     <div className="p-6">
       <div className="mb-4 text-sm text-gray-600">
         TOP Saúde V12 &gt; Gestão Prestador &gt; Regras do Guia Médico &gt;{" "}
-        <span className="text-gray-700">Observações de Prestadores</span> &gt;{" "}
+        <span className="text-gray-700">Cadastro de Observação Guia Médico</span> &gt;{" "}
         <span className="font-semibold text-black">Histórico e auditoria</span>
       </div>
 
@@ -57,7 +57,7 @@ export function ObservacoesPrestadoresHistorico() {
       </div>
 
       <p className="text-sm text-gray-600 mb-4">
-        Registro de todas as alterações realizadas no cadastro de observações de prestadores.
+        Registro de todas as alterações realizadas no cadastro de observação do Guia Médico.
       </p>
 
       <div className="border border-gray-300 bg-white overflow-hidden">

@@ -36,6 +36,8 @@ export interface VinculoObservacao {
   dataFim: Date | null;
   endereco: string;
   ativo: boolean;
+  /** Título informado no fluxo de cadastro Guia Médico (contexto prestador). */
+  tituloGuiaMedico?: string;
 }
 
 export interface HistoricoAlteracao {
@@ -138,23 +140,7 @@ export const OBSERVACOES_MOCK: Observacao[] = [
   },
 ];
 
-export const VINCULOS_INICIAIS: VinculoObservacao[] = [
-  {
-    id: "123",
-    redeId: null,
-    redeNome: "Rede Regional",
-    prestadorId: null,
-    prestadorCodigoExibicao: "Todos",
-    prestadorNomeExibicao: "Todos",
-    observacaoId: "1",
-    observacaoTitulo: "Atendimento de Urgência",
-    observacaoDescricao: "Descricao aqui",
-    dataInicio: new Date("2026-01-01"),
-    dataFim: new Date("2026-12-31"),
-    endereco: "Todos",
-    ativo: true,
-  },
-];
+export const VINCULOS_INICIAIS: VinculoObservacao[] = [];
 
 export function codigoRedeDoVinculo(v: VinculoObservacao): string {
   if (v.redeId) {

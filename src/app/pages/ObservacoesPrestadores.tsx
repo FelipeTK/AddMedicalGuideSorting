@@ -303,13 +303,13 @@ export function ObservacoesPrestadores() {
       {/* Breadcrumb */}
       <div className="mb-4 text-sm text-gray-600">
         TOP Saúde V12 &gt; Gestão Prestador &gt; Regras do Guia Médico &gt;{" "}
-        <span className="font-semibold text-black">Observações de Prestadores</span>
+        <span className="font-semibold text-black">Cadastro de Observação Guia Médico</span>
       </div>
 
       {/* Título e Botão de Histórico */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <h1 className="text-2xl font-bold text-[#008B8B]">
-          Observações de Prestadores para o Guia Médico
+          Cadastro de Observação Guia Médico
         </h1>
         <div className="flex flex-wrap gap-2 shrink-0">
           <Button
