@@ -13,7 +13,7 @@ interface MenuItem {
 const menuItems: MenuItem[] = [
   {
     id: "regras-guia-medico",
-    label: "Regras do Guia Médico",
+    label: "Guia Médico",
     children: [
       { id: "ordenacao-guia-medico", label: "Ordenação do Guia Médico", path: "/ordenacao-guia-medico" },
       { id: "definicao-raio-guia-medico", label: "Definição do Raio no Guia Médico", path: "/definicao-raio-guia-medico" },
