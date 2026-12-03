@@ -7,6 +7,9 @@ import { ArrowLeft, Search, Trash2 } from "lucide-react";
 import { useObservacoesPrestadorRede } from "./ObservacoesPrestadorRedeContext";
 import {
   aplicarCriterioBusca,
+  codEnderecoPrestadorDoVinculo,
+  codigoObservacaoDoVinculo,
+  codigoRedeDoVinculo,
   type BuscaPrestadorRedeCriterio,
   type VinculoObservacao,
 } from "./observacoesPrestadorRedeShared";
@@ -54,7 +57,11 @@ export function ObservacoesPrestadorRedeResultado() {
       if (idQ && !item.id.toLowerCase().includes(idQ)) return false;
       if (redeQ && !item.redeNome.toLowerCase().includes(redeQ)) return false;
       if (prestQ && !prestadorTexto.includes(prestQ)) return false;
-      if (descQ && !item.observacaoDescricao.toLowerCase().includes(descQ)) return false;
+      if (
+        descQ &&
+        !`${item.observacaoTitulo} ${item.observacaoDescricao}`.toLowerCase().includes(descQ)
+      )
+        return false;
       if (endQ && !item.endereco.toLowerCase().includes(endQ)) return false;
       return true;
     });
@@ -90,7 +97,7 @@ export function ObservacoesPrestadorRedeResultado() {
     <div className="p-6">
       <div className="mb-4 text-sm text-gray-600">
         TOP Saúde V12 &gt; Gestão Prestador &gt; Regras do Guia Médico &gt;{" "}
-        <span className="text-gray-700">Observações de Prestador x Rede</span> &gt;{" "}
+        <span className="text-gray-700">Observações de Prestador x Rede x Endereço</span> &gt;{" "}
         <span className="font-semibold text-black">Resultado da busca</span>
       </div>
 
@@ -135,7 +142,7 @@ export function ObservacoesPrestadorRedeResultado() {
             />
           </div>
           <div>
-            <label className="text-xs font-medium text-gray-600 block mb-1">Descrição</label>
+            <label className="text-xs font-medium text-gray-600 block mb-1">Título ou descrição</label>
             <Input
               value={filtroDescricao}
               onChange={(e) => setFiltroDescricao(e.target.value)}
@@ -159,33 +166,64 @@ export function ObservacoesPrestadorRedeResultado() {
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-[#008B8B] text-white">
-              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">ID do Vínculo</th>
-              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Rede</th>
-              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Prestador</th>
-              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Descrição</th>
-              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Endereço</th>
+              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400 whitespace-nowrap">ID</th>
+              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Título</th>
+              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400 whitespace-nowrap">
+                codigo observação
+              </th>
+              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400 whitespace-nowrap">
+                codigo rede
+              </th>
+              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400 whitespace-nowrap">
+                codigo_prestador
+              </th>
+              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400 whitespace-nowrap">
+                cod_endereco_prestador
+              </th>
+              <th className="px-4 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">
+                dt_inicio
+              </th>
+              <th className="px-4 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">
+                dt_fim
+              </th>
               <th className="px-4 py-2 text-center font-semibold">Ações</th>
             </tr>
           </thead>
           <tbody>
             {listaExibida.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-gray-500">
+                <td colSpan={9} className="px-4 py-8 text-center text-gray-500">
                   Nenhum registro encontrado com os filtros atuais.
                 </td>
               </tr>
             ) : (
               listaExibida.map((vinculo, index) => (
                 <tr key={vinculo.id} className={`${index % 2 === 0 ? "bg-white" : "bg-gray-50"} border-b border-gray-200`}>
-                  <td className="px-4 py-2 border-r border-gray-200">{vinculo.id}</td>
-                  <td className="px-4 py-2 border-r border-gray-200">{vinculo.redeNome}</td>
-                  <td className="px-4 py-2 border-r border-gray-200">
+                  <td className="px-4 py-2 border-r border-gray-200 font-mono text-xs">{vinculo.id}</td>
+                  <td className="px-4 py-2 border-r border-gray-200 font-semibold">{vinculo.observacaoTitulo}</td>
+                  <td className="px-4 py-2 border-r border-gray-200 font-mono text-xs whitespace-nowrap">
+                    {codigoObservacaoDoVinculo(vinculo)}
+                  </td>
+                  <td className="px-4 py-2 border-r border-gray-200 font-mono text-xs whitespace-nowrap">
+                    {codigoRedeDoVinculo(vinculo)}
+                  </td>
+                  <td className="px-4 py-2 border-r border-gray-200 font-mono text-xs whitespace-nowrap">
                     {vinculo.prestadorCodigoExibicao === "Todos"
                       ? "Todos"
-                      : `${vinculo.prestadorCodigoExibicao} - ${vinculo.prestadorNomeExibicao}`}
+                      : vinculo.prestadorCodigoExibicao}
                   </td>
-                  <td className="px-4 py-2 border-r border-gray-200">{vinculo.observacaoDescricao}</td>
-                  <td className="px-4 py-2 border-r border-gray-200">{vinculo.endereco}</td>
+                  <td
+                    className="px-4 py-2 border-r border-gray-200 font-mono text-xs whitespace-nowrap max-w-[120px] truncate"
+                    title={vinculo.endereco}
+                  >
+                    {codEnderecoPrestadorDoVinculo(vinculo)}
+                  </td>
+                  <td className="px-4 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
+                    {vinculo.dataInicio ? new Intl.DateTimeFormat("pt-BR").format(vinculo.dataInicio) : "-"}
+                  </td>
+                  <td className="px-4 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
+                    {vinculo.dataFim ? new Intl.DateTimeFormat("pt-BR").format(vinculo.dataFim) : "-"}
+                  </td>
                   <td className="px-4 py-2 text-center">
                     <button
                       type="button"

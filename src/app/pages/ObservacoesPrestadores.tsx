@@ -73,7 +73,6 @@ export function ObservacoesPrestadores() {
   const [observacaoEditando, setObservacaoEditando] = useState<Observacao | null>(null);
 
   // Campos do formulário Observações
-  const [formTitulo, setFormTitulo] = useState("");
   const [formDescricao, setFormDescricao] = useState("");
   const [formAtivo, setFormAtivo] = useState(true);
 
@@ -107,7 +106,6 @@ export function ObservacoesPrestadores() {
   const abrirModalNovo = () => {
     setModoEdicao(false);
     setObservacaoEditando(null);
-    setFormTitulo("");
     setFormDescricao("");
     setFormAtivo(true);
     setIsModalOpen(true);
@@ -116,7 +114,6 @@ export function ObservacoesPrestadores() {
   const abrirModalEdicao = (observacao: Observacao) => {
     setModoEdicao(true);
     setObservacaoEditando(observacao);
-    setFormTitulo(observacao.titulo);
     setFormDescricao(observacao.descricao);
     setFormAtivo(observacao.ativo);
     setIsModalOpen(true);
@@ -125,17 +122,13 @@ export function ObservacoesPrestadores() {
   const fecharModal = () => {
     setIsModalOpen(false);
     setObservacaoEditando(null);
-    setFormTitulo("");
     setFormDescricao("");
     setFormAtivo(true);
   };
 
   const handleSalvar = () => {
-    if (!formTitulo.trim()) {
-      toast.error("Título da Observação é obrigatório!");
-      return;
-    }
-    if (!formDescricao.trim()) {
+    const desc = formDescricao.trim();
+    if (!desc) {
       toast.error("Observação é obrigatória!");
       return;
     }
@@ -146,16 +139,13 @@ export function ObservacoesPrestadores() {
         prev.map((obs) => {
           if (obs.id === observacaoEditando.id) {
             // Registrar alterações
-            if (obs.titulo !== formTitulo) {
-              registrarHistorico(obs.id, formTitulo, "Título", obs.titulo, formTitulo);
-            }
-            if (obs.descricao !== formDescricao) {
-              registrarHistorico(obs.id, formDescricao, "Observação", obs.descricao, formDescricao);
+            if (obs.descricao !== desc) {
+              registrarHistorico(obs.id, desc, "Observação", obs.descricao, desc);
             }
             if (obs.ativo !== formAtivo) {
               registrarHistorico(
                 obs.id,
-                formDescricao,
+                desc,
                 "Status",
                 obs.ativo ? "Ativo" : "Inativo",
                 formAtivo ? "Ativo" : "Inativo"
@@ -164,7 +154,7 @@ export function ObservacoesPrestadores() {
               if (formAtivo === false && obs.ativo === true) {
                 registrarHistorico(
                   obs.id,
-                  formDescricao,
+                  desc,
                   "Data de Exclusão",
                   "-",
                   formatarDataHora(new Date())
@@ -174,7 +164,7 @@ export function ObservacoesPrestadores() {
               if (formAtivo === true && obs.ativo === false) {
                 registrarHistorico(
                   obs.id,
-                  formDescricao,
+                  desc,
                   "Data de Exclusão",
                   obs.dataExclusao ? formatarDataHora(obs.dataExclusao) : "-",
                   "-"
@@ -183,8 +173,8 @@ export function ObservacoesPrestadores() {
             }
             return {
               ...obs,
-              titulo: formTitulo,
-              descricao: formDescricao,
+              titulo: desc,
+              descricao: desc,
               ativo: formAtivo,
               dataExclusao: formAtivo ? null : (obs.ativo ? new Date() : obs.dataExclusao),
             };
@@ -197,8 +187,8 @@ export function ObservacoesPrestadores() {
       // Incluir nova observação
       const novaObservacao: Observacao = {
         id: `${Date.now()}`,
-        titulo: formTitulo,
-        descricao: formDescricao,
+        titulo: desc,
+        descricao: desc,
         ativo: formAtivo,
         dataExclusao: formAtivo ? null : new Date(),
       };
@@ -292,10 +282,8 @@ export function ObservacoesPrestadores() {
     }).format(data);
   };
 
-  const observacoesFiltradas = observacoes.filter(
-    (obs) =>
-      obs.titulo.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      obs.descricao.toLowerCase().includes(searchTerm.toLowerCase())
+  const observacoesFiltradas = observacoes.filter((obs) =>
+    obs.descricao.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
@@ -306,7 +294,7 @@ export function ObservacoesPrestadores() {
         <span className="font-semibold text-black">Cadastro de Observação Guia Médico</span>
       </div>
 
-      {/* Título e Botão de Histórico */}
+      {/* Cabeçalho e histórico */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <h1 className="text-2xl font-bold text-[#008B8B]">
           Cadastro de Observação Guia Médico
@@ -331,7 +319,7 @@ export function ObservacoesPrestadores() {
           <div className="relative flex-1 max-w-md">
             <Input
               type="text"
-              placeholder="Título ou observação..."
+              placeholder="Pesquisar observação..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="h-8 text-sm pr-8"
@@ -356,7 +344,6 @@ export function ObservacoesPrestadores() {
           <thead>
             <tr className="bg-[#008B8B] text-white">
               <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">ID</th>
-              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Título</th>
               <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Observação</th>
               <th className="px-4 py-2 text-center font-semibold border-r border-gray-400">Status</th>
               <th className="px-4 py-2 text-center font-semibold">Ações</th>
@@ -365,7 +352,7 @@ export function ObservacoesPrestadores() {
           <tbody>
             {observacoesFiltradas.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-gray-500">
+                <td colSpan={4} className="px-4 py-8 text-center text-gray-500">
                   Nenhuma observação encontrada
                 </td>
               </tr>
@@ -378,7 +365,6 @@ export function ObservacoesPrestadores() {
                   <td className="px-4 py-2 border-r border-gray-200 font-mono text-xs">
                     #{observacao.id}
                   </td>
-                  <td className="px-4 py-2 border-r border-gray-200 font-semibold">{observacao.titulo}</td>
                   <td className="px-4 py-2 border-r border-gray-200">{observacao.descricao}</td>
                   <td className="px-4 py-2 text-center border-r border-gray-200">
                     <span
@@ -448,19 +434,6 @@ export function ObservacoesPrestadores() {
             <div className="p-6">
               <table className="w-full">
                 <tbody>
-                  <tr>
-                    <td className="py-2 pr-4 text-right text-sm font-medium w-1/3">
-                      Título: <span className="text-red-600">*</span>
-                    </td>
-                    <td className="py-2">
-                      <Input
-                        value={formTitulo}
-                        onChange={(e) => setFormTitulo(e.target.value)}
-                        className="text-sm h-8"
-                        placeholder="Título da observação..."
-                      />
-                    </td>
-                  </tr>
                   <tr>
                     <td className="py-2 pr-4 text-right text-sm font-medium w-1/3 align-top">
                       Observação: <span className="text-red-600">*</span>
