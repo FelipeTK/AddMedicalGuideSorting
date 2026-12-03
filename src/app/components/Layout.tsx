@@ -111,7 +111,7 @@ const menuItems: MenuItem[] = [
       },
       {
         id: "lista-prestadores",
-        label: "Lista de Prestadores",
+        label: "Prestadores",
         path: "/lista-prestadores",
       },
       {
