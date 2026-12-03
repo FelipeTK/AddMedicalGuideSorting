@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
+import { ExcelImportButton } from "../components/ExcelImportButton";
 
 export function CessaoDeRede() {
   const [codigo, setCodigo] = useState("");
@@ -10,8 +11,9 @@ export function CessaoDeRede() {
     <div className="p-6">
       <div className="bg-white border border-gray-300 rounded">
         {/* Título */}
-        <div className="bg-gray-100 border-b border-gray-300 px-4 py-2">
+        <div className="bg-gray-100 border-b border-gray-300 px-4 py-2 flex items-center justify-between">
           <h2 className="text-base font-medium">Cessão de Rede</h2>
+          <ExcelImportButton contexto="Cessão de Rede" />
         </div>
 
         {/* Conteúdo */}

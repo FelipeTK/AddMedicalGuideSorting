@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "../components/ui/button";
 import { toast } from "sonner";
 import { ChevronDown, ChevronUp, Plus, Trash2, X, Maximize2 } from "lucide-react";
+import { ExcelImportButton } from "../components/ExcelImportButton";
 
 interface EspecialidadeGME {
   id: string;
@@ -257,9 +258,12 @@ export function TipoAtendimentoEspecialidade() {
       </div>
 
       {/* Título */}
-      <h1 className="text-2xl font-bold mb-6 text-[#008B8B]">
-        tipo de Estabelecimento x Especialidade GME
-      </h1>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-bold text-[#008B8B]">
+          tipo de Estabelecimento x Especialidade GME
+        </h1>
+        <ExcelImportButton contexto="tipo de Estabelecimento x Especialidade" />
+      </div>
 
       {/* Filtros */}
       <div className="bg-gray-50 border border-gray-300 p-4 mb-6">

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "../components/ui/button";
 import { toast } from "sonner";
 import { ChevronDown, ChevronUp } from "lucide-react";
+import { ExcelImportButton } from "../components/ExcelImportButton";
 
 interface CriterioOrdenacao {
   id: string;
@@ -21,6 +22,7 @@ interface HistoricoAlteracao {
 const CRITERIOS_INICIAIS: CriterioOrdenacao[] = [
   { id: "ranking-pdq", nome: "Ranking PDQ", posicao: "" },
   { id: "preferencial", nome: "Preferencial", posicao: "" },
+  { id: "raio-km", nome: "Raio/KM", posicao: "" },
 ];
 
 export function OrdenacaoGuiaMedico() {
@@ -40,8 +42,8 @@ export function OrdenacaoGuiaMedico() {
   };
 
   const handlePosicaoChange = (id: string, valor: string) => {
-    // Aceita apenas números 1, 2 ou vazio
-    if (valor !== "" && !["1", "2"].includes(valor)) {
+    // Aceita apenas números 1, 2, 3 ou vazio
+    if (valor !== "" && !["1", "2", "3"].includes(valor)) {
       return;
     }
 
@@ -117,9 +119,12 @@ export function OrdenacaoGuiaMedico() {
       </div>
 
       {/* Título */}
-      <h1 className="text-2xl font-bold mb-6 text-[#008B8B]">
-        Ordenação do Guia Médico
-      </h1>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-bold text-[#008B8B]">
+          Ordenação do Guia Médico
+        </h1>
+        <ExcelImportButton contexto="Ordenação do Guia Médico" />
+      </div>
 
       {/* Seção Principal */}
       <div className="bg-gray-50 border border-gray-300 p-4 mb-6">
@@ -140,6 +145,7 @@ export function OrdenacaoGuiaMedico() {
                       <option value="">N/A</option>
                       <option value="1">1</option>
                       <option value="2">2</option>
+                      <option value="3">3</option>
                     </select>
                   </td>
                 </tr>
