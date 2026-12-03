@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, redirect } from "react-router";
 import { Layout } from "./components/Layout";
 import { Home } from "./pages/Home";
 import { OrdenacaoGuiaMedico } from "./pages/OrdenacaoGuiaMedico";
@@ -18,7 +18,6 @@ import { ExcecaoPrestadores } from "./pages/ExcecaoPrestadores";
 import { ListaPrestadores } from "./pages/ListaPrestadores";
 import { VinculoTipoPrestadorEstabTipoCobertura } from "./pages/VinculoTipoPrestadorEstabTipoCobertura";
 import { VinculoTipoEstabGrupoServico } from "./pages/VinculoTipoEstabGrupoServico";
-import { CadastroPrestadorAlteracao } from "./pages/CadastroPrestadorAlteracao";
 
 export const router = createBrowserRouter([
   {
@@ -52,10 +51,7 @@ export const router = createBrowserRouter([
         path: "vinculo-tipo-estab-grupo-servico",
         Component: VinculoTipoEstabGrupoServico,
       },
-      {
-        path: "cadastro-prestador-alteracao",
-        Component: CadastroPrestadorAlteracao,
-      },
+      { path: "*", loader: () => redirect("/") },
     ],
   },
 ]);

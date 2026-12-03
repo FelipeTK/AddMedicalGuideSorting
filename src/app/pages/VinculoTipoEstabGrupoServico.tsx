@@ -96,7 +96,7 @@ const TIPOS_ESTAB = [
 
 /* ─── Grupos de Serviço ──────────────────────────────────── */
 
-const GRUPOS_SERVICO = [
+export const GRUPOS_SERVICO = [
   { id: 731, descricao: "Fisioterapia motora" },
   { id: 732, descricao: "Fisioterapia Cardíaca" },
   { id: 733, descricao: "Consulta em Hepatologia" },
@@ -693,9 +693,8 @@ export function VinculoTipoEstabGrupoServico() {
             <select
               value={tipoEstabId}
               onChange={(e) => {
-                const valor = e.target.value === "" ? "" : Number(e.target.value);
-                setTipoEstabId(valor);
-                setPesquisou(valor !== "");
+                setTipoEstabId(e.target.value === "" ? "" : Number(e.target.value));
+                setPesquisou(false);
               }}
               style={{
                 flex: 1,
@@ -734,7 +733,7 @@ export function VinculoTipoEstabGrupoServico() {
       </GmSection>
 
       {/* ── Vínculos cadastrados ── */}
-      {tipoEstabId !== "" && (
+      {pesquisou && (
         <GmSection
           title={`Vínculos Cadastrados — ${tipoSelecionado?.id} - ${tipoSelecionado?.descricao} (${vinculosFiltrados.length})`}
         >

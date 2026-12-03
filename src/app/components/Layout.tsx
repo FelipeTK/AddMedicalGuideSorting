@@ -12,11 +12,15 @@ import {
   Play,
 } from "lucide-react";
 import { Input } from "./ui/input";
+import { AlteracaoPrestadorModal } from "./AlteracaoPrestadorModal";
+
+type MenuAction = "alteracao-prestador";
 
 interface MenuItem {
   id: string;
   label: string;
   path?: string;
+  action?: MenuAction;
   children?: MenuItem[];
 }
 
@@ -32,7 +36,7 @@ const menuItems: MenuItem[] = [
           {
             id: "cadastro-prestador-alteracao",
             label: "Alteração",
-            path: "/cadastro-prestador-alteracao",
+            action: "alteracao-prestador",
           },
         ],
       },
@@ -157,7 +161,12 @@ export function Layout() {
     "sub-rede-indireta",
   ]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [alteracaoPrestadorOpen, setAlteracaoPrestadorOpen] = useState(false);
   const location = useLocation();
+
+  const executarAcao = (action: MenuAction) => {
+    if (action === "alteracao-prestador") setAlteracaoPrestadorOpen(true);
+  };
 
   const toggleItem = (id: string) => {
     setExpandedItems((prev) =>
@@ -187,6 +196,22 @@ export function Layout() {
           </button>
           {isExpanded && <div>{item.children!.map((child) => renderMenuItem(child, level + 1))}</div>}
         </div>
+      );
+    }
+
+    if (item.action) {
+      const action = item.action;
+      return (
+        <button
+          key={item.id}
+          type="button"
+          onClick={() => executarAcao(action)}
+          className="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-gray-200 text-left"
+          style={{ paddingLeft: `${12 + level * 20}px` }}
+        >
+          <Play className="w-2.5 h-2.5 flex-shrink-0 text-green-600 fill-green-600" />
+          <span className="text-black">{item.label}</span>
+        </button>
       );
     }
 
@@ -272,6 +297,11 @@ export function Layout() {
       <footer className="bg-[#007f87] text-white text-center py-2 text-xs">
         © Topsaúde — Guia Médico (protótipo alinhado às telas atuais)
       </footer>
+
+      <AlteracaoPrestadorModal
+        open={alteracaoPrestadorOpen}
+        onClose={() => setAlteracaoPrestadorOpen(false)}
+      />
     </div>
   );
 }

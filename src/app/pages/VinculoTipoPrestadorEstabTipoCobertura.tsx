@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Eraser, History, Plus } from "lucide-react";
+import { Eraser, History, List, Plus, Search } from "lucide-react";
 import {
   GmBtn,
   GmField,
@@ -14,6 +14,7 @@ import {
   lerHistorico,
   type HistoricoItem,
 } from "../components/gm/GmPrimitives";
+import { GRUPOS_SERVICO } from "./VinculoTipoEstabGrupoServico";
 
 const HIST_KEY = "historico-vinculo-tipo-prest-estab-cobertura";
 
@@ -48,6 +49,7 @@ type Vinculo = {
   nomeTipoCobertura: string;
   dtAtualizacao: string;
   status: "A" | "I";
+  excecoesGrupoServico: number[];
 };
 
 const DADOS_INICIAIS: Vinculo[] = [
@@ -60,6 +62,7 @@ const DADOS_INICIAIS: Vinculo[] = [
     nomeTipoCobertura: "Hospital com Obstetrícia",
     dtAtualizacao: "28/08/2026 16:13",
     status: "A",
+    excecoesGrupoServico: [589, 783],
   },
   {
     id: "2",
@@ -70,6 +73,7 @@ const DADOS_INICIAIS: Vinculo[] = [
     nomeTipoCobertura: "Ambulatorial",
     dtAtualizacao: "15/07/2026 10:20",
     status: "A",
+    excecoesGrupoServico: [],
   },
   {
     id: "3",
@@ -80,8 +84,28 @@ const DADOS_INICIAIS: Vinculo[] = [
     nomeTipoCobertura: "Odontológico",
     dtAtualizacao: "01/08/2026 09:45",
     status: "I",
+    excecoesGrupoServico: [],
   },
 ];
+
+/** Rede Direta: grupo de serviço TOP (TS.UN_GRUPO_SERVICO) | Rede Indireta: grupo de serviço PTU (TS_000008.PTU_UN_GRUPO_SERVICO) */
+function origemGrupoServico(rede: string) {
+  return rede === "I" ? "PTU" : "TOP";
+}
+
+function nomeGrupoServico(id: number) {
+  return GRUPOS_SERVICO.find((g) => g.id === id)?.descricao ?? String(id);
+}
+
+function ordenarGruposPorNome(ids: number[]) {
+  return [...ids].sort((a, b) =>
+    nomeGrupoServico(a).localeCompare(nomeGrupoServico(b), "pt-BR"),
+  );
+}
+
+function descreverGrupos(ids: number[]) {
+  return ids.map((g) => `${g} - ${nomeGrupoServico(g)}`).join("; ");
+}
 
 function labelRede(v: string) {
   return OPCOES_REDE.find((o) => o.value === v)?.label ?? v;
@@ -109,6 +133,20 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
     useState("");
   const [formTipoCobertura, setFormTipoCobertura] =
     useState("");
+  const [formExcecoes, setFormExcecoes] = useState<number[]>([]);
+
+  const [excecaoVinculoId, setExcecaoVinculoId] = useState<
+    string | null
+  >(null);
+
+  const [gruposOpen, setGruposOpen] = useState(false);
+  const [alvoGrupos, setAlvoGrupos] = useState<"form" | "vinculo">(
+    "form",
+  );
+  const [buscaGrupo, setBuscaGrupo] = useState("");
+  const [gruposSelecionados, setGruposSelecionados] = useState<
+    number[]
+  >([]);
 
   const [histOpen, setHistOpen] = useState(false);
   const [historico, setHistorico] = useState<HistoricoItem[]>(
@@ -175,11 +213,137 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
     });
   }, [lista, pesquisou, filtroRede, filtroTipoPrestador]);
 
+  const vinculoExcecao =
+    lista.find((v) => v.id === excecaoVinculoId) ?? null;
+
+  const excecoesAlvo =
+    alvoGrupos === "vinculo"
+      ? (vinculoExcecao?.excecoesGrupoServico ?? [])
+      : formExcecoes;
+  const redeAlvo =
+    alvoGrupos === "vinculo" ? (vinculoExcecao?.rede ?? "") : formRede;
+
+  const gruposDisponiveis = useMemo(() => {
+    const termo = buscaGrupo.trim().toLowerCase();
+    return GRUPOS_SERVICO.filter(
+      (g) =>
+        !excecoesAlvo.includes(g.id) &&
+        (!termo ||
+          String(g.id).includes(termo) ||
+          g.descricao.toLowerCase().includes(termo)),
+    ).sort((a, b) => a.descricao.localeCompare(b.descricao, "pt-BR"));
+  }, [buscaGrupo, excecoesAlvo]);
+
+  const excecoesOrdenadas = useMemo(
+    () => ordenarGruposPorNome(formExcecoes),
+    [formExcecoes],
+  );
+
+  const todosDisponiveisMarcados =
+    gruposDisponiveis.length > 0 &&
+    gruposDisponiveis.every((g) => gruposSelecionados.includes(g.id));
+
   const abrirCadastro = () => {
     setFormRede(filtroRede || "");
     setFormTipoPrestador(filtroTipoPrestador || "");
     setFormTipoCobertura("");
+    setFormExcecoes([]);
     setCadOpen(true);
+  };
+
+  const abrirGrupos = (alvo: "form" | "vinculo") => {
+    setAlvoGrupos(alvo);
+    setBuscaGrupo("");
+    setGruposSelecionados([]);
+    setGruposOpen(true);
+  };
+
+  const atualizarExcecoesVinculo = (
+    item: Vinculo,
+    novas: number[],
+    acao: string,
+    grupos: number[],
+  ) => {
+    setLista((prev) =>
+      prev.map((v) =>
+        v.id === item.id
+          ? {
+              ...v,
+              excecoesGrupoServico: ordenarGruposPorNome(novas),
+              dtAtualizacao: formatarDataHora(),
+            }
+          : v,
+      ),
+    );
+    registrar(
+      `Vínculo ${item.id} exceções por grupo de serviço (${acao})`,
+      acao === "removido" ? descreverGrupos(grupos) : "",
+      acao === "removido" ? "" : descreverGrupos(grupos),
+    );
+  };
+
+  const removerExcecaoVinculo = (item: Vinculo, grupo: number) => {
+    atualizarExcecoesVinculo(
+      item,
+      item.excecoesGrupoServico.filter((g) => g !== grupo),
+      "removido",
+      [grupo],
+    );
+    toast.success("Grupo de serviço removido da exceção.");
+  };
+
+  const fecharGrupos = () => {
+    setGruposOpen(false);
+    setBuscaGrupo("");
+    setGruposSelecionados([]);
+  };
+
+  const alternarGrupo = (id: number) => {
+    setGruposSelecionados((prev) =>
+      prev.includes(id) ? prev.filter((g) => g !== id) : [...prev, id],
+    );
+  };
+
+  const alternarTodosGrupos = () => {
+    const ids = gruposDisponiveis.map((g) => g.id);
+    setGruposSelecionados((prev) =>
+      todosDisponiveisMarcados
+        ? prev.filter((id) => !ids.includes(id))
+        : Array.from(new Set([...prev, ...ids])),
+    );
+  };
+
+  const adicionarExcecoes = () => {
+    if (gruposSelecionados.length === 0) {
+      toast.error("Selecione ao menos um grupo de serviço.");
+      return;
+    }
+    if (alvoGrupos === "vinculo") {
+      if (!vinculoExcecao) return;
+      atualizarExcecoesVinculo(
+        vinculoExcecao,
+        Array.from(
+          new Set([
+            ...vinculoExcecao.excecoesGrupoServico,
+            ...gruposSelecionados,
+          ]),
+        ),
+        "adicionado",
+        gruposSelecionados,
+      );
+    } else {
+      setFormExcecoes((prev) =>
+        Array.from(new Set([...prev, ...gruposSelecionados])),
+      );
+    }
+    toast.success(
+      `${gruposSelecionados.length} grupo(s) de serviço adicionado(s) à exceção.`,
+    );
+    fecharGrupos();
+  };
+
+  const removerExcecao = (id: number) => {
+    setFormExcecoes((prev) => prev.filter((g) => g !== id));
   };
 
   const incluir = () => {
@@ -228,6 +392,7 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
       nomeTipoCobertura: tc.nome,
       dtAtualizacao: formatarDataHora(),
       status: "A",
+      excecoesGrupoServico: excecoesOrdenadas,
     };
     setLista((prev) => [...prev, novo]);
     registrar(
@@ -235,6 +400,13 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
       "",
       `${labelRede(novo.rede)} / ${tp.nome} / ${tc.nome}`,
     );
+    if (novo.excecoesGrupoServico.length > 0) {
+      registrar(
+        `Vínculo ${id} exceções por grupo de serviço`,
+        "",
+        descreverGrupos(novo.excecoesGrupoServico),
+      );
+    }
     setFiltroRede(formRede);
     setFiltroTipoPrestador(formTipoPrestador);
     setPesquisou(true);
@@ -363,6 +535,9 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
                     <th>Cod. Tipo Prestador</th>
                     <th>Tipo Prestador</th>
                     <th>Tipo Cobertura</th>
+                    <th style={{ textAlign: "center" }}>
+                      Ex.Grupo Serviço
+                    </th>
                     <th>Dat. Atualizacao</th>
                     <th>Status</th>
                   </tr>
@@ -370,7 +545,7 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
                 <tbody>
                   {filtrados.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="gm-empty">
+                      <td colSpan={7} className="gm-empty">
                         Nenhum vínculo encontrado.
                       </td>
                     </tr>
@@ -385,6 +560,24 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
                             item.codTipoCobertura,
                             item.nomeTipoCobertura,
                           )}
+                        </td>
+                        <td style={{ textAlign: "center" }}>
+                          <button
+                            type="button"
+                            className="gm-link"
+                            onClick={() => setExcecaoVinculoId(item.id)}
+                            title="Exceções por grupo de serviço"
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 4,
+                            }}
+                          >
+                            <List className="w-4 h-4" />
+                            {item.excecoesGrupoServico.length > 0
+                              ? `(${item.excecoesGrupoServico.length})`
+                              : ""}
+                          </button>
                         </td>
                         <td>{item.dtAtualizacao}</td>
                         <td>
@@ -416,6 +609,7 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
         open={cadOpen}
         onClose={() => setCadOpen(false)}
         title="Cadastrar Vínculo"
+        large
         footer={
           <>
             <GmBtn onClick={incluir}>Incluir</GmBtn>
@@ -431,6 +625,7 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
             onChange={(e) => {
               setFormRede(e.target.value);
               setFormTipoPrestador("");
+              setFormExcecoes([]);
             }}
           >
             {OPCOES_REDE.map((o) => (
@@ -462,9 +657,10 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
         <GmField label="Tipo Cobertura">
           <select
             value={formTipoCobertura}
-            onChange={(e) =>
-              setFormTipoCobertura(e.target.value)
-            }
+            onChange={(e) => {
+              setFormTipoCobertura(e.target.value);
+              if (!e.target.value) setFormExcecoes([]);
+            }}
           >
             <option value="" />
             {TIPOS_COBERTURA.map((t) => (
@@ -474,6 +670,241 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
             ))}
           </select>
         </GmField>
+
+        {formTipoCobertura && (
+          <div style={{ marginTop: 14 }}>
+            <GmSection
+              title="Adicionar exceções por grupo de serviço"
+              headerRight={
+                <GmBtn
+                  onClick={() => {
+                    if (!formRede) {
+                      toast.error("Informe a Rede antes de adicionar exceções.");
+                      return;
+                    }
+                    abrirGrupos("form");
+                  }}
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Adicionar
+                </GmBtn>
+              }
+            >
+              <div className="gm-table-wrap" style={{ maxHeight: 260 }}>
+                <table className="gm-table">
+                  <thead>
+                    <tr>
+                      <th style={{ width: 70 }}>Cód.</th>
+                      <th>Grupo de Serviço</th>
+                      <th style={{ width: 90, textAlign: "center" }}>
+                        Ação
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {excecoesOrdenadas.length === 0 ? (
+                      <tr>
+                        <td colSpan={3} className="gm-empty">
+                          Nenhum grupo de serviço adicionado à exceção.
+                        </td>
+                      </tr>
+                    ) : (
+                      excecoesOrdenadas.map((g) => (
+                        <tr key={g}>
+                          <td>{g}</td>
+                          <td>{nomeGrupoServico(g)}</td>
+                          <td style={{ textAlign: "center" }}>
+                            <button
+                              type="button"
+                              className="gm-link gm-link-danger"
+                              onClick={() => removerExcecao(g)}
+                            >
+                              Remover
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+              <small className="gm-help">
+                {excecoesOrdenadas.length} grupo(s) de serviço{" "}
+                {origemGrupoServico(formRede)} na exceção.
+              </small>
+            </GmSection>
+          </div>
+        )}
+      </GmModal>
+
+      <GmModal
+        open={vinculoExcecao !== null}
+        onClose={() => setExcecaoVinculoId(null)}
+        title="Exceções por Grupo de Serviço"
+        large
+        footer={
+          <GmBtn onClick={() => setExcecaoVinculoId(null)}>Voltar</GmBtn>
+        }
+      >
+        {vinculoExcecao && (
+          <>
+            <p style={{ margin: "0 0 10px", fontSize: 12, fontWeight: 600 }}>
+              Rede: {labelRede(vinculoExcecao.rede)} (
+              {origemGrupoServico(vinculoExcecao.rede)}) | Tipo Prestador:{" "}
+              {vinculoExcecao.codTipoPrestador} -{" "}
+              {vinculoExcecao.nomeTipoPrestador} | Tipo Cobertura:{" "}
+              {formatarTipoCobertura(
+                vinculoExcecao.codTipoCobertura,
+                vinculoExcecao.nomeTipoCobertura,
+              )}
+            </p>
+            <GmSection
+              title={`Grupos de Serviço na Exceção (${vinculoExcecao.excecoesGrupoServico.length})`}
+              headerRight={
+                <GmBtn onClick={() => abrirGrupos("vinculo")}>
+                  <Plus className="w-3.5 h-3.5" />
+                  Adicionar
+                </GmBtn>
+              }
+            >
+              <div className="gm-table-wrap" style={{ maxHeight: 360 }}>
+                <table className="gm-table">
+                  <thead>
+                    <tr>
+                      <th style={{ width: 70 }}>Cód.</th>
+                      <th>Grupo de Serviço</th>
+                      <th style={{ width: 90, textAlign: "center" }}>
+                        Ação
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {vinculoExcecao.excecoesGrupoServico.length === 0 ? (
+                      <tr>
+                        <td colSpan={3} className="gm-empty">
+                          Nenhum grupo de serviço na exceção deste vínculo.
+                        </td>
+                      </tr>
+                    ) : (
+                      ordenarGruposPorNome(
+                        vinculoExcecao.excecoesGrupoServico,
+                      ).map((g) => (
+                        <tr key={g}>
+                          <td>{g}</td>
+                          <td>{nomeGrupoServico(g)}</td>
+                          <td style={{ textAlign: "center" }}>
+                            <button
+                              type="button"
+                              className="gm-link gm-link-danger"
+                              onClick={() =>
+                                removerExcecaoVinculo(vinculoExcecao, g)
+                              }
+                            >
+                              Remover
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </GmSection>
+          </>
+        )}
+      </GmModal>
+
+      <GmModal
+        open={gruposOpen}
+        onClose={fecharGrupos}
+        title={`Adicionar Exceção por Grupo de Serviço - Rede ${labelRede(redeAlvo)} (${origemGrupoServico(redeAlvo)})`}
+        large
+        footer={
+          <>
+            <GmBtn onClick={adicionarExcecoes}>
+              Adicionar
+              {gruposSelecionados.length > 0
+                ? ` (${gruposSelecionados.length})`
+                : ""}
+            </GmBtn>
+            <GmBtn onClick={fecharGrupos}>Voltar</GmBtn>
+          </>
+        }
+      >
+        <div style={{ marginBottom: 10, display: "flex", gap: 6 }}>
+          <input
+            type="text"
+            placeholder="Filtrar por código ou descrição..."
+            value={buscaGrupo}
+            onChange={(e) => setBuscaGrupo(e.target.value)}
+            style={{
+              flex: 1,
+              height: 28,
+              padding: "3px 8px",
+              fontSize: 12,
+              border: "1px solid #ccc",
+              borderRadius: 3,
+              boxSizing: "border-box",
+            }}
+            autoFocus
+          />
+          <GmBtn onClick={() => setBuscaGrupo("")}>
+            <Search className="w-3.5 h-3.5" />
+            Limpar
+          </GmBtn>
+        </div>
+        <div className="gm-table-wrap" style={{ maxHeight: 420 }}>
+          <table className="gm-table">
+            <thead>
+              <tr>
+                <th style={{ width: 40, textAlign: "center" }}>
+                  <input
+                    type="checkbox"
+                    checked={todosDisponiveisMarcados}
+                    onChange={alternarTodosGrupos}
+                    disabled={gruposDisponiveis.length === 0}
+                    title="Selecionar todos os grupos listados"
+                  />
+                </th>
+                <th style={{ width: 70 }}>Cód.</th>
+                <th>Grupo de Serviço</th>
+              </tr>
+            </thead>
+            <tbody>
+              {gruposDisponiveis.length === 0 ? (
+                <tr>
+                  <td colSpan={3} className="gm-empty">
+                    Nenhum grupo de serviço disponível.
+                  </td>
+                </tr>
+              ) : (
+                gruposDisponiveis.map((g) => (
+                  <tr
+                    key={g.id}
+                    onClick={() => alternarGrupo(g.id)}
+                    style={{ cursor: "pointer" }}
+                  >
+                    <td style={{ textAlign: "center" }}>
+                      <input
+                        type="checkbox"
+                        checked={gruposSelecionados.includes(g.id)}
+                        onChange={() => alternarGrupo(g.id)}
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                    </td>
+                    <td>{g.id}</td>
+                    <td>{g.descricao}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+        <small className="gm-help">
+          {gruposSelecionados.length} selecionado(s) de{" "}
+          {gruposDisponiveis.length} grupo(s) listado(s). Grupos já
+          adicionados à exceção não aparecem na lista.
+        </small>
       </GmModal>
 
       <GmHistoricoModal
