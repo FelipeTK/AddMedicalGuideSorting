@@ -6,7 +6,7 @@ import { OrdenacaoGuiaMedico } from "./pages/OrdenacaoGuiaMedico";
 import { DefinicaoRaioGuiaMedico } from "./pages/DefinicaoRaioGuiaMedico";
 import { EspecialidadeGuiaMedico } from "./pages/EspecialidadeGuiaMedico";
 import { VinculacaoEspecialidade } from "./pages/VinculacaoEspecialidade";
-import { TipoEstabelecimentoEspecialidade } from "./pages/TipoEstabelecimentoEspecialidade";
+import { TipoAtendimentoEspecialidade } from "./pages/TipoAtendimentoEspecialidade";
 import { ObservacoesPrestadores } from "./pages/ObservacoesPrestadores";
 import { ObservacoesPrestadorRede } from "./pages/ObservacoesPrestadorRede";
 
@@ -40,8 +40,8 @@ export const router = createBrowserRouter([
         Component: VinculacaoEspecialidade,
       },
       {
-        path: "tipo-estabelecimento-especialidade",
-        Component: TipoEstabelecimentoEspecialidade,
+        path: "tipo-atendimento-especialidade",
+        Component: TipoAtendimentoEspecialidade,
       },
       {
         path: "observacoes-prestadores",
@@ -54,5 +54,3 @@ export const router = createBrowserRouter([
     ],
   },
 ]);
-
-
