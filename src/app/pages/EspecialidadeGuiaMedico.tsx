@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { toast } from "sonner";
-import { ChevronDown, ChevronUp, Search, Plus, Edit2, Trash2, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Search, Plus, Edit2, Trash2, X, Power } from "lucide-react";
 
 interface Especialidade {
   id: string;
@@ -316,7 +316,7 @@ export function EspecialidadeGuiaMedico() {
                         }`}
                         title={especialidade.ativo ? "Inativar" : "Ativar"}
                       >
-                        <X className="w-4 h-4" />
+                        <Power className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleExcluir(especialidade)}
