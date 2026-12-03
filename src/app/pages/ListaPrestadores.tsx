@@ -71,6 +71,66 @@ type BlocoEspecialidade = {
   guiaMedico: string;
 };
 
+type Acreditacao = {
+  instituicao: string;
+  nivel: string;
+};
+
+type GrupoServico = {
+  codigo: string;
+  descricao: string;
+};
+
+type EnderecoAtendimento = {
+  id: string;
+  enderecoCompleto: string;
+  cep: string;
+  codigoIbge: string;
+  cnes: string;
+  dddTelefone: string;
+  telefone: string;
+  dddWhatsapp: string;
+  whatsapp: string;
+  email: string;
+  matrizFilial: string;
+  gruposServico: GrupoServico[];
+};
+
+type LeitosHospital = {
+  leitosTotais: string;
+  leitosContratados: string;
+  hospitalDia: string;
+  clinicos: string;
+  cirurgicos: string;
+  obstetricos: string;
+  pediatricos: string;
+  psiquiatricos: string;
+  intermediarios: string;
+  utiAdulto: string;
+  utiPediatrica: string;
+  utiNeonatal: string;
+};
+
+const CAMPOS_LEITOS: { key: keyof LeitosHospital; label: string }[] = [
+  { key: "leitosTotais", label: "Leitos Totais" },
+  { key: "leitosContratados", label: "Leitos Contratados" },
+  { key: "hospitalDia", label: "Hospital Dia" },
+  { key: "clinicos", label: "Clínicos" },
+  { key: "cirurgicos", label: "Cirúrgicos" },
+  { key: "obstetricos", label: "Obstétricos" },
+  { key: "pediatricos", label: "Pediátricos" },
+  { key: "psiquiatricos", label: "Psiquiátricos" },
+  { key: "intermediarios", label: "Intermediários" },
+  { key: "utiAdulto", label: "UTI Adulto" },
+  { key: "utiPediatrica", label: "UTI Pediátrica" },
+  { key: "utiNeonatal", label: "UTI Neonatal" },
+];
+
+function isTipoHospital(tipo: string) {
+  const t = tipo.toLowerCase();
+  return t.includes("hospital");
+}
+
 type InformacoesPrestador = {
   tipoPrestador: string;
   codUnimed: string;
@@ -95,9 +155,9 @@ type InformacoesPrestador = {
   tipoProduto: string;
   acidenteTrabalho: string;
   tipoRede: string;
+  intercambio: string;
   acreditado: string;
-  instAcreditadora: string;
-  nivelAcreditacao: string;
+  acreditacoes: Acreditacao[];
   identificadorTituloEspecialista: string;
   indicadorResidenciaMec: string;
   responsavelTecnico: string;
@@ -111,7 +171,6 @@ type InformacoesPrestador = {
   dtIniServicos: string;
   dtContrato: string;
   dtExclusao: string;
-  intercambio: string;
   nivelExclusao: string;
   dtFimPrestacaoServico: string;
   substituidoPorNovo: string;
@@ -126,8 +185,8 @@ type InformacoesPrestador = {
   inativo: string;
   cadu: string;
   especialidade60: string;
-  enderecoAtendimento: string;
-  grupoServicoEndereco: string;
+  enderecos: EnderecoAtendimento[];
+  leitos: LeitosHospital | null;
 };
 
 const roInput: React.CSSProperties = { background: "#eee", color: "#555" };
@@ -216,6 +275,21 @@ const DADOS_MOCK: PrestadorLista[] = [
     estabelecimento: "Consultório",
     rede: "Basica",
     dtAtualizacaoPtu: "28/07/2026 16:45",
+    excecoes: "Não",
+  },
+  {
+    id: "5",
+    codPrestador: "1005",
+    nome: "Hospital Dia Vida Nova Ltda",
+    cnpjCpf: "11.222.333/0001-44",
+    codUnimed: "972",
+    nomeUnimed: "Unimed Vila Velha",
+    uf: "ES",
+    tipoPrestador: "Hospital Dia",
+    situacao: "A",
+    estabelecimento: "Hospital Dia",
+    rede: "Especial",
+    dtAtualizacaoPtu: "20/08/2026 10:00",
     excecoes: "Não",
   },
 ];
@@ -376,6 +450,108 @@ function BlocoEsp({
   );
 }
 
+const cardEnderecoStyle: React.CSSProperties = {
+  border: "1px solid #ddd",
+  borderRadius: 4,
+  padding: "12px 14px",
+  marginBottom: 12,
+  background: "#fafafa",
+};
+
+const subTituloStyle: React.CSSProperties = {
+  fontSize: 12,
+  fontWeight: 600,
+  color: "#444",
+  marginBottom: 8,
+  paddingBottom: 4,
+  borderBottom: "1px solid #e0e0e0",
+};
+
+function BlocoAcreditacoes({ acreditacoes }: { acreditacoes: Acreditacao[] }) {
+  if (acreditacoes.length === 0) {
+    return <p className="gm-empty" style={{ margin: "4px 0 8px" }}>Nenhuma acreditação informada.</p>;
+  }
+  return (
+    <div className="gm-table-wrap" style={{ marginTop: 4 }}>
+      <table className="gm-table">
+        <thead>
+          <tr>
+            <th>Instituição Acreditadora</th>
+            <th>Nível de Acreditação</th>
+          </tr>
+        </thead>
+        <tbody>
+          {acreditacoes.map((a, i) => (
+            <tr key={`${a.instituicao}-${a.nivel}-${i}`}>
+              <td>{a.instituicao}</td>
+              <td>{a.nivel}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function BlocoEndereco({ endereco, indice }: { endereco: EnderecoAtendimento; indice: number }) {
+  return (
+    <div style={cardEnderecoStyle}>
+      <div style={subTituloStyle}>Endereço de Atendimento {indice + 1}</div>
+      <RoField label="Endereço Completo" value={endereco.enderecoCompleto} wide inputStyle={{ minWidth: 480, width: "100%" }} />
+      <div className="gm-row">
+        <div className="gm-col-4"><RoField label="CEP" value={endereco.cep} /></div>
+        <div className="gm-col-4"><RoField label="Código IBGE" value={endereco.codigoIbge} /></div>
+        <div className="gm-col-4"><RoField label="CNES" value={endereco.cnes} /></div>
+      </div>
+      <div className="gm-row">
+        <div className="gm-col-3"><RoField label="DDD" value={endereco.dddTelefone} inputStyle={{ width: 60, minWidth: 60 }} /></div>
+        <div className="gm-col-5"><RoField label="Telefone de Atendimento" value={endereco.telefone} /></div>
+        <div className="gm-col-4"><RoField label="Matriz / Filial" value={endereco.matrizFilial} /></div>
+      </div>
+      <div className="gm-row">
+        <div className="gm-col-3"><RoField label="DDD WhatsApp" value={endereco.dddWhatsapp} inputStyle={{ width: 60, minWidth: 60 }} /></div>
+        <div className="gm-col-5"><RoField label="WhatsApp" value={endereco.whatsapp} /></div>
+        <div className="gm-col-4"><RoField label="E-mail" value={endereco.email} /></div>
+      </div>
+      <div style={{ ...subTituloStyle, marginTop: 10 }}>Grupos de Serviço</div>
+      {endereco.gruposServico.length === 0 ? (
+        <p className="gm-empty" style={{ margin: "4px 0" }}>Nenhum grupo de serviço vinculado.</p>
+      ) : (
+        <div className="gm-table-wrap">
+          <table className="gm-table">
+            <thead>
+              <tr>
+                <th style={{ width: 100 }}>Código</th>
+                <th>Descrição</th>
+              </tr>
+            </thead>
+            <tbody>
+              {endereco.gruposServico.map((g) => (
+                <tr key={`${endereco.id}-${g.codigo}`}>
+                  <td>{g.codigo}</td>
+                  <td>{g.descricao}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BlocoLeitos({ leitos }: { leitos: LeitosHospital }) {
+  return (
+    <div className="gm-row">
+      {CAMPOS_LEITOS.map(({ key, label }) => (
+        <div className="gm-col-4" key={key} style={{ marginBottom: 8 }}>
+          <RoField label={label} value={leitos[key]} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function montarInformacoesPrestador(item: PrestadorLista): InformacoesPrestador {
   const base: InformacoesPrestador = {
     tipoPrestador: item.tipoPrestador,
@@ -401,9 +577,12 @@ function montarInformacoesPrestador(item: PrestadorLista): InformacoesPrestador 
     tipoProduto: "Médico",
     acidenteTrabalho: "Sim",
     tipoRede: item.rede,
+    intercambio: "Sim",
     acreditado: "Sim",
-    instAcreditadora: "ONA",
-    nivelAcreditacao: "Nível 2",
+    acreditacoes: [
+      { instituicao: "ONA - Organização Nacional de Acreditação", nivel: "Acreditado Pleno" },
+      { instituicao: "Joint Commission International", nivel: "Gold Seal of Approval" },
+    ],
     identificadorTituloEspecialista: "TE-001234",
     indicadorResidenciaMec: "Não",
     responsavelTecnico: "Dr. Carlos Mendes",
@@ -417,7 +596,6 @@ function montarInformacoesPrestador(item: PrestadorLista): InformacoesPrestador 
     dtIniServicos: "01/04/2020",
     dtContrato: "10/03/2020",
     dtExclusao: "",
-    intercambio: "Sim",
     nivelExclusao: "",
     dtFimPrestacaoServico: "",
     substituidoPorNovo: "Não",
@@ -432,21 +610,147 @@ function montarInformacoesPrestador(item: PrestadorLista): InformacoesPrestador 
     inativo: "Não",
     cadu: "CADU-001",
     especialidade60: "Não",
-    enderecoAtendimento: "Av. Principal, 500 - Centro - Vitória/ES",
-    grupoServicoEndereco: "Consultas e exames ambulatoriais",
+    enderecos: [
+      {
+        id: "1",
+        enderecoCompleto: "Av. Principal, 500 - Centro - Vitória/ES",
+        cep: "29010-001",
+        codigoIbge: "3205309",
+        cnes: "2345678",
+        dddTelefone: "27",
+        telefone: "3333-4444",
+        dddWhatsapp: "27",
+        whatsapp: "99999-8888",
+        email: "contato@hospitalsantamaria.com.br",
+        matrizFilial: "Matriz",
+        gruposServico: [
+          { codigo: "01", descricao: "Consultas ambulatoriais" },
+          { codigo: "02", descricao: "Exames de imagem" },
+          { codigo: "03", descricao: "Internação clínica" },
+        ],
+      },
+      {
+        id: "2",
+        enderecoCompleto: "Rua das Palmeiras, 120 - Jardim da Penha - Vitória/ES",
+        cep: "29060-200",
+        codigoIbge: "3205309",
+        cnes: "2345679",
+        dddTelefone: "27",
+        telefone: "3333-5555",
+        dddWhatsapp: "27",
+        whatsapp: "98888-7777",
+        email: "filial@hospitalsantamaria.com.br",
+        matrizFilial: "Filial",
+        gruposServico: [
+          { codigo: "04", descricao: "Pronto atendimento" },
+          { codigo: "05", descricao: "Exames laboratoriais" },
+        ],
+      },
+    ],
+    leitos: isTipoHospital(item.tipoPrestador)
+      ? {
+          leitosTotais: "180",
+          leitosContratados: "150",
+          hospitalDia: "20",
+          clinicos: "80",
+          cirurgicos: "40",
+          obstetricos: "15",
+          pediatricos: "20",
+          psiquiatricos: "10",
+          intermediarios: "5",
+          utiAdulto: "12",
+          utiPediatrica: "6",
+          utiNeonatal: "4",
+        }
+      : null,
   };
 
   if (item.tipoPrestador === "Médico") {
     base.nomeFantasia = item.nome;
     base.estabelecimento = "Consultório";
+    base.acreditacoes = [];
     base.especialidade1.descricao = "Ortopedia";
     base.especialidade2.descricao = "";
     base.areaAtuacao1.descricao = "Traumatologia";
-    base.enderecoAtendimento = "Rua das Flores, 120 - Sala 302 - Vitória/ES";
+    base.enderecos = [
+      {
+        id: "1",
+        enderecoCompleto: "Rua das Flores, 120 - Sala 302 - Vitória/ES",
+        cep: "29055-100",
+        codigoIbge: "3205309",
+        cnes: "7654321",
+        dddTelefone: "27",
+        telefone: "3222-1100",
+        dddWhatsapp: "27",
+        whatsapp: "99777-6655",
+        email: "dr.joao.silva@email.com",
+        matrizFilial: "Matriz",
+        gruposServico: [{ codigo: "01", descricao: "Consultas médicas" }],
+      },
+    ];
+    base.leitos = null;
   }
   if (item.id === "2") {
     base.observacaoPtu = "Clínica especializada em ortopedia.";
     base.tipoRede = "Especial";
+    base.acreditacoes = [{ instituicao: "ONA", nivel: "Acreditado com Excelência" }];
+    base.enderecos = [
+      {
+        id: "1",
+        enderecoCompleto: "Av. Rio Branco, 800 - Centro - Rio de Janeiro/RJ",
+        cep: "20040-002",
+        codigoIbge: "3304557",
+        cnes: "1122334",
+        dddTelefone: "21",
+        telefone: "2544-3300",
+        dddWhatsapp: "21",
+        whatsapp: "98123-4567",
+        email: "contato@ortocentral.com.br",
+        matrizFilial: "Matriz",
+        gruposServico: [
+          { codigo: "01", descricao: "Consultas ortopédicas" },
+          { codigo: "06", descricao: "Fisioterapia" },
+        ],
+      },
+    ];
+    base.leitos = null;
+  }
+  if (item.id === "5") {
+    base.tipoPrestador = "Hospital Dia";
+    base.estabelecimento = "Hospital Dia";
+    base.enderecos = [
+      {
+        id: "1",
+        enderecoCompleto: "Av. Champagnat, 500 - Praia da Costa - Vila Velha/ES",
+        cep: "29101-300",
+        codigoIbge: "3205200",
+        cnes: "9988776",
+        dddTelefone: "27",
+        telefone: "3344-9900",
+        dddWhatsapp: "27",
+        whatsapp: "99666-5544",
+        email: "contato@hospitaldiavida.com.br",
+        matrizFilial: "Matriz",
+        gruposServico: [
+          { codigo: "07", descricao: "Procedimentos de hospital dia" },
+          { codigo: "08", descricao: "Quimioterapia ambulatorial" },
+        ],
+      },
+    ];
+    base.leitos = {
+      leitosTotais: "30",
+      leitosContratados: "25",
+      hospitalDia: "25",
+      clinicos: "10",
+      cirurgicos: "8",
+      obstetricos: "0",
+      pediatricos: "5",
+      psiquiatricos: "0",
+      intermediarios: "2",
+      utiAdulto: "0",
+      utiPediatrica: "0",
+      utiNeonatal: "0",
+    };
   }
   return base;
 }
@@ -507,12 +811,14 @@ function InformacoesPrestadorModal({
               <div className="gm-col-6"><RoField label="Tipo de Produto" value={dados.tipoProduto} /></div>
               <div className="gm-col-6"><RoField label="Acidente Trabalho" value={dados.acidenteTrabalho} /></div>
             </div>
-            <RoField label="Tipo de Rede" value={dados.tipoRede} />
             <div className="gm-row">
-              <div className="gm-col-6"><RoField label="Acreditado" value={dados.acreditado} /></div>
-              <div className="gm-col-6"><RoField label="Inst. Acreditadora" value={dados.instAcreditadora} /></div>
+              <div className="gm-col-6"><RoField label="Tipo de Rede" value={dados.tipoRede} /></div>
+              <div className="gm-col-6"><RoField label="Intercâmbio" value={dados.intercambio} /></div>
             </div>
-            <RoField label="Nível Acreditação" value={dados.nivelAcreditacao} />
+            <RoField label="Acreditado" value={dados.acreditado} inputStyle={{ width: 80, minWidth: 80 }} />
+            <GmField label="Instituição Acreditadora / Nível" wide>
+              <BlocoAcreditacoes acreditacoes={dados.acreditacoes} />
+            </GmField>
             <RoField label="Identificador de Titulo de Especialista" value={dados.identificadorTituloEspecialista} wide inputStyle={{ minWidth: 480, width: "100%" }} />
             <RoField label="Indicador de residencia em saude reconhecida pelo MEC" value={dados.indicadorResidenciaMec} wide inputStyle={{ minWidth: 480, width: "100%" }} />
           </GmSection>
@@ -538,7 +844,6 @@ function InformacoesPrestadorModal({
               <div className="gm-col-6"><RoField label="Dt Contrato" value={dados.dtContrato} /></div>
               <div className="gm-col-6"><RoField label="Dt Exclusão" value={dados.dtExclusao} /></div>
             </div>
-            <RoField label="Intercâmbio" value={dados.intercambio} />
           </GmSection>
           <GmSection title="Informações 406">
             <div className="gm-row">
@@ -566,10 +871,23 @@ function InformacoesPrestadorModal({
               <div className="gm-col-6"><RoField label="Especialidade 60" value={dados.especialidade60} /></div>
             </div>
           </GmSection>
-          <GmSection title="Endereço">
-            <RoField label="Endereço de atendimento" value={dados.enderecoAtendimento} wide inputStyle={{ minWidth: 480, width: "100%" }} />
-            <RoField label="Grupo de serviço por endereço" value={dados.grupoServicoEndereco} wide inputStyle={{ minWidth: 480, width: "100%" }} />
+          <GmSection title="Endereços de Atendimento">
+            {dados.enderecos.length === 0 ? (
+              <p className="gm-empty">Nenhum endereço de atendimento informado.</p>
+            ) : (
+              dados.enderecos.map((end, i) => (
+                <BlocoEndereco key={end.id} endereco={end} indice={i} />
+              ))
+            )}
+            <p style={{ fontSize: 11, color: "#888", marginTop: 4 }}>
+              * Código IBGE: sujeito à disponibilidade na API PTU (a confirmar).
+            </p>
           </GmSection>
+          {isTipoHospital(dados.tipoPrestador) && dados.leitos ? (
+            <GmSection title="Leitos (Hospital / Hospital Dia)">
+              <BlocoLeitos leitos={dados.leitos} />
+            </GmSection>
+          ) : null}
         </>
       ) : null}
     </GmModal>
