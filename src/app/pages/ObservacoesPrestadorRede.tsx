@@ -523,7 +523,7 @@ export function ObservacoesPrestadorRede() {
               <Button
                 type="button"
                 onClick={() => setIsModalImportOpen(true)}
-                className="bg-blue-600 hover:bg-blue-700 text-white h-8 px-4 text-sm"
+                className="bg-[#006400] hover:bg-[#005000] text-white h-8 px-4 text-sm"
               >
                 <Upload className="w-4 h-4 mr-1" />
                 Importar CSV
@@ -532,7 +532,7 @@ export function ObservacoesPrestadorRede() {
                 type="button"
                 onClick={exportarCSV}
                 disabled={listaExibida.length === 0}
-                className="bg-green-600 hover:bg-green-700 text-white h-8 px-4 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                className="bg-[#006400] hover:bg-[#005000] text-white h-8 px-4 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Download className="w-4 h-4 mr-1" />
                 Exportar CSV
