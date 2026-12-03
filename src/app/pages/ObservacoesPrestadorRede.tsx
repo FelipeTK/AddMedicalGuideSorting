@@ -66,18 +66,16 @@ export function ObservacoesPrestadorRede() {
 
   const [buscaAplicada, setBuscaAplicada] = useState(false);
   const [paginaAtual, setPaginaAtual] = useState(1);
-  const [modoFiltroVinculo, setModoFiltroVinculo] = useState<"" | "todos" | "selecionar">("");
   const [modoFiltroRede, setModoFiltroRede] = useState<"" | "todos" | "selecionar">("");
   const [modoFiltroPrestador, setModoFiltroPrestador] = useState<"" | "todos" | "selecionar">("");
-  const [modoFiltroObservacao, setModoFiltroObservacao] = useState<"" | "todos" | "selecionar">("");
+  const [filtroObservacaoGuiaTexto, setFiltroObservacaoGuiaTexto] = useState("");
+  const [filtroObservacaoPrestadorTexto, setFiltroObservacaoPrestadorTexto] = useState("");
   const [filtroVigenciaDataInicio, setFiltroVigenciaDataInicio] = useState("");
   const [filtroVigenciaDataFim, setFiltroVigenciaDataFim] = useState("");
   /** Só usado quando há prestador específico no filtro: "todos" ou texto do endereço */
   const [filtroEnderecoPrestador, setFiltroEnderecoPrestador] = useState<"todos" | string>("todos");
-  const [vinculoFiltroSelecionado, setVinculoFiltroSelecionado] = useState("");
   const [redeFiltroSelecionada, setRedeFiltroSelecionada] = useState<Rede | null>(null);
   const [prestadorFiltroSelecionado, setPrestadorFiltroSelecionado] = useState<Prestador | null>(null);
-  const [observacaoFiltroSelecionada, setObservacaoFiltroSelecionada] = useState("");
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalNovoPrestadorId, setModalNovoPrestadorId] = useState("");
@@ -99,10 +97,8 @@ export function ObservacoesPrestadorRede() {
 
   const [popupRedeAberto, setPopupRedeAberto] = useState(false);
   const [popupPrestadorAberto, setPopupPrestadorAberto] = useState(false);
-  const [popupVinculoAberto, setPopupVinculoAberto] = useState(false);
   const [buscaPopupRede, setBuscaPopupRede] = useState("");
   const [buscaPopupPrestador, setBuscaPopupPrestador] = useState("");
-  const [buscaPopupVinculo, setBuscaPopupVinculo] = useState("");
 
   const [isModalImportOpen, setIsModalImportOpen] = useState(false);
   const [isModalBuscaAvancadaOpen, setIsModalBuscaAvancadaOpen] = useState(false);
@@ -118,7 +114,33 @@ export function ObservacoesPrestadorRede() {
 
   const observacoesAtivas = OBSERVACOES_MOCK.filter((item) => item.ativo);
 
-  const ultimos100Vinculos = useMemo(() => [...vinculos].slice(-100).reverse(), [vinculos]);
+  const distanciaParaPeriodo = (inicio: Date | null, fim: Date | null, agoraTs: number): number => {
+    const inicioTs = inicio?.getTime() ?? null;
+    const fimTs = fim?.getTime() ?? null;
+
+    if (inicioTs === null && fimTs === null) return Number.MAX_SAFE_INTEGER;
+    if (inicioTs !== null && inicioTs > agoraTs) return inicioTs - agoraTs;
+    if (fimTs !== null && fimTs < agoraTs) return agoraTs - fimTs;
+    return 0;
+  };
+
+  const compararPorVigencia = (a: VinculoObservacao, b: VinculoObservacao): number => {
+    const agoraTs = Date.now();
+    const aA400 = distanciaParaPeriodo(dataInicioPrestadorExibicao(a), dataFimPrestadorExibicao(a), agoraTs);
+    const bA400 = distanciaParaPeriodo(dataInicioPrestadorExibicao(b), dataFimPrestadorExibicao(b), agoraTs);
+    if (aA400 !== bA400) return aA400 - bA400;
+
+    const aGm = distanciaParaPeriodo(dataInicioGuiaMedicoExibicao(a), dataFimGuiaMedicoExibicao(a), agoraTs);
+    const bGm = distanciaParaPeriodo(dataInicioGuiaMedicoExibicao(b), dataFimGuiaMedicoExibicao(b), agoraTs);
+    if (aGm !== bGm) return aGm - bGm;
+
+    return b.id.localeCompare(a.id);
+  };
+
+  const ultimos100Vinculos = useMemo(
+    () => [...vinculos].sort(compararPorVigencia).slice(0, 100),
+    [vinculos]
+  );
 
   const prestadorModalNovo = useMemo(
     () => PRESTADORES_MOCK.find((p) => p.id === modalNovoPrestadorId) ?? null,
@@ -160,16 +182,6 @@ export function ObservacoesPrestadorRede() {
     [buscaPopupPrestador]
   );
 
-  const opcoesVinculo = useMemo(
-    () => Array.from(new Set(vinculos.map((item) => item.id))),
-    [vinculos]
-  );
-
-  const vinculosFiltradosPopup = useMemo(
-    () => opcoesVinculo.filter((id) => id.toLowerCase().includes(buscaPopupVinculo.toLowerCase())),
-    [opcoesVinculo, buscaPopupVinculo]
-  );
-
   /** Verifica se o período de vigência [vIni, vFim] intercepta o intervalo do filtro [fIni, fFim]. */
   const vigenciaInterceptaPeriodo = (
     vIni: Date | null,
@@ -187,11 +199,6 @@ export function ObservacoesPrestadorRede() {
   const vinculosFiltrados = useMemo(() => {
     let resultado = vinculos;
 
-    if (modoFiltroVinculo === "selecionar") {
-      if (!vinculoFiltroSelecionado) return [];
-      resultado = resultado.filter((v) => v.id === vinculoFiltroSelecionado);
-    }
-
     if (modoFiltroRede === "selecionar") {
       if (!redeFiltroSelecionada) return [];
       resultado = resultado.filter((v) => v.redeId === redeFiltroSelecionada.id || v.redeId === null);
@@ -207,9 +214,19 @@ export function ObservacoesPrestadorRede() {
       });
     }
 
-    if (modoFiltroObservacao === "selecionar") {
-      if (!observacaoFiltroSelecionada) return [];
-      resultado = resultado.filter((v) => v.observacaoId === observacaoFiltroSelecionada);
+    const filtroGuia = filtroObservacaoGuiaTexto.trim().toLowerCase();
+    if (filtroGuia) {
+      resultado = resultado.filter((v) => {
+        const textoGuia = `${v.observacaoTitulo} ${v.observacaoDescricao} ${observacaoGuiaMedicoNaGrade(v)}`.toLowerCase();
+        return textoGuia.includes(filtroGuia);
+      });
+    }
+
+    const filtroA400 = filtroObservacaoPrestadorTexto.trim().toLowerCase();
+    if (filtroA400) {
+      resultado = resultado.filter((v) =>
+        textoObservacaoPrestadorDoVinculo(v).toLowerCase().includes(filtroA400)
+      );
     }
 
     if (filtroVigenciaDataInicio.trim() || filtroVigenciaDataFim.trim()) {
@@ -235,15 +252,13 @@ export function ObservacoesPrestadorRede() {
     return resultado;
   }, [
     vinculos,
-    modoFiltroVinculo,
-    vinculoFiltroSelecionado,
     modoFiltroRede,
     redeFiltroSelecionada,
     modoFiltroPrestador,
     prestadorFiltroSelecionado,
     filtroEnderecoPrestador,
-    modoFiltroObservacao,
-    observacaoFiltroSelecionada,
+    filtroObservacaoGuiaTexto,
+    filtroObservacaoPrestadorTexto,
     filtroVigenciaDataInicio,
     filtroVigenciaDataFim,
   ]);
@@ -257,13 +272,13 @@ export function ObservacoesPrestadorRede() {
     return vinculosFiltrados.filter((item) => {
       if (idQ && !item.id.toLowerCase().includes(idQ)) return false;
       return true;
-    });
+    }).sort(compararPorVigencia);
   }, [vinculosFiltrados, filtroId]);
 
   const ultimos100Exibicao = useMemo(() => {
     const q = filtroId.trim().toLowerCase();
     if (!q) return ultimos100Vinculos;
-    return ultimos100Vinculos.filter((v) => v.id.toLowerCase().includes(q));
+    return ultimos100Vinculos.filter((v) => v.id.toLowerCase().includes(q)).sort(compararPorVigencia);
   }, [ultimos100Vinculos, filtroId]);
 
   const ITENS_POR_PAGINA = 6;
@@ -283,11 +298,6 @@ export function ObservacoesPrestadorRede() {
     setPopupPrestadorAberto(true);
   };
 
-  const abrirPopupVinculo = () => {
-    setBuscaPopupVinculo("");
-    setPopupVinculoAberto(true);
-  };
-
   const selecionarRedePopup = (rede: Rede) => {
     setRedeFiltroSelecionada(rede);
     setPopupRedeAberto(false);
@@ -297,11 +307,6 @@ export function ObservacoesPrestadorRede() {
     setPrestadorFiltroSelecionado(prestador);
     setFiltroEnderecoPrestador("todos");
     setPopupPrestadorAberto(false);
-  };
-
-  const selecionarVinculoPopup = (id: string) => {
-    setVinculoFiltroSelecionado(id);
-    setPopupVinculoAberto(false);
   };
 
   const abrirModalNovoVinculo = () => {
@@ -669,20 +674,12 @@ export function ObservacoesPrestadorRede() {
   };
 
   const aplicarBusca = () => {
-    if (modoFiltroVinculo === "selecionar" && !vinculoFiltroSelecionado) {
-      toast.error("Selecione um vínculo para continuar.");
-      return;
-    }
     if (modoFiltroRede === "selecionar" && !redeFiltroSelecionada) {
       toast.error("Selecione uma rede para continuar.");
       return;
     }
     if (modoFiltroPrestador === "selecionar" && !prestadorFiltroSelecionado) {
       toast.error("Selecione um prestador para continuar.");
-      return;
-    }
-    if (modoFiltroObservacao === "selecionar" && !observacaoFiltroSelecionada) {
-      toast.error("Selecione uma observação para continuar.");
       return;
     }
     if (filtroVigenciaDataInicio.trim() && filtroVigenciaDataFim.trim()) {
@@ -1050,10 +1047,10 @@ export function ObservacoesPrestadorRede() {
               <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Título</th>
               <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Observação Guia Médico</th>
               <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data Início</th>
-              <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data Fim</th>
+              <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap text-red-200">Data Fim</th>
               <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Observação Prestador(A400)</th>
               <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data Início</th>
-              <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data Fim</th>
+              <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap text-red-200">Data Fim</th>
               <th className="px-3 py-2 text-center font-semibold">Ações</th>
             </tr>
           </thead>
@@ -1097,7 +1094,7 @@ export function ObservacoesPrestadorRede() {
                   <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
                     {formatarDataPtBr(dataInicioGuiaMedicoExibicao(vinculo))}
                   </td>
-                  <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
+                  <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap text-red-600 font-semibold">
                     {formatarDataPtBr(dataFimGuiaMedicoExibicao(vinculo))}
                   </td>
                   <td className="px-3 py-2 border-r border-gray-200 max-w-[220px] truncate" title={textoObservacaoPrestadorDoVinculo(vinculo)}>
@@ -1106,7 +1103,7 @@ export function ObservacoesPrestadorRede() {
                   <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
                     {formatarDataPtBr(dataInicioPrestadorExibicao(vinculo))}
                   </td>
-                  <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
+                  <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap text-red-600 font-semibold">
                     {formatarDataPtBr(dataFimPrestadorExibicao(vinculo))}
                   </td>
                   <td className="px-3 py-2 text-center">
@@ -1159,10 +1156,10 @@ export function ObservacoesPrestadorRede() {
                   <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Título</th>
                   <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Observação Guia Médico</th>
                   <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data Início</th>
-                  <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data Fim</th>
+                  <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap text-red-200">Data Fim</th>
                   <th className="px-3 py-2 text-left font-semibold border-r border-gray-400">Observação Prestador(A400)</th>
                   <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data Início</th>
-                  <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap">Data Fim</th>
+                  <th className="px-3 py-2 text-center font-semibold border-r border-gray-400 whitespace-nowrap text-red-200">Data Fim</th>
                   <th className="px-3 py-2 text-center font-semibold">Ações</th>
                 </tr>
               </thead>
@@ -1206,7 +1203,7 @@ export function ObservacoesPrestadorRede() {
                       <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
                         {formatarDataPtBr(dataInicioGuiaMedicoExibicao(vinculo))}
                       </td>
-                      <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
+                      <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap text-red-600 font-semibold">
                         {formatarDataPtBr(dataFimGuiaMedicoExibicao(vinculo))}
                       </td>
                       <td
@@ -1218,7 +1215,7 @@ export function ObservacoesPrestadorRede() {
                       <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
                         {formatarDataPtBr(dataInicioPrestadorExibicao(vinculo))}
                       </td>
-                      <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap">
+                      <td className="px-3 py-2 text-center border-r border-gray-200 text-xs whitespace-nowrap text-red-600 font-semibold">
                         {formatarDataPtBr(dataFimPrestadorExibicao(vinculo))}
                       </td>
                       <td className="px-3 py-2 text-center">
@@ -1751,55 +1748,6 @@ export function ObservacoesPrestadorRede() {
         </div>
       )}
 
-      {popupVinculoAberto && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[70]">
-          <div className="bg-white w-full max-w-xl border border-gray-400 shadow-lg">
-            <div className="bg-[#008B8B] text-white px-4 py-2 flex items-center justify-between">
-              <span className="font-semibold">Pesquisar Vínculo</span>
-              <button onClick={() => setPopupVinculoAberto(false)}>
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="p-4">
-              <Input
-                value={buscaPopupVinculo}
-                onChange={(e) => setBuscaPopupVinculo(e.target.value)}
-                placeholder="Pesquisar por ID do vínculo..."
-                className="h-8 text-sm mb-3"
-              />
-              <div className="border border-gray-300 max-h-72 overflow-y-auto">
-                <table className="w-full text-sm">
-                  <thead className="bg-gray-100">
-                    <tr>
-                      <th className="px-3 py-2 text-left">ID do vínculo</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {vinculosFiltradosPopup.map((id, index) => (
-                      <tr key={id} className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}>
-                        <td className="px-3 py-2">
-                          <button
-                            onClick={() => selecionarVinculoPopup(id)}
-                            className="text-blue-700 underline hover:no-underline"
-                          >
-                            {id}
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                    {vinculosFiltradosPopup.length === 0 && (
-                      <tr>
-                        <td className="px-3 py-3 text-gray-500">Nenhum vínculo encontrado.</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
       {isModalImportOpen && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white border-2 border-gray-400 shadow-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
@@ -2119,44 +2067,6 @@ export function ObservacoesPrestadorRede() {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   <div className="space-y-4">
                     <div>
-                      <label className="text-sm font-semibold block mb-1" htmlFor="busca-modal-vinculo-modo">
-                        Vínculo
-                      </label>
-                      <select
-                        id="busca-modal-vinculo-modo"
-                        value={modoFiltroVinculo}
-                        onChange={(e) => {
-                          const v = e.target.value as "" | "todos" | "selecionar";
-                          setModoFiltroVinculo(v);
-                          if (v !== "selecionar") setVinculoFiltroSelecionado("");
-                        }}
-                        className="w-full h-8 text-sm border border-gray-300 rounded px-2 bg-white"
-                      >
-                        <option value=""> </option>
-                        <option value="todos">Todos</option>
-                        <option value="selecionar">Selecionar...</option>
-                      </select>
-                      {modoFiltroVinculo === "selecionar" && (
-                        <div className="flex gap-2 mt-2">
-                          <Input
-                            value={vinculoFiltroSelecionado}
-                            readOnly
-                            placeholder="Nenhum vínculo selecionado"
-                            className="h-8 text-sm flex-1 min-w-0"
-                          />
-                          <Button
-                            type="button"
-                            onClick={abrirPopupVinculo}
-                            className="h-8 shrink-0 bg-[#008B8B] hover:bg-[#007070] text-white text-sm"
-                          >
-                            <Search className="w-4 h-4 mr-1" />
-                            Pesquisar
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-
-                    <div>
                       <label className="text-sm font-semibold block mb-1" htmlFor="busca-modal-rede-modo">
                         Rede
                       </label>
@@ -2199,37 +2109,16 @@ export function ObservacoesPrestadorRede() {
                     </div>
 
                     <div>
-                      <label className="text-sm font-semibold block mb-1" htmlFor="busca-modal-observacao-modo">
-                        Observação
+                      <label className="text-sm font-semibold block mb-1" htmlFor="busca-modal-obs-guia">
+                        Observação do Guia Médico
                       </label>
-                      <select
-                        id="busca-modal-observacao-modo"
-                        value={modoFiltroObservacao}
-                        onChange={(e) => {
-                          const v = e.target.value as "" | "todos" | "selecionar";
-                          setModoFiltroObservacao(v);
-                          if (v !== "selecionar") setObservacaoFiltroSelecionada("");
-                        }}
-                        className="w-full h-8 text-sm border border-gray-300 rounded px-2 bg-white"
-                      >
-                        <option value=""> </option>
-                        <option value="todos">Todos</option>
-                        <option value="selecionar">Selecionar...</option>
-                      </select>
-                      {modoFiltroObservacao === "selecionar" && (
-                        <select
-                          value={observacaoFiltroSelecionada}
-                          onChange={(e) => setObservacaoFiltroSelecionada(e.target.value)}
-                          className="w-full h-8 mt-2 text-sm border border-gray-300 rounded px-2 bg-white"
-                        >
-                          <option value="">Selecione uma observação...</option>
-                          {observacoesAtivas.map((obs) => (
-                            <option key={obs.id} value={obs.id}>
-                              {obs.codigo} — {obs.titulo}
-                            </option>
-                          ))}
-                        </select>
-                      )}
+                      <Input
+                        id="busca-modal-obs-guia"
+                        value={filtroObservacaoGuiaTexto}
+                        onChange={(e) => setFiltroObservacaoGuiaTexto(e.target.value)}
+                        className="h-8 text-sm"
+                        placeholder="Digite o texto da observação do Guia Médico..."
+                      />
                     </div>
                   </div>
 
@@ -2302,6 +2191,18 @@ export function ObservacoesPrestadorRede() {
                           )}
                         </>
                       )}
+                    </div>
+                    <div>
+                      <label className="text-sm font-semibold block mb-1" htmlFor="busca-modal-obs-a400">
+                        Observação Prestador (A400)
+                      </label>
+                      <Input
+                        id="busca-modal-obs-a400"
+                        value={filtroObservacaoPrestadorTexto}
+                        onChange={(e) => setFiltroObservacaoPrestadorTexto(e.target.value)}
+                        className="h-8 text-sm"
+                        placeholder="Digite o texto da observação do prestador (A400)..."
+                      />
                     </div>
                   </div>
                 </div>
