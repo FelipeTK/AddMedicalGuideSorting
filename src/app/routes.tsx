@@ -18,6 +18,8 @@ import { ObservacoesPrestadorRede } from "./pages/ObservacoesPrestadorRede";
 import { ObservacoesPrestadorRedeHistorico } from "./pages/ObservacoesPrestadorRedeHistorico";
 import { ObservacoesPrestadorRedeResultado } from "./pages/ObservacoesPrestadorRedeResultado";
 import { EspecialidadesSemVinculo } from "./pages/EspecialidadesSemVinculo";
+import { TipoEstabelecimento } from "./pages/TipoEstabelecimento";
+import { TipoEstabelecimentoHistorico } from "./pages/TipoEstabelecimentoHistorico";
 
 export const router = createBrowserRouter([
   {
@@ -88,6 +90,14 @@ export const router = createBrowserRouter([
       {
         path: "especialidades-sem-vinculo",
         Component: EspecialidadesSemVinculo,
+      },
+      {
+        path: "tipo-estabelecimento",
+        Component: TipoEstabelecimento,
+      },
+      {
+        path: "tipo-estabelecimento/historico",
+        Component: TipoEstabelecimentoHistorico,
       },
     ],
   },

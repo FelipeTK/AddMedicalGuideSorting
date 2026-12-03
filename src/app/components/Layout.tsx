@@ -15,20 +15,39 @@ const menuItems: MenuItem[] = [
     id: "regras-guia-medico",
     label: "Guia Médico",
     children: [
-      { id: "ordenacao-guia-medico", label: "Ordenação do Guia Médico", path: "/ordenacao-guia-medico" },
-      { id: "definicao-raio-guia-medico", label: "Definição do Raio de Abrangência", path: "/definicao-raio-guia-medico" },
-      { id: "especialidade-guia-medico", label: "Especialidade do Guia Médico", path: "/especialidade-guia-medico" },
-      { id: "vinculacao-especialidade", label: "Vinculação de Especialidade do Guia Médico", path: "/vinculacao-especialidade" },
-      { id: "tipo-atendimento-especialidade", label: "Tipo de Estabelecimento x Especialidade", path: "/tipo-atendimento-especialidade" },
-      { id: "observacoes-prestadores", label: "Cadastro de Observação Guia Médico", path: "/observacoes-prestadores" },
-      { id: "observacoes-prestador-rede", label: "Vinculação de Observações de Prestador x Rede x Endereço", path: "/observacoes-prestador-rede" },
+      {
+        id: "sub-ordenacao-raio",
+        label: "Ordenação e Raio",
+        children: [
+          { id: "ordenacao-guia-medico", label: "Ordenação do Guia Médico", path: "/ordenacao-guia-medico" },
+          { id: "definicao-raio-guia-medico", label: "Definição do Raio de Abrangência", path: "/definicao-raio-guia-medico" },
+        ],
+      },
+      {
+        id: "sub-especialidade",
+        label: "Especialidade",
+        children: [
+          { id: "especialidade-guia-medico", label: "Especialidade do Guia Médico", path: "/especialidade-guia-medico" },
+          { id: "vinculacao-especialidade", label: "Vinculação de Especialidade do Guia Médico", path: "/vinculacao-especialidade" },
+          { id: "tipo-estabelecimento", label: "Tipo de Estabelecimento", path: "/tipo-estabelecimento" },
+          { id: "tipo-atendimento-especialidade", label: "Tipo Estab. x Especialidade", path: "/tipo-atendimento-especialidade" },
+        ],
+      },
+      {
+        id: "sub-observacao",
+        label: "Observação",
+        children: [
+          { id: "observacoes-prestadores", label: "Cadastro de Observação Guia Médico", path: "/observacoes-prestadores" },
+          { id: "observacoes-prestador-rede", label: "Vinculação de Observações de Prestador x Rede x Endereço", path: "/observacoes-prestador-rede" },
+        ],
+      },
     ],
   },
 ];
 
 export function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [expandedItems, setExpandedItems] = useState<string[]>(["regras-guia-medico"]);
+  const [expandedItems, setExpandedItems] = useState<string[]>(["regras-guia-medico", "sub-ordenacao-raio", "sub-especialidade", "sub-observacao"]);
   const [searchTerm, setSearchTerm] = useState("");
   const location = useLocation();
 
