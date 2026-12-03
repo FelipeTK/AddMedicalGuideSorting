@@ -20,6 +20,7 @@ const menuItems: MenuItem[] = [
       { id: "vinculacao-especialidade", label: "Vinculação de Especialidade do Guia Médico", path: "/vinculacao-especialidade" },
       { id: "tipo-atendimento-especialidade", label: "Tipo de Atendimento x Especialidade", path: "/tipo-atendimento-especialidade" },
       { id: "observacoes-prestadores", label: "Observações de Prestadores", path: "/observacoes-prestadores" },
+      { id: "observacoes-prestador-rede", label: "Observações de Prestador x Rede", path: "/observacoes-prestador-rede" },
     ],
   },
 ];
