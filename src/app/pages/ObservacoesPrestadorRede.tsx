@@ -3,7 +3,6 @@ import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { toast } from "sonner";
 import { ChevronDown, ChevronUp, Search, Plus, Trash2, X } from "lucide-react";
-import { ExcelImportButton } from "../components/ExcelImportButton";
 
 interface Prestador {
   id: string;
@@ -337,12 +336,9 @@ export function ObservacoesPrestadorRede() {
       </div>
 
       {/* Título */}
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-[#008B8B]">
-          Vinculação de Observações de Prestador x Rede
-        </h1>
-        <ExcelImportButton contexto="Observações de Prestador x Rede" />
-      </div>
+      <h1 className="text-2xl font-bold mb-6 text-[#008B8B]">
+        Vinculação de Observações de Prestador x Rede
+      </h1>
 
       {/* Área de Busca de Prestador */}
       <div className="bg-gray-50 border border-gray-300 p-4 mb-6">
