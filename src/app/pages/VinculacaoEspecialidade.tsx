@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
 import { toast } from "sonner";
 import { ChevronDown, ChevronUp, Plus, Trash2, X } from "lucide-react";
 
@@ -10,28 +9,28 @@ interface EspecialidadeGME {
   descricao: string;
 }
 
-interface EspecialidadeTOP {
+interface ItemCatalogo {
   id: string;
   codigo: string;
   descricao: string;
 }
 
-interface TipoEstabelecimento {
-  id: string;
-  codigo: string;
-  descricao: string;
-}
+/** Rede Direta: TOP | Rede Indireta: PTU */
+type RedeCategoria = "direta" | "indireta";
 
-interface GrupoServico {
-  id: string;
-  codigo: string;
-  descricao: string;
-}
+type TipoVinculo =
+  | "especialidade_top"
+  | "tipo_estabelecimento_top"
+  | "grupo_servico_top"
+  | "especialidade_ptu_tabela_a"
+  | "grupo_servicos_ptu_tabela_h"
+  | "area_atuacao_ptu_tabela_l";
 
 interface Vinculo {
   id: string;
   especialidadeGMEId: string;
-  tipoVinculo: "especialidade" | "estabelecimento" | "grupoServico";
+  redeCategoria: RedeCategoria;
+  tipoVinculo: TipoVinculo;
   vinculoId: string;
   vinculoCodigo: string;
   vinculoDescricao: string;
@@ -58,7 +57,7 @@ const ESPECIALIDADES_GME_MOCK: EspecialidadeGME[] = [
   { id: "4", codigo: "004", descricao: "Dermatologia" },
 ];
 
-const ESPECIALIDADES_TOP_MOCK: EspecialidadeTOP[] = [
+const ESPECIALIDADES_TOP_MOCK: ItemCatalogo[] = [
   { id: "1", codigo: "E001", descricao: "Cardiologia Clínica" },
   { id: "2", codigo: "E002", descricao: "Cardiologia Cirúrgica" },
   { id: "3", codigo: "E003", descricao: "Ortopedia Geral" },
@@ -67,19 +66,76 @@ const ESPECIALIDADES_TOP_MOCK: EspecialidadeTOP[] = [
   { id: "6", codigo: "E006", descricao: "Dermatologia Clínica" },
 ];
 
-const TIPOS_ESTABELECIMENTO_MOCK: TipoEstabelecimento[] = [
+const TIPOS_ESTABELECIMENTO_MOCK: ItemCatalogo[] = [
   { id: "1", codigo: "T001", descricao: "Hospital Geral" },
   { id: "2", codigo: "T002", descricao: "Clínica Especializada" },
   { id: "3", codigo: "T003", descricao: "Pronto Socorro" },
   { id: "4", codigo: "T004", descricao: "Centro Médico" },
 ];
 
-const GRUPOS_SERVICO_MOCK: GrupoServico[] = [
+const GRUPOS_SERVICO_TOP_MOCK: ItemCatalogo[] = [
   { id: "1", codigo: "G001", descricao: "Consultas" },
   { id: "2", codigo: "G002", descricao: "Exames" },
   { id: "3", codigo: "G003", descricao: "Procedimentos Cirúrgicos" },
   { id: "4", codigo: "G004", descricao: "Internações" },
 ];
+
+/** Especialidade PTU — Tabela A */
+const ESPECIALIDADES_PTU_TABELA_A_MOCK: ItemCatalogo[] = [
+  { id: "a1", codigo: "A001", descricao: "Cirurgia Geral" },
+  { id: "a2", codigo: "A002", descricao: "Neurocirurgia" },
+  { id: "a3", codigo: "A003", descricao: "Cirurgia Plástica" },
+];
+
+/** Grupo de Serviços PTU — Tabela H */
+const GRUPOS_SERVICOS_PTU_TABELA_H_MOCK: ItemCatalogo[] = [
+  { id: "h1", codigo: "H001", descricao: "Diagnóstico por imagem" },
+  { id: "h2", codigo: "H002", descricao: "Laboratorial" },
+  { id: "h3", codigo: "H003", descricao: "Terapias" },
+];
+
+/** Área de Atuação CFM/PTU — Tabela L */
+const AREAS_ATUACAO_PTU_TABELA_L_MOCK: ItemCatalogo[] = [
+  { id: "l1", codigo: "L001", descricao: "Medicina Interna" },
+  { id: "l2", codigo: "L002", descricao: "Cirurgia" },
+  { id: "l3", codigo: "L003", descricao: "Pediatria" },
+];
+
+const TIPO_VINCULO_CONFIG: Record<
+  TipoVinculo,
+  { rede: RedeCategoria; label: string; labelCurto: string }
+> = {
+  especialidade_top: {
+    rede: "direta",
+    label: "Especialidade TOP",
+    labelCurto: "Especialidade TOP",
+  },
+  tipo_estabelecimento_top: {
+    rede: "direta",
+    label: "Tipo Estabelecimento TOP",
+    labelCurto: "Tipo Estabelecimento TOP",
+  },
+  grupo_servico_top: {
+    rede: "direta",
+    label: "Grupo Serviço TOP",
+    labelCurto: "Grupo Serviço TOP",
+  },
+  especialidade_ptu_tabela_a: {
+    rede: "indireta",
+    label: "Especialidade PTU (Tabela A)",
+    labelCurto: "Especialidade PTU (Tabela A)",
+  },
+  grupo_servicos_ptu_tabela_h: {
+    rede: "indireta",
+    label: "Grupo de Serviços PTU (Tabela H)",
+    labelCurto: "Grupo de Serviços PTU (Tabela H)",
+  },
+  area_atuacao_ptu_tabela_l: {
+    rede: "indireta",
+    label: "Área de Atuação CFM/PTU (Tabela L)",
+    labelCurto: "Área de Atuação CFM/PTU (Tabela L)",
+  },
+};
 
 export function VinculacaoEspecialidade() {
   const [especialidadeSelecionada, setEspecialidadeSelecionada] = useState<string>("");
@@ -87,7 +143,7 @@ export function VinculacaoEspecialidade() {
   const [historico, setHistorico] = useState<HistoricoAlteracao[]>([]);
   const [historicoExpanded, setHistoricoExpanded] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [tipoVinculoModal, setTipoVinculoModal] = useState<"especialidade" | "estabelecimento" | "grupoServico">("especialidade");
+  const [tipoVinculoModal, setTipoVinculoModal] = useState<TipoVinculo>("especialidade_top");
   const [itemSelecionado, setItemSelecionado] = useState<string>("");
 
   const registrarHistorico = (
@@ -117,20 +173,12 @@ export function VinculacaoEspecialidade() {
     return esp ? `${esp.codigo} - ${esp.descricao}` : "";
   };
 
-  const getTipoVinculoLabel = (tipo: string): string => {
-    switch (tipo) {
-      case "especialidade":
-        return "Especialidade TOP";
-      case "estabelecimento":
-        return "Tipo de Estabelecimento";
-      case "grupoServico":
-        return "Grupo de Serviço";
-      default:
-        return "";
-    }
-  };
+  const getTipoVinculoLabel = (tipo: TipoVinculo): string => TIPO_VINCULO_CONFIG[tipo].label;
 
-  const abrirModal = (tipo: "especialidade" | "estabelecimento" | "grupoServico") => {
+  const getRedeLabel = (rede: RedeCategoria): string =>
+    rede === "direta" ? "Rede Direta" : "Rede Indireta";
+
+  const abrirModal = (tipo: TipoVinculo) => {
     if (!especialidadeSelecionada) {
       toast.error("Selecione uma Especialidade GME antes de adicionar vínculos!");
       return;
@@ -145,13 +193,39 @@ export function VinculacaoEspecialidade() {
     setItemSelecionado("");
   };
 
+  const getItensDisponiveis = (tipo: TipoVinculo): ItemCatalogo[] => {
+    switch (tipo) {
+      case "especialidade_top":
+        return ESPECIALIDADES_TOP_MOCK;
+      case "tipo_estabelecimento_top":
+        return TIPOS_ESTABELECIMENTO_MOCK;
+      case "grupo_servico_top":
+        return GRUPOS_SERVICO_TOP_MOCK;
+      case "especialidade_ptu_tabela_a":
+        return ESPECIALIDADES_PTU_TABELA_A_MOCK;
+      case "grupo_servicos_ptu_tabela_h":
+        return GRUPOS_SERVICOS_PTU_TABELA_H_MOCK;
+      case "area_atuacao_ptu_tabela_l":
+        return AREAS_ATUACAO_PTU_TABELA_L_MOCK;
+      default:
+        return [];
+    }
+  };
+
+  const resolverItem = (
+    tipo: TipoVinculo,
+    itemId: string
+  ): { codigo: string; descricao: string } | null => {
+    const item = getItensDisponiveis(tipo).find((i) => i.id === itemId);
+    return item ? { codigo: item.codigo, descricao: item.descricao } : null;
+  };
+
   const adicionarVinculo = () => {
     if (!itemSelecionado) {
       toast.error("Selecione um item para vincular!");
       return;
     }
 
-    // Verificar se já existe o vínculo
     const vinculoExistente = vinculos.find(
       (v) =>
         v.especialidadeGMEId === especialidadeSelecionada &&
@@ -164,36 +238,21 @@ export function VinculacaoEspecialidade() {
       return;
     }
 
-    let vinculoCodigo = "";
-    let vinculoDescricao = "";
-
-    if (tipoVinculoModal === "especialidade") {
-      const esp = ESPECIALIDADES_TOP_MOCK.find((e) => e.id === itemSelecionado);
-      if (esp) {
-        vinculoCodigo = esp.codigo;
-        vinculoDescricao = esp.descricao;
-      }
-    } else if (tipoVinculoModal === "estabelecimento") {
-      const est = TIPOS_ESTABELECIMENTO_MOCK.find((e) => e.id === itemSelecionado);
-      if (est) {
-        vinculoCodigo = est.codigo;
-        vinculoDescricao = est.descricao;
-      }
-    } else if (tipoVinculoModal === "grupoServico") {
-      const grp = GRUPOS_SERVICO_MOCK.find((g) => g.id === itemSelecionado);
-      if (grp) {
-        vinculoCodigo = grp.codigo;
-        vinculoDescricao = grp.descricao;
-      }
+    const dados = resolverItem(tipoVinculoModal, itemSelecionado);
+    if (!dados) {
+      toast.error("Item inválido.");
+      return;
     }
 
+    const cfg = TIPO_VINCULO_CONFIG[tipoVinculoModal];
     const novoVinculo: Vinculo = {
       id: `${Date.now()}`,
       especialidadeGMEId: especialidadeSelecionada,
+      redeCategoria: cfg.rede,
       tipoVinculo: tipoVinculoModal,
       vinculoId: itemSelecionado,
-      vinculoCodigo,
-      vinculoDescricao,
+      vinculoCodigo: dados.codigo,
+      vinculoDescricao: dados.descricao,
       ativo: true,
     };
 
@@ -202,7 +261,7 @@ export function VinculacaoEspecialidade() {
     registrarHistorico(
       getEspecialidadeGMENome(especialidadeSelecionada),
       getTipoVinculoLabel(tipoVinculoModal),
-      `${vinculoCodigo} - ${vinculoDescricao}`,
+      `${dados.codigo} - ${dados.descricao}`,
       "Inclusão",
       "-",
       "Vínculo criado (Ativo)"
@@ -263,18 +322,7 @@ export function VinculacaoEspecialidade() {
     (v) => !especialidadeSelecionada || v.especialidadeGMEId === especialidadeSelecionada
   );
 
-  const getItensDisponiveis = () => {
-    switch (tipoVinculoModal) {
-      case "especialidade":
-        return ESPECIALIDADES_TOP_MOCK;
-      case "estabelecimento":
-        return TIPOS_ESTABELECIMENTO_MOCK;
-      case "grupoServico":
-        return GRUPOS_SERVICO_MOCK;
-      default:
-        return [];
-    }
-  };
+  const vinculosAtivosCount = vinculosFiltrados.filter((v) => v.ativo).length;
 
   return (
     <div className="p-6">
@@ -310,41 +358,92 @@ export function VinculacaoEspecialidade() {
         </div>
 
         {especialidadeSelecionada && (
-          <div className="flex gap-3 justify-end border-t border-gray-300 pt-4">
-            <Button
-              onClick={() => abrirModal("especialidade")}
-              className="bg-[#006400] hover:bg-[#005000] text-white h-8 px-4 text-sm"
-            >
-              <Plus className="w-4 h-4 mr-1" />
-              Especialidade TOP
-            </Button>
-            <Button
-              onClick={() => abrirModal("estabelecimento")}
-              className="bg-[#006400] hover:bg-[#005000] text-white h-8 px-4 text-sm"
-            >
-              <Plus className="w-4 h-4 mr-1" />
-              Tipo Estabelecimento
-            </Button>
-            <Button
-              onClick={() => abrirModal("grupoServico")}
-              className="bg-[#006400] hover:bg-[#005000] text-white h-8 px-4 text-sm"
-            >
-              <Plus className="w-4 h-4 mr-1" />
-              Grupo Serviço
-            </Button>
-          </div>
+          <>
+            <p className="text-xs text-gray-600 mb-3 border-t border-gray-300 pt-4">
+              Cada vínculo é tratado de forma individual (ativar/inativar). Nas regras de negócio,
+              apenas vínculos <strong>ativos</strong> devem ser considerados.
+            </p>
+
+            <div className="border-t border-gray-300 pt-4 space-y-4">
+              <div>
+                <p className="text-sm font-semibold text-[#008B8B] mb-2">Rede Direta</p>
+                <div className="flex flex-wrap gap-2 justify-end">
+                  <Button
+                    type="button"
+                    onClick={() => abrirModal("especialidade_top")}
+                    className="bg-[#006400] hover:bg-[#005000] text-white h-8 px-3 text-sm"
+                  >
+                    <Plus className="w-4 h-4 mr-1" />
+                    Especialidade TOP
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={() => abrirModal("tipo_estabelecimento_top")}
+                    className="bg-[#006400] hover:bg-[#005000] text-white h-8 px-3 text-sm"
+                  >
+                    <Plus className="w-4 h-4 mr-1" />
+                    Tipo Estabelecimento TOP
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={() => abrirModal("grupo_servico_top")}
+                    className="bg-[#006400] hover:bg-[#005000] text-white h-8 px-3 text-sm"
+                  >
+                    <Plus className="w-4 h-4 mr-1" />
+                    Grupo Serviço TOP
+                  </Button>
+                </div>
+              </div>
+
+              <div>
+                <p className="text-sm font-semibold text-[#008B8B] mb-2">Rede Indireta</p>
+                <div className="flex flex-wrap gap-2 justify-end">
+                  <Button
+                    type="button"
+                    onClick={() => abrirModal("especialidade_ptu_tabela_a")}
+                    className="bg-[#005a8c] hover:bg-[#004a73] text-white h-8 px-3 text-sm"
+                  >
+                    <Plus className="w-4 h-4 mr-1" />
+                    Especialidade PTU (Tabela A)
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={() => abrirModal("grupo_servicos_ptu_tabela_h")}
+                    className="bg-[#005a8c] hover:bg-[#004a73] text-white h-8 px-3 text-sm"
+                  >
+                    <Plus className="w-4 h-4 mr-1" />
+                    Grupo de Serviços PTU (Tabela H)
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={() => abrirModal("area_atuacao_ptu_tabela_l")}
+                    className="bg-[#005a8c] hover:bg-[#004a73] text-white h-8 px-3 text-sm"
+                  >
+                    <Plus className="w-4 h-4 mr-1" />
+                    Área de Atuação CFM/PTU (Tabela L)
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </>
         )}
       </div>
 
       {/* Tabela de Vínculos */}
       {especialidadeSelecionada && (
         <div className="bg-white border border-gray-300 overflow-hidden mb-6">
-          <div className="bg-[#008B8B] text-white px-4 py-2">
+          <div className="bg-[#008B8B] text-white px-4 py-2 flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-semibold text-sm">Vínculos Cadastrados</h3>
+            <span className="text-xs font-normal opacity-90">
+              Ativos nesta especialidade: {vinculosAtivosCount} de {vinculosFiltrados.length}
+            </span>
           </div>
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-gray-100 border-b border-gray-300">
+                <th className="px-4 py-2 text-left font-semibold border-r border-gray-300">
+                  Rede
+                </th>
                 <th className="px-4 py-2 text-left font-semibold border-r border-gray-300">
                   Tipo de Vínculo
                 </th>
@@ -361,7 +460,7 @@ export function VinculacaoEspecialidade() {
             <tbody>
               {vinculosFiltrados.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-gray-500">
+                  <td colSpan={6} className="px-4 py-8 text-center text-gray-500">
                     Nenhum vínculo cadastrado para esta especialidade
                   </td>
                 </tr>
@@ -373,6 +472,9 @@ export function VinculacaoEspecialidade() {
                       index % 2 === 0 ? "bg-white" : "bg-gray-50"
                     } hover:bg-gray-100 border-b border-gray-200`}
                   >
+                    <td className="px-4 py-2 border-r border-gray-200">
+                      {getRedeLabel(vinculo.redeCategoria)}
+                    </td>
                     <td className="px-4 py-2 border-r border-gray-200">
                       {getTipoVinculoLabel(vinculo.tipoVinculo)}
                     </td>
@@ -392,6 +494,7 @@ export function VinculacaoEspecialidade() {
                     <td className="px-4 py-2 text-center">
                       <div className="flex items-center justify-center gap-2">
                         <button
+                          type="button"
                           onClick={() => toggleStatusVinculo(vinculo.id)}
                           className={`px-3 py-1 rounded text-xs font-semibold ${
                             vinculo.ativo
@@ -403,6 +506,7 @@ export function VinculacaoEspecialidade() {
                           {vinculo.ativo ? "Inativar" : "Ativar"}
                         </button>
                         <button
+                          type="button"
                           onClick={() => excluirVinculo(vinculo)}
                           className="text-red-600 hover:text-red-800 p-1"
                           title="Excluir"
@@ -422,6 +526,7 @@ export function VinculacaoEspecialidade() {
       {/* Seção de Histórico */}
       <div className="border border-gray-300 mb-6">
         <button
+          type="button"
           onClick={() => setHistoricoExpanded(!historicoExpanded)}
           className="w-full bg-[#008B8B] text-white px-4 py-2 flex items-center justify-between hover:bg-[#007070] transition-colors"
         >
@@ -479,23 +584,23 @@ export function VinculacaoEspecialidade() {
       {isModalOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white border-2 border-gray-400 shadow-lg w-full max-w-2xl">
-            {/* Header do Modal */}
             <div className="bg-[#008B8B] text-white px-4 py-3 flex items-center justify-between">
               <h2 className="font-semibold">
-                Adicionar Vínculo - {getTipoVinculoLabel(tipoVinculoModal)}
+                Adicionar Vínculo — {getRedeLabel(TIPO_VINCULO_CONFIG[tipoVinculoModal].rede)} —{" "}
+                {getTipoVinculoLabel(tipoVinculoModal)}
               </h2>
-              <button onClick={fecharModal} className="text-white hover:text-gray-200">
+              <button type="button" onClick={fecharModal} className="text-white hover:text-gray-200">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Corpo do Modal */}
             <div className="p-6">
               <table className="w-full">
                 <tbody>
                   <tr>
-                    <td className="py-2 pr-4 text-right text-sm font-medium w-1/3">
-                      {getTipoVinculoLabel(tipoVinculoModal)}: <span className="text-red-600">*</span>
+                    <td className="py-2 pr-4 text-right text-sm font-medium w-1/3 align-top">
+                      {getTipoVinculoLabel(tipoVinculoModal)}:{" "}
+                      <span className="text-red-600">*</span>
                     </td>
                     <td className="py-2">
                       <select
@@ -504,7 +609,7 @@ export function VinculacaoEspecialidade() {
                         className="w-full h-9 text-sm border border-gray-300 rounded px-3"
                       >
                         <option value="">Selecione...</option>
-                        {getItensDisponiveis().map((item) => (
+                        {getItensDisponiveis(tipoVinculoModal).map((item) => (
                           <option key={item.id} value={item.id}>
                             {item.codigo} - {item.descricao}
                           </option>
@@ -516,15 +621,16 @@ export function VinculacaoEspecialidade() {
               </table>
             </div>
 
-            {/* Footer do Modal */}
             <div className="bg-gray-100 px-6 py-3 flex justify-end gap-2 border-t border-gray-300">
               <Button
+                type="button"
                 onClick={fecharModal}
                 className="bg-gray-500 hover:bg-gray-600 text-white h-8 px-4 text-sm"
               >
                 Cancelar
               </Button>
               <Button
+                type="button"
                 onClick={adicionarVinculo}
                 className="bg-[#006400] hover:bg-[#005000] text-white h-8 px-4 text-sm"
               >
