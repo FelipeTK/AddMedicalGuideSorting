@@ -109,6 +109,11 @@ const menuItems: MenuItem[] = [
         label: "Exceção de Prestadores",
         path: "/excecao-prestadores",
       },
+      {
+        id: "lista-prestadores",
+        label: "Lista de Prestadores",
+        path: "/lista-prestadores",
+      },
     ],
   },
 ];
