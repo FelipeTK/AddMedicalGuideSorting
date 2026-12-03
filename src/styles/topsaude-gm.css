@@ -363,6 +363,11 @@
   max-width: 980px;
 }
 
+.gm-modal-xl .gm-modal-body {
+  max-height: calc(100vh - 180px);
+  overflow-y: auto;
+}
+
 .gm-modal-header {
   background: #fff;
   color: #333;
