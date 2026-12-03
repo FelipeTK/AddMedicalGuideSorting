@@ -39,6 +39,13 @@ const BENEFICIARIOS_MOCK: Record<string, string> = {
   "0000003334455": "Carlos Eduardo Souza",
 };
 
+const CONTRATOS_MOCK: Record<string, { nome: string; cnpj: string }> = {
+  "1001": { nome: "Empresa Alpha Ltda", cnpj: "12.345.678/0001-90" },
+  "1002": { nome: "Beta Indústria S.A.", cnpj: "98.765.432/0001-10" },
+  "1003": { nome: "Gamma Serviços ME", cnpj: "11.222.333/0001-44" },
+  "1004": { nome: "Delta Comércio Ltda", cnpj: "55.444.333/0001-22" },
+};
+
 /* ─── Helpers ────────────────────────────────────────────── */
 
 function gerarGuid(): string {
@@ -47,6 +54,42 @@ function gerarGuid(): string {
     return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
   });
 }
+
+const lookupInput: React.CSSProperties = {
+  width: 140,
+  height: 28,
+  padding: "3px 8px",
+  fontSize: 12,
+  border: "1px solid #ccc",
+  borderRadius: "3px 0 0 3px",
+  boxSizing: "border-box",
+};
+
+const lookupBtn: React.CSSProperties = {
+  width: 28,
+  height: 28,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  border: "1px solid #ccc",
+  borderLeft: 0,
+  background: "#f5f5f5",
+  cursor: "pointer",
+  flexShrink: 0,
+};
+
+const lookupNome: React.CSSProperties = {
+  width: 240,
+  height: 28,
+  padding: "3px 8px",
+  fontSize: 12,
+  border: "1px solid #ccc",
+  borderLeft: 0,
+  borderRadius: "0 3px 3px 0",
+  background: "#eee",
+  color: "#555",
+  boxSizing: "border-box",
+};
 
 /* ─── Types ──────────────────────────────────────────────── */
 
@@ -60,8 +103,11 @@ type ArquivoGerado = {
   cidade: string;
   beneficiario: string;
   email: string;
-  dtGeracao: string;
   usuario: string;
+  dtSolicitacao: string;
+  dtGeracao: string;
+  dtEnvioEmail: string;
+  status: string;
 };
 
 /* ─── Popup genérico de seleção ──────────────────────────── */
@@ -170,39 +216,92 @@ const selectStyle: React.CSSProperties = {
 export function GeracaoPdf() {
   const [carteirinha, setCarteirinha] = useState("");
   const [nomeBenef, setNomeBenef] = useState("");
-  const [planoSel, setPlanoSel] = useState<Plano | null>(null);
-  const [cidadeSel, setCidadeSel] = useState<Cidade | null>(null);
+  const [planoBenef, setPlanoBenef] = useState<Plano | null>(null);
+  const [cidadeBenef, setCidadeBenef] = useState<Cidade | null>(null);
+
+  const [codContrato, setCodContrato] = useState("");
+  const [nomeContrato, setNomeContrato] = useState("");
+  const [cnpj, setCnpj] = useState("");
+  const [planoContrato, setPlanoContrato] = useState<Plano | null>(null);
+  const [cidadeContrato, setCidadeContrato] = useState<Cidade | null>(null);
+
   const [email, setEmail] = useState("");
 
-  const [popupPlano, setPopupPlano] = useState(false);
-  const [popupCidade, setPopupCidade] = useState(false);
+  const [popupPlanoBenef, setPopupPlanoBenef] = useState(false);
+  const [popupCidadeBenef, setPopupCidadeBenef] = useState(false);
+  const [popupPlanoContrato, setPopupPlanoContrato] = useState(false);
+  const [popupCidadeContrato, setPopupCidadeContrato] = useState(false);
 
   const [arquivos, setArquivos] = useState<ArquivoGerado[]>([]);
 
+  const beneficiarioOk = Boolean(nomeBenef);
+  const contratoOk = Boolean(nomeContrato);
+
   const buscarBeneficiario = () => {
     const cod = carteirinha.trim();
-    if (!cod) { toast.error("Informe o número da carteirinha."); return; }
+    if (!cod) {
+      toast.error("Informe o número da carteirinha.");
+      return;
+    }
     const nome = BENEFICIARIOS_MOCK[cod];
     if (nome) {
       setNomeBenef(nome);
       toast.success(`Beneficiário encontrado: ${nome}`);
     } else {
       setNomeBenef("");
+      setPlanoBenef(null);
       toast.error("Beneficiário não encontrado para a carteirinha informada.");
     }
   };
 
+  const buscarContrato = () => {
+    const cod = codContrato.trim();
+    if (!cod) {
+      toast.error("Informe o código do contrato.");
+      return;
+    }
+    const contrato = CONTRATOS_MOCK[cod];
+    if (contrato) {
+      setNomeContrato(contrato.nome);
+      setCnpj(contrato.cnpj);
+      toast.success(`Contrato encontrado: ${contrato.nome}`);
+    } else {
+      setNomeContrato("");
+      setCnpj("");
+      setPlanoContrato(null);
+      toast.error("Contrato não encontrado para o código informado.");
+    }
+  };
+
   const gerarArquivo = () => {
-    if (!planoSel) { toast.error("O campo Plano é obrigatório."); return; }
+    const origemBenef = beneficiarioOk;
+    const origemContrato = contratoOk;
+    if (!origemBenef && !origemContrato) {
+      toast.error("Selecione um beneficiário ou um contrato.");
+      return;
+    }
+    const planoSel = origemBenef ? planoBenef : planoContrato;
+    const cidadeSel = origemBenef ? cidadeBenef : cidadeContrato;
+    if (!planoSel) {
+      toast.error("O campo Plano é obrigatório.");
+      return;
+    }
+    const agora = formatarDataHora();
+    const identificacao = origemBenef
+      ? `${carteirinha} – ${nomeBenef}`
+      : `${codContrato} – ${nomeContrato}${cnpj ? ` (${cnpj})` : ""}`;
     const novo: ArquivoGerado = {
       id: `${Date.now()}`,
       guid: gerarGuid(),
       plano: planoSel.descricao,
       cidade: cidadeSel?.nome ?? "—",
-      beneficiario: nomeBenef ? `${carteirinha} – ${nomeBenef}` : carteirinha || "—",
+      beneficiario: identificacao,
       email: email.trim() || "—",
-      dtGeracao: formatarDataHora(),
       usuario: "Administrador do Sistema",
+      dtSolicitacao: agora,
+      dtGeracao: agora,
+      dtEnvioEmail: email.trim() ? agora : "—",
+      status: "Gerado",
     };
     setArquivos((prev) => [novo, ...prev]);
     toast.success("Arquivo gerado e inserido na fila com sucesso!");
@@ -216,33 +315,37 @@ export function GeracaoPdf() {
   const limpar = () => {
     setCarteirinha("");
     setNomeBenef("");
-    setPlanoSel(null);
-    setCidadeSel(null);
+    setPlanoBenef(null);
+    setCidadeBenef(null);
+    setCodContrato("");
+    setNomeContrato("");
+    setCnpj("");
+    setPlanoContrato(null);
+    setCidadeContrato(null);
     setEmail("");
   };
 
-  const handlePlanoChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const val = e.target.value;
-    if (val === SELECT_POPUP) { setPopupPlano(true); return; }
-    if (val === "") { setPlanoSel(null); return; }
-    // already selected item re-selected — no-op
-  };
-
-  const handleCidadeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const val = e.target.value;
-    if (val === SELECT_POPUP) { setPopupCidade(true); return; }
-    if (val === "") { setCidadeSel(null); return; }
+  const handleSelectChange = (
+    val: string,
+    abrirPopup: () => void,
+    limparSel: () => void
+  ) => {
+    if (val === SELECT_POPUP) {
+      abrirPopup();
+      return;
+    }
+    if (val === "") {
+      limparSel();
+    }
   };
 
   return (
     <GmPage>
-      {/* breadcrumb */}
       <div style={{ marginBottom: 8, fontSize: 12, color: "#777" }}>
         TOP Saúde V12 &gt; Gestão Prestador &gt; Guia Médico &gt;{" "}
         <strong style={{ color: "#333" }}>Geração de PDF</strong>
       </div>
 
-      {/* Toolbar — Limpar fica aqui, acima do título */}
       <GmToolbar
         left={
           <GmBtn onClick={limpar}>
@@ -251,50 +354,27 @@ export function GeracaoPdf() {
         }
       />
 
-      {/* Título sem ícone */}
       <div style={{ fontWeight: 600, fontSize: 15, color: "#007f87", margin: "8px 0 4px" }}>
         Geração de PDF
       </div>
 
-      {/* ── Grid 1: Busca ── */}
-      <GmSection title="Busca Beneficiário / Plano">
-        {/* Beneficiário */}
+      <GmSection title="Busca Beneficiário">
         <div className="gm-field">
           <span className="gm-field-addon">Beneficiário:</span>
           <div className="gm-field-control" style={{ display: "flex" }}>
             <input
               type="text"
               value={carteirinha}
-              onChange={(e) => setCarteirinha(e.target.value)}
+              onChange={(e) => {
+                setCarteirinha(e.target.value);
+                setNomeBenef("");
+                setPlanoBenef(null);
+              }}
               onKeyDown={(e) => e.key === "Enter" && buscarBeneficiario()}
               placeholder="Nº carteirinha"
-              style={{
-                width: 140,
-                height: 28,
-                padding: "3px 8px",
-                fontSize: 12,
-                border: "1px solid #ccc",
-                borderRadius: "3px 0 0 3px",
-                boxSizing: "border-box",
-              }}
+              style={lookupInput}
             />
-            <button
-              type="button"
-              onClick={buscarBeneficiario}
-              title="Buscar beneficiário"
-              style={{
-                width: 28,
-                height: 28,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                border: "1px solid #ccc",
-                borderLeft: 0,
-                background: "#f5f5f5",
-                cursor: "pointer",
-                flexShrink: 0,
-              }}
-            >
+            <button type="button" onClick={buscarBeneficiario} title="Buscar beneficiário" style={lookupBtn}>
               <Search size={13} />
             </button>
             <input
@@ -302,61 +382,141 @@ export function GeracaoPdf() {
               value={nomeBenef}
               readOnly
               placeholder="Nome do beneficiário"
-              style={{
-                width: 240,
-                height: 28,
-                padding: "3px 8px",
-                fontSize: 12,
-                border: "1px solid #ccc",
-                borderLeft: 0,
-                borderRadius: "0 3px 3px 0",
-                background: "#eee",
-                color: "#555",
-                boxSizing: "border-box",
-              }}
+              style={lookupNome}
             />
           </div>
         </div>
 
-        {/* Plano — select com vazio + Selecionar... */}
         <div className="gm-field">
           <span className="gm-field-addon">
             Plano<span className="gm-required"> *</span>:
           </span>
           <div className="gm-field-control">
             <select
-              value={planoSel ? planoSel.id : ""}
-              onChange={handlePlanoChange}
-              style={selectStyle}
+              value={planoBenef ? planoBenef.id : ""}
+              disabled={!beneficiarioOk}
+              onChange={(e) =>
+                handleSelectChange(e.target.value, () => setPopupPlanoBenef(true), () => setPlanoBenef(null))
+              }
+              style={{ ...selectStyle, background: beneficiarioOk ? "#fff" : "#eee" }}
+              title={beneficiarioOk ? "" : "Selecione o beneficiário antes de informar o plano"}
             >
               <option value=""></option>
               <option value={SELECT_POPUP}>Selecionar...</option>
-              {planoSel && (
-                <option value={planoSel.id}>{planoSel.descricao}</option>
-              )}
+              {planoBenef && <option value={planoBenef.id}>{planoBenef.descricao}</option>}
             </select>
           </div>
         </div>
 
-        {/* Cidade — select com vazio + Selecionar... */}
         <div className="gm-field">
           <span className="gm-field-addon">Cidade:</span>
           <div className="gm-field-control">
             <select
-              value={cidadeSel ? cidadeSel.id : ""}
-              onChange={handleCidadeChange}
+              value={cidadeBenef ? cidadeBenef.id : ""}
+              onChange={(e) =>
+                handleSelectChange(e.target.value, () => setPopupCidadeBenef(true), () => setCidadeBenef(null))
+              }
               style={selectStyle}
             >
               <option value=""></option>
               <option value={SELECT_POPUP}>Selecionar...</option>
-              {cidadeSel && (
-                <option value={cidadeSel.id}>{cidadeSel.nome}</option>
-              )}
+              {cidadeBenef && <option value={cidadeBenef.id}>{cidadeBenef.nome}</option>}
+            </select>
+          </div>
+        </div>
+      </GmSection>
+
+      <GmSection title="Busca Contrato">
+        <div className="gm-field">
+          <span className="gm-field-addon">Contrato:</span>
+          <div className="gm-field-control" style={{ display: "flex" }}>
+            <input
+              type="text"
+              value={codContrato}
+              onChange={(e) => {
+                setCodContrato(e.target.value);
+                setNomeContrato("");
+                setCnpj("");
+                setPlanoContrato(null);
+              }}
+              onKeyDown={(e) => e.key === "Enter" && buscarContrato()}
+              placeholder="Código"
+              style={lookupInput}
+            />
+            <button type="button" onClick={buscarContrato} title="Buscar contrato" style={lookupBtn}>
+              <Search size={13} />
+            </button>
+            <input
+              type="text"
+              value={nomeContrato}
+              readOnly
+              placeholder="Nome do contrato"
+              style={lookupNome}
+            />
+          </div>
+        </div>
+
+        <div className="gm-field">
+          <span className="gm-field-addon">CNPJ:</span>
+          <div className="gm-field-control">
+            <input
+              type="text"
+              value={cnpj}
+              readOnly
+              placeholder="Preenchido ao selecionar o contrato"
+              style={{ background: "#eee", color: "#555", width: 200 }}
+            />
+          </div>
+        </div>
+
+        <div className="gm-field">
+          <span className="gm-field-addon">
+            Plano<span className="gm-required"> *</span>:
+          </span>
+          <div className="gm-field-control">
+            <select
+              value={planoContrato ? planoContrato.id : ""}
+              disabled={!contratoOk}
+              onChange={(e) =>
+                handleSelectChange(
+                  e.target.value,
+                  () => setPopupPlanoContrato(true),
+                  () => setPlanoContrato(null)
+                )
+              }
+              style={{ ...selectStyle, background: contratoOk ? "#fff" : "#eee" }}
+              title={contratoOk ? "" : "Selecione o contrato antes de informar o plano"}
+            >
+              <option value=""></option>
+              <option value={SELECT_POPUP}>Selecionar...</option>
+              {planoContrato && <option value={planoContrato.id}>{planoContrato.descricao}</option>}
             </select>
           </div>
         </div>
 
-        {/* Email */}
+        <div className="gm-field">
+          <span className="gm-field-addon">Cidade:</span>
+          <div className="gm-field-control">
+            <select
+              value={cidadeContrato ? cidadeContrato.id : ""}
+              onChange={(e) =>
+                handleSelectChange(
+                  e.target.value,
+                  () => setPopupCidadeContrato(true),
+                  () => setCidadeContrato(null)
+                )
+              }
+              style={selectStyle}
+            >
+              <option value=""></option>
+              <option value={SELECT_POPUP}>Selecionar...</option>
+              {cidadeContrato && <option value={cidadeContrato.id}>{cidadeContrato.nome}</option>}
+            </select>
+          </div>
+        </div>
+      </GmSection>
+
+      <GmSection title="Envio">
         <div className="gm-field gm-field-wide">
           <span className="gm-field-addon">E-mail:</span>
           <div className="gm-field-control">
@@ -369,12 +529,7 @@ export function GeracaoPdf() {
           </div>
         </div>
 
-        {/* Botões — canto inferior direito */}
         <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 12 }}>
-          <GmBtn onClick={buscarBeneficiario}>
-            <Search size={12} />
-            Buscar
-          </GmBtn>
           <GmBtn
             onClick={gerarArquivo}
             style={{ background: "#007f87", color: "#fff", borderColor: "#006068" }}
@@ -385,7 +540,6 @@ export function GeracaoPdf() {
         </div>
       </GmSection>
 
-      {/* ── Grid 2: Arquivos gerados ── */}
       <GmSection title={`Arquivos Gerados (${arquivos.length})`}>
         <div className="gm-table-wrap">
           <table className="gm-table">
@@ -395,15 +549,18 @@ export function GeracaoPdf() {
                 <th>Cidade</th>
                 <th>Beneficiário</th>
                 <th>E-mail</th>
-                <th>Dt. Geração</th>
                 <th>Usuário</th>
+                <th>Data Solicitação</th>
+                <th>Data Geração</th>
+                <th>Data Envio E-mail</th>
+                <th>Status</th>
                 <th style={{ textAlign: "center", width: 70 }}>Baixar</th>
               </tr>
             </thead>
             <tbody>
               {arquivos.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="gm-empty">
+                  <td colSpan={10} className="gm-empty">
                     Nenhum arquivo gerado nesta sessão.
                   </td>
                 </tr>
@@ -414,8 +571,11 @@ export function GeracaoPdf() {
                     <td>{arq.cidade}</td>
                     <td>{arq.beneficiario}</td>
                     <td>{arq.email}</td>
-                    <td style={{ whiteSpace: "nowrap" }}>{arq.dtGeracao}</td>
                     <td>{arq.usuario}</td>
+                    <td style={{ whiteSpace: "nowrap" }}>{arq.dtSolicitacao}</td>
+                    <td style={{ whiteSpace: "nowrap" }}>{arq.dtGeracao}</td>
+                    <td style={{ whiteSpace: "nowrap" }}>{arq.dtEnvioEmail}</td>
+                    <td>{arq.status}</td>
                     <td style={{ textAlign: "center" }} className="gm-actions">
                       <GmBtn
                         onClick={() => baixarArquivo(arq)}
@@ -433,24 +593,37 @@ export function GeracaoPdf() {
         </div>
       </GmSection>
 
-      {/* ── Popup Plano ── */}
       <PopupSelecao
-        open={popupPlano}
+        open={popupPlanoBenef}
         title="Selecionar Plano"
         items={PLANOS_MOCK}
         getLabel={(p) => `${p.codigo} – ${p.descricao}`}
-        onSelect={setPlanoSel}
-        onClose={() => setPopupPlano(false)}
+        onSelect={setPlanoBenef}
+        onClose={() => setPopupPlanoBenef(false)}
       />
-
-      {/* ── Popup Cidade ── */}
       <PopupSelecao
-        open={popupCidade}
+        open={popupCidadeBenef}
         title="Selecionar Cidade"
         items={CIDADES_MOCK}
         getLabel={(c) => c.nome}
-        onSelect={setCidadeSel}
-        onClose={() => setPopupCidade(false)}
+        onSelect={setCidadeBenef}
+        onClose={() => setPopupCidadeBenef(false)}
+      />
+      <PopupSelecao
+        open={popupPlanoContrato}
+        title="Selecionar Plano"
+        items={PLANOS_MOCK}
+        getLabel={(p) => `${p.codigo} – ${p.descricao}`}
+        onSelect={setPlanoContrato}
+        onClose={() => setPopupPlanoContrato(false)}
+      />
+      <PopupSelecao
+        open={popupCidadeContrato}
+        title="Selecionar Cidade"
+        items={CIDADES_MOCK}
+        getLabel={(c) => c.nome}
+        onSelect={setCidadeContrato}
+        onClose={() => setPopupCidadeContrato(false)}
       />
     </GmPage>
   );
