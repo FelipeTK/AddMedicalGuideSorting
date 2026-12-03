@@ -21,15 +21,17 @@ type Valores = {
   rankingPdq: string;
   preferencial: string;
   distancia: string;
+  redePremium: string;
 };
 
-const VAZIO: Valores = { rankingPdq: "", preferencial: "", distancia: "" };
+const VAZIO: Valores = { rankingPdq: "", preferencial: "", distancia: "", redePremium: "" };
 
 const OPCOES = [
   { value: "", label: "Não aplicar." },
   { value: "1", label: "1" },
   { value: "2", label: "2" },
   { value: "3", label: "3" },
+  { value: "4", label: "4" },
 ];
 
 export function OrdenacaoGuiaMedico() {
@@ -53,7 +55,7 @@ export function OrdenacaoGuiaMedico() {
   };
 
   const validar = (): boolean => {
-    const preenchidos = [valores.rankingPdq, valores.preferencial, valores.distancia].filter(Boolean);
+    const preenchidos = [valores.rankingPdq, valores.preferencial, valores.distancia, valores.redePremium].filter(Boolean);
     if (new Set(preenchidos).size !== preenchidos.length) {
       toast.error(
         "Não é permitido repetir a mesma posição para mais de um critério. Ajuste a numeração informada."
@@ -74,6 +76,7 @@ export function OrdenacaoGuiaMedico() {
       rankingPdq: "Ranking PDQ",
       preferencial: "Preferencial",
       distancia: "Distância",
+      redePremium: "Rede Premium",
     };
 
     const novos: HistoricoItem[] = [];
@@ -172,9 +175,23 @@ export function OrdenacaoGuiaMedico() {
           </select>
         </GmField>
 
+        <GmField label="Rede Premium">
+          <select
+            value={valores.redePremium}
+            disabled={!editando}
+            onChange={(e) => setCampo("redePremium", e.target.value)}
+          >
+            {OPCOES.map((o) => (
+              <option key={o.value || "na"} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </GmField>
+
         <GmHelp>
           Defina a ordem de prioridade dos critérios utilizados no Guia Médico. Cada campo pode
-          receber os valores 1, 2, 3 ou &quot;Não aplicar.&quot;. Os valores 1, 2 e 3 não podem se
+          receber os valores 1, 2, 3, 4 ou &quot;Não aplicar.&quot;. Os valores 1, 2, 3 e 4 não podem se
           repetir entre os campos.
         </GmHelp>
       </GmSection>

@@ -22,6 +22,23 @@ interface MenuItem {
 
 const menuItems: MenuItem[] = [
   {
+    id: "gestao-prestador",
+    label: "Gestão Prestador",
+    children: [
+      {
+        id: "cadastro-prestador",
+        label: "Cadastro Prestador",
+        children: [
+          {
+            id: "cadastro-prestador-alteracao",
+            label: "Alteração",
+            path: "/cadastro-prestador-alteracao",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "guia-medico",
     label: "Guia Médico",
     children: [
@@ -111,7 +128,7 @@ const menuItems: MenuItem[] = [
     children: [
       {
         id: "excecao-prestadores",
-        label: "Exceção de Prestadores",
+        label: "Manutenção de Exceções",
         path: "/excecao-prestadores",
       },
       {
@@ -131,6 +148,8 @@ const menuItems: MenuItem[] = [
 export function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [expandedItems, setExpandedItems] = useState<string[]>([
+    "gestao-prestador",
+    "cadastro-prestador",
     "guia-medico",
     "sub-ordenacao-raio",
     "sub-especialidade",

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Eraser, History, Plus, Search } from "lucide-react";
+import { Download, Eraser, History, Plus, Search } from "lucide-react";
 import {
   GmBtn,
   GmHistoricoModal,
@@ -15,6 +15,22 @@ import {
 } from "../components/gm/GmPrimitives";
 
 const HIST_KEY = "historico-vinculo-tipo-estab-grupo-servico";
+
+function escaparCsv(valor: string | number): string {
+  const texto = String(valor ?? "");
+  if (/[;"\n\r]/.test(texto)) {
+    return `"${texto.replace(/"/g, '""')}"`;
+  }
+  return texto;
+}
+
+function formatarDataHoraArquivo(d = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return (
+    `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}` +
+    `_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`
+  );
+}
 
 /* ─── Tipos de Estabelecimento ───────────────────────────── */
 
@@ -519,6 +535,67 @@ export function VinculoTipoEstabGrupoServico() {
     setPesquisou(true);
   };
 
+  const extrairCsv = () => {
+    if (tipoEstabId === "") {
+      toast.error("Selecione um Tipo de Estabelecimento para extrair.");
+      return;
+    }
+
+    const agora = new Date();
+    const tipo = tipoSelecionado;
+    const statusMock: Array<"A" | "I"> = ["A", "A", "A", "I", "A", "A"];
+
+    // Mock: garante pelo menos 6 linhas na planilha (usa vínculos reais e completa com grupos de serviço)
+    const linhasDados: Array<{ grupoId: number; status: "A" | "I" }> = vinculosFiltrados.map((v) => ({
+      grupoId: v.grupoServicoId,
+      status: v.status,
+    }));
+
+    const idsUsados = new Set(linhasDados.map((l) => l.grupoId));
+    for (const g of GRUPOS_SERVICO) {
+      if (linhasDados.length >= 6) break;
+      if (idsUsados.has(g.id)) continue;
+      linhasDados.push({
+        grupoId: g.id,
+        status: statusMock[linhasDados.length % statusMock.length],
+      });
+      idsUsados.add(g.id);
+    }
+
+    const linhas = [
+      [
+        "Cod. Tipo Estabelecimento",
+        "Tipo de Estabelecimento",
+        "Cod. Grupo de Serviço",
+        "Grupo de Serviço",
+        "Status",
+      ].join(";"),
+      ...linhasDados.map((l) =>
+        [
+          escaparCsv(tipo?.id ?? tipoEstabId),
+          escaparCsv(tipo?.descricao ?? ""),
+          escaparCsv(l.grupoId),
+          escaparCsv(nomeGrupo(l.grupoId)),
+          escaparCsv(l.status === "A" ? "Ativo" : "Inativo"),
+        ].join(";")
+      ),
+    ];
+
+    const blob = new Blob(["\uFEFF" + linhas.join("\r\n")], {
+      type: "text/csv;charset=windows-1252",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `vinculo_tipo_estab_grupo_servico_${formatarDataHoraArquivo(agora)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    toast.success(`Arquivo CSV gerado com ${linhasDados.length} registro(s).`);
+  };
+
   const adicionarVinculo = (grupoId: number) => {
     if (tipoEstabId === "") return;
     const vinculoInativo = vinculos.find(
@@ -588,15 +665,23 @@ export function VinculoTipoEstabGrupoServico() {
           </>
         }
         right={
-          <GmBtn
-            onClick={() => {
-              setHistorico(lerHistorico(HIST_KEY));
-              setHistOpen(true);
-            }}
-          >
-            <History size={13} />
-            Histórico
-          </GmBtn>
+          <>
+            {tipoEstabId !== "" && (
+              <GmBtn onClick={extrairCsv} title="Baixar CSV com os vínculos do tipo selecionado">
+                <Download size={13} />
+                Extrair CSV
+              </GmBtn>
+            )}
+            <GmBtn
+              onClick={() => {
+                setHistorico(lerHistorico(HIST_KEY));
+                setHistOpen(true);
+              }}
+            >
+              <History size={13} />
+              Histórico
+            </GmBtn>
+          </>
         }
       />
 
@@ -608,8 +693,9 @@ export function VinculoTipoEstabGrupoServico() {
             <select
               value={tipoEstabId}
               onChange={(e) => {
-                setTipoEstabId(e.target.value === "" ? "" : Number(e.target.value));
-                setPesquisou(false);
+                const valor = e.target.value === "" ? "" : Number(e.target.value);
+                setTipoEstabId(valor);
+                setPesquisou(valor !== "");
               }}
               style={{
                 flex: 1,
@@ -648,7 +734,7 @@ export function VinculoTipoEstabGrupoServico() {
       </GmSection>
 
       {/* ── Vínculos cadastrados ── */}
-      {pesquisou && (
+      {tipoEstabId !== "" && (
         <GmSection
           title={`Vínculos Cadastrados — ${tipoSelecionado?.id} - ${tipoSelecionado?.descricao} (${vinculosFiltrados.length})`}
         >
