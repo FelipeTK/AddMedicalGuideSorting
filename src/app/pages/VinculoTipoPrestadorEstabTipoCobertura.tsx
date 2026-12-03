@@ -361,7 +361,13 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
         }
       >
         <GmField label="Rede">
-          <select value={formRede} onChange={(e) => setFormRede(e.target.value)}>
+          <select
+            value={formRede}
+            onChange={(e) => {
+              setFormRede(e.target.value);
+              setFormTipoPrestador("");
+            }}
+          >
             {OPCOES_REDE.map((o) => (
               <option key={o.value || "form-rede-vazio"} value={o.value}>
                 {o.label}
@@ -370,7 +376,11 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
           </select>
         </GmField>
         <GmField label="Tipo Prestador">
-          <select value={formTipoPrestador} onChange={(e) => setFormTipoPrestador(e.target.value)}>
+          <select
+            value={formTipoPrestador}
+            disabled={!formRede}
+            onChange={(e) => setFormTipoPrestador(e.target.value)}
+          >
             <option value="" />
             {TIPOS_PRESTADOR.map((t) => (
               <option key={t.codigo} value={t.codigo}>
