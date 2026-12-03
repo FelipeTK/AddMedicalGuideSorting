@@ -21,7 +21,6 @@ interface HistoricoAlteracao {
 const CRITERIOS_INICIAIS: CriterioOrdenacao[] = [
   { id: "ranking-pdq", nome: "Ranking PDQ", posicao: "" },
   { id: "preferencial", nome: "Preferencial", posicao: "" },
-  { id: "raio-km", nome: "Raio/KM", posicao: "" },
 ];
 
 export function OrdenacaoGuiaMedico() {
@@ -41,8 +40,8 @@ export function OrdenacaoGuiaMedico() {
   };
 
   const handlePosicaoChange = (id: string, valor: string) => {
-    // Aceita apenas números 1, 2, 3 ou vazio
-    if (valor !== "" && !["1", "2", "3"].includes(valor)) {
+    // Aceita apenas números 1, 2 ou vazio
+    if (valor !== "" && !["1", "2"].includes(valor)) {
       return;
     }
 
@@ -141,7 +140,6 @@ export function OrdenacaoGuiaMedico() {
                       <option value="">N/A</option>
                       <option value="1">1</option>
                       <option value="2">2</option>
-                      <option value="3">3</option>
                     </select>
                   </td>
                 </tr>
