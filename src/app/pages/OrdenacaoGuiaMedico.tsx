@@ -19,8 +19,8 @@ interface HistoricoAlteracao {
 }
 
 const CRITERIOS_INICIAIS: CriterioOrdenacao[] = [
-  { id: "ranking-pdq", nome: "Ranking PDQ", posicao: "" },
-  { id: "preferencial", nome: "Preferencial", posicao: "" },
+  { id: "ranking-pdq", nome: "Ranking PDQ (Município)", posicao: "" },
+  { id: "preferencial", nome: "Preferencial (Município)", posicao: "" },
   { id: "raio-km", nome: "Raio/KM", posicao: "" },
 ];
 
