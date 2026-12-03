@@ -1,0 +1,752 @@
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+import { Eraser, History, Plus, Search, Trash2 } from "lucide-react";
+import {
+  GmBtn,
+  GmField,
+  GmHistoricoModal,
+  GmModal,
+  GmPage,
+  GmSection,
+  GmToolbar,
+  formatarDataHora,
+  gravarHistorico,
+  lerHistorico,
+  type HistoricoItem,
+} from "../components/gm/GmPrimitives";
+
+const HIST_KEY = "historico-excecao-prestadores";
+
+const OPCOES_SN = [
+  { value: "", label: "" },
+  { value: "S", label: "Sim" },
+  { value: "N", label: "Não" },
+];
+
+const UNIMEDS_MOCK: Record<string, { nome: string; uf: string }> = {
+  "971": { nome: "Unimed Vitória", uf: "ES" },
+  "972": { nome: "Unimed Vila Velha", uf: "ES" },
+  "973": { nome: "Unimed Serra", uf: "ES" },
+  "974": { nome: "Unimed Rio", uf: "RJ" },
+  "975": { nome: "Unimed Belo Horizonte", uf: "MG" },
+};
+
+const PRESTADORES_MOCK: Record<string, { nome: string }> = {
+  "12345678000190": { nome: "Hospital Santa Maria Ltda" },
+  "98765432000111": { nome: "Clínica Ortopédica Central" },
+  "11122233344": { nome: "Dr. João Silva" },
+  "55566677788": { nome: "Dra. Maria Oliveira" },
+};
+
+type ExcecaoPrestador = {
+  id: string;
+  codUnimed: string;
+  nomeUnimed: string;
+  uf: string;
+  cnpjCpf: string;
+  nome: string;
+  redePtu: string;
+  redeExcecao: string;
+  urgEmergPtu: string;
+  divGuiaMedicoExcecao: string;
+  observacao: string;
+};
+
+const DADOS_INICIAIS: ExcecaoPrestador[] = [
+  {
+    id: "1",
+    codUnimed: "971",
+    nomeUnimed: "Unimed Vitória",
+    uf: "ES",
+    cnpjCpf: "12.345.678/0001-90",
+    nome: "Hospital Santa Maria Ltda",
+    redePtu: "S",
+    redeExcecao: "N",
+    urgEmergPtu: "S",
+    divGuiaMedicoExcecao: "N",
+    observacao: "Exceção cadastrada para rede indireta.",
+  },
+  {
+    id: "2",
+    codUnimed: "974",
+    nomeUnimed: "Unimed Rio",
+    uf: "RJ",
+    cnpjCpf: "98.765.432/0001-10",
+    nome: "Clínica Ortopédica Central",
+    redePtu: "N",
+    redeExcecao: "S",
+    urgEmergPtu: "N",
+    divGuiaMedicoExcecao: "S",
+    observacao: "",
+  },
+];
+
+const lookupInput: React.CSSProperties = {
+  width: 140,
+  height: 28,
+  padding: "3px 8px",
+  fontSize: 12,
+  border: "1px solid #ccc",
+  borderRadius: "3px 0 0 3px",
+  boxSizing: "border-box",
+};
+
+const lookupBtn: React.CSSProperties = {
+  width: 28,
+  height: 28,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  border: "1px solid #ccc",
+  borderLeft: 0,
+  background: "#f5f5f5",
+  cursor: "pointer",
+  flexShrink: 0,
+};
+
+const lookupNome: React.CSSProperties = {
+  flex: 1,
+  minWidth: 220,
+  height: 28,
+  padding: "3px 8px",
+  fontSize: 12,
+  border: "1px solid #ccc",
+  borderRadius: "0 3px 3px 0",
+  boxSizing: "border-box",
+  background: "#eee",
+};
+
+function labelSn(v: string) {
+  if (v === "S") return "Sim";
+  if (v === "N") return "Não";
+  return "";
+}
+
+function CodNomeLookup({
+  label,
+  required,
+  codigo,
+  nome,
+  readOnly,
+  protectedField,
+  onCodigoChange,
+  onBuscar,
+}: {
+  label: string;
+  required?: boolean;
+  codigo: string;
+  nome: string;
+  readOnly?: boolean;
+  protectedField?: boolean;
+  onCodigoChange: (v: string) => void;
+  onBuscar: () => void;
+}) {
+  const bg = protectedField || readOnly ? "#e8e8e8" : undefined;
+  return (
+    <GmField label={label} required={required} wide>
+      <div className="gm-field-control" style={{ display: "flex" }}>
+        <input
+          type="text"
+          value={codigo}
+          readOnly={readOnly}
+          maxLength={20}
+          placeholder="Código"
+          style={{ ...lookupInput, background: bg }}
+          onChange={(e) => onCodigoChange(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && onBuscar()}
+        />
+        {!readOnly && (
+          <button type="button" onClick={onBuscar} title={`Buscar ${label.toLowerCase()}`} style={lookupBtn}>
+            <Search size={13} />
+          </button>
+        )}
+        <input
+          type="text"
+          value={nome}
+          readOnly
+          placeholder="Preenchido automaticamente"
+          style={{ ...lookupNome, background: bg ?? "#eee" }}
+        />
+      </div>
+    </GmField>
+  );
+}
+
+export function ExcecaoPrestadores() {
+  const [lista, setLista] = useState<ExcecaoPrestador[]>(DADOS_INICIAIS);
+  const [seq, setSeq] = useState(3);
+  const [pesquisou, setPesquisou] = useState(false);
+  const [selecionados, setSelecionados] = useState<string[]>([]);
+
+  const [filtroCnpj, setFiltroCnpj] = useState("");
+  const [filtroCnpjNome, setFiltroCnpjNome] = useState("");
+  const [filtroUnimed, setFiltroUnimed] = useState("");
+  const [filtroUnimedNome, setFiltroUnimedNome] = useState("");
+
+  const [incluirOpen, setIncluirOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [editando, setEditando] = useState<ExcecaoPrestador | null>(null);
+  const [popupPrestadorOpen, setPopupPrestadorOpen] = useState(false);
+  const [popupUnimedOpen, setPopupUnimedOpen] = useState(false);
+  const [popupTarget, setPopupTarget] = useState<"filtro" | "form">("filtro");
+
+  const [formCnpj, setFormCnpj] = useState("");
+  const [formCnpjNome, setFormCnpjNome] = useState("");
+  const [formUnimed, setFormUnimed] = useState("");
+  const [formUnimedNome, setFormUnimedNome] = useState("");
+  const [formUf, setFormUf] = useState("");
+  const [formRede, setFormRede] = useState("");
+  const [formUrgEmerg, setFormUrgEmerg] = useState("");
+  const [formDivGuia, setFormDivGuia] = useState("");
+  const [formObs, setFormObs] = useState("");
+
+  const [histOpen, setHistOpen] = useState(false);
+  const [historico, setHistorico] = useState<HistoricoItem[]>([]);
+
+  const registrar = (campo: string, ant: string, novo: string) => {
+    gravarHistorico(HIST_KEY, [
+      {
+        id: `${Date.now()}-${campo}`,
+        dataHora: formatarDataHora(),
+        usuario: "Administrador do Sistema",
+        campo,
+        valorAnterior: ant,
+        valorAtual: novo,
+      },
+    ]);
+  };
+
+  const normalizarDoc = (v: string) => v.replace(/\D/g, "");
+
+  const buscarPrestador = (codigo: string, target: "filtro" | "form") => {
+    const chave = normalizarDoc(codigo);
+    const found = PRESTADORES_MOCK[chave];
+    if (!found) {
+      toast.error("Prestador não encontrado.");
+      return;
+    }
+    if (target === "filtro") {
+      setFiltroCnpj(codigo);
+      setFiltroCnpjNome(found.nome);
+    } else {
+      setFormCnpj(codigo);
+      setFormCnpjNome(found.nome);
+    }
+  };
+
+  const buscarUnimed = (codigo: string, target: "filtro" | "form") => {
+    const found = UNIMEDS_MOCK[codigo.trim()];
+    if (!found) {
+      toast.error("Unimed não encontrada.");
+      return;
+    }
+    if (target === "filtro") {
+      setFiltroUnimed(codigo);
+      setFiltroUnimedNome(found.nome);
+    } else {
+      setFormUnimed(codigo);
+      setFormUnimedNome(found.nome);
+      setFormUf(found.uf);
+    }
+  };
+
+  const limpar = () => {
+    setFiltroCnpj("");
+    setFiltroCnpjNome("");
+    setFiltroUnimed("");
+    setFiltroUnimedNome("");
+    setPesquisou(false);
+    setSelecionados([]);
+  };
+
+  const pesquisar = () => {
+    if (!filtroCnpj.trim() && !filtroUnimed.trim()) {
+      toast.error("Informe CNPJ/CPF ou Unimed para pesquisar.");
+      return;
+    }
+    setPesquisou(true);
+    setSelecionados([]);
+  };
+
+  const filtradas = useMemo(() => {
+    if (!pesquisou) return [];
+    return lista.filter((item) => {
+      if (filtroCnpj.trim()) {
+        const doc = normalizarDoc(filtroCnpj);
+        if (normalizarDoc(item.cnpjCpf) !== doc && !item.cnpjCpf.includes(filtroCnpj.trim())) {
+          return false;
+        }
+      }
+      if (filtroUnimed.trim() && item.codUnimed !== filtroUnimed.trim()) return false;
+      return true;
+    });
+  }, [lista, pesquisou, filtroCnpj, filtroUnimed]);
+
+  const resetForm = () => {
+    setFormCnpj("");
+    setFormCnpjNome("");
+    setFormUnimed("");
+    setFormUnimedNome("");
+    setFormUf("");
+    setFormRede("");
+    setFormUrgEmerg("");
+    setFormDivGuia("");
+    setFormObs("");
+  };
+
+  const abrirIncluir = () => {
+    resetForm();
+    setIncluirOpen(true);
+  };
+
+  const abrirEditar = (item: ExcecaoPrestador) => {
+    setEditando(item);
+    setFormCnpj(item.cnpjCpf);
+    setFormCnpjNome(item.nome);
+    setFormUnimed(item.codUnimed);
+    setFormUnimedNome(item.nomeUnimed);
+    setFormUf(item.uf);
+    setFormRede(item.redeExcecao);
+    setFormUrgEmerg(item.urgEmergPtu);
+    setFormDivGuia(item.divGuiaMedicoExcecao);
+    setFormObs(item.observacao);
+    setEditOpen(true);
+  };
+
+  const validarForm = (): boolean => {
+    if (!formCnpj.trim() || !formCnpjNome.trim()) {
+      toast.error("CNPJ/CPF é obrigatório.");
+      return false;
+    }
+    if (!formUnimed.trim() || !formUnimedNome.trim()) {
+      toast.error("Unimed é obrigatória.");
+      return false;
+    }
+    return true;
+  };
+
+  const salvarInclusao = () => {
+    if (!validarForm()) return;
+    const id = String(seq);
+    setSeq((n) => n + 1);
+    const novo: ExcecaoPrestador = {
+      id,
+      codUnimed: formUnimed.trim(),
+      nomeUnimed: formUnimedNome,
+      uf: formUf || UNIMEDS_MOCK[formUnimed.trim()]?.uf || "",
+      cnpjCpf: formCnpj.trim(),
+      nome: formCnpjNome,
+      redePtu: "S",
+      redeExcecao: formRede,
+      urgEmergPtu: formUrgEmerg,
+      divGuiaMedicoExcecao: formDivGuia,
+      observacao: formObs.trim(),
+    };
+    setLista((prev) => [...prev, novo]);
+    registrar(`Exceção prestador ${id}`, "", `${novo.cnpjCpf} / ${novo.codUnimed}`);
+    setIncluirOpen(false);
+    setPesquisou(true);
+    toast.success("Exceção incluída com sucesso.");
+  };
+
+  const salvarAlteracao = () => {
+    if (!editando || !validarForm()) return;
+    const atualizado: ExcecaoPrestador = {
+      ...editando,
+      redeExcecao: formRede,
+      urgEmergPtu: formUrgEmerg,
+      divGuiaMedicoExcecao: formDivGuia,
+      observacao: formObs.trim(),
+    };
+    setLista((prev) => prev.map((x) => (x.id === editando.id ? atualizado : x)));
+    registrar(`Exceção prestador ${editando.id}`, editando.observacao, formObs.trim());
+    setEditOpen(false);
+    toast.success("Exceção alterada com sucesso.");
+  };
+
+  const excluirPorIds = (ids: string[]) => {
+    if (ids.length === 0) {
+      toast.error("Selecione ao menos um registro.");
+      return;
+    }
+    ids.forEach((id) => {
+      const item = lista.find((x) => x.id === id);
+      if (item) registrar(`Exceção prestador ${id}`, `${item.cnpjCpf} / ${item.codUnimed}`, "");
+    });
+    setLista((prev) => prev.filter((x) => !ids.includes(x.id)));
+    setSelecionados([]);
+    toast.success(ids.length > 1 ? "Registros excluídos." : "Registro excluído.");
+  };
+
+  const toggleSelecionado = (id: string) => {
+    setSelecionados((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  const toggleTodos = () => {
+    if (selecionados.length === filtradas.length) {
+      setSelecionados([]);
+    } else {
+      setSelecionados(filtradas.map((x) => x.id));
+    }
+  };
+
+  const abrirPopupPrestador = (target: "filtro" | "form") => {
+    setPopupTarget(target);
+    setPopupPrestadorOpen(true);
+  };
+
+  const abrirPopupUnimed = (target: "filtro" | "form") => {
+    setPopupTarget(target);
+    setPopupUnimedOpen(true);
+  };
+
+  const formModalFields = (readOnlyKeys: boolean) => (
+    <>
+      {readOnlyKeys && (
+        <div style={{ marginBottom: 8, padding: "6px 10px", background: "#f0f0f0", fontSize: 12 }}>
+          Campos protegidos
+        </div>
+      )}
+      {!readOnlyKeys && (
+        <div style={{ marginBottom: 8, padding: "6px 10px", background: "#fdecea", fontSize: 12, color: "#a94442" }}>
+          Campos obrigatórios
+        </div>
+      )}
+      <CodNomeLookup
+        label="CNPJ/CPF"
+        required
+        codigo={formCnpj}
+        nome={formCnpjNome}
+        readOnly={readOnlyKeys}
+        protectedField={readOnlyKeys}
+        onCodigoChange={(v) => {
+          setFormCnpj(v);
+          setFormCnpjNome("");
+        }}
+        onBuscar={() => abrirPopupPrestador("form")}
+      />
+      <CodNomeLookup
+        label="Unimed"
+        required
+        codigo={formUnimed}
+        nome={formUnimedNome}
+        readOnly={readOnlyKeys}
+        protectedField={readOnlyKeys}
+        onCodigoChange={(v) => {
+          setFormUnimed(v);
+          setFormUnimedNome("");
+          setFormUf("");
+        }}
+        onBuscar={() => abrirPopupUnimed("form")}
+      />
+      <GmField label="Rede">
+        <select value={formRede} onChange={(e) => setFormRede(e.target.value)}>
+          {OPCOES_SN.map((o) => (
+            <option key={o.value || "vazio"} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      </GmField>
+      <GmField label="Urg/Emergência">
+        <select value={formUrgEmerg} onChange={(e) => setFormUrgEmerg(e.target.value)}>
+          {OPCOES_SN.map((o) => (
+            <option key={o.value || "vazio-u"} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      </GmField>
+      <GmField label="Divulga Guia Médico">
+        <select value={formDivGuia} onChange={(e) => setFormDivGuia(e.target.value)}>
+          {OPCOES_SN.map((o) => (
+            <option key={o.value || "vazio-d"} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      </GmField>
+      <GmField label="Observação" wide>
+        <textarea
+          value={formObs}
+          rows={4}
+          maxLength={500}
+          onChange={(e) => setFormObs(e.target.value)}
+          style={{ width: "100%", resize: "vertical" }}
+        />
+      </GmField>
+    </>
+  );
+
+  return (
+    <GmPage>
+      <div style={{ marginBottom: 8, fontSize: 12, color: "#777" }}>
+        TOP Saúde V12 &gt; Gestão Prestador &gt; Guia Médico &gt; Rede Indireta &gt;{" "}
+        <strong style={{ color: "#333" }}>Exceção de Prestadores</strong>
+      </div>
+
+      <GmToolbar
+        left={
+          <>
+            <GmBtn onClick={limpar}>
+              <Eraser className="w-3.5 h-3.5" />
+              Limpar
+            </GmBtn>
+            <GmBtn onClick={pesquisar}>Continuar</GmBtn>
+          </>
+        }
+        right={
+          <GmBtn
+            onClick={() => {
+              setHistorico(lerHistorico(HIST_KEY).slice(0, 30));
+              setHistOpen(true);
+            }}
+          >
+            <History className="w-3.5 h-3.5" />
+            Histórico
+          </GmBtn>
+        }
+      />
+
+      <GmSection
+        title="Buscar Exceção"
+        headerRight={
+          <GmBtn onClick={abrirIncluir}>
+            <Plus className="w-3.5 h-3.5" />
+            Adicionar +
+          </GmBtn>
+        }
+      >
+        <CodNomeLookup
+          label="CNPJ/CPF"
+          codigo={filtroCnpj}
+          nome={filtroCnpjNome}
+          onCodigoChange={(v) => {
+            setFiltroCnpj(v);
+            setFiltroCnpjNome("");
+          }}
+          onBuscar={() => abrirPopupPrestador("filtro")}
+        />
+        <CodNomeLookup
+          label="Unimed"
+          codigo={filtroUnimed}
+          nome={filtroUnimedNome}
+          onCodigoChange={(v) => {
+            setFiltroUnimed(v);
+            setFiltroUnimedNome("");
+          }}
+          onBuscar={() => abrirPopupUnimed("filtro")}
+        />
+        <div style={{ marginTop: 8 }}>
+          <GmBtn onClick={pesquisar}>
+            <Search className="w-3.5 h-3.5" />
+            Pesquisar
+          </GmBtn>
+        </div>
+      </GmSection>
+
+      <GmSection
+        title="Manutenção de Exceção"
+        headerRight={
+          <GmBtn variant="danger" onClick={() => excluirPorIds(selecionados)}>
+            Excluir registro(s)
+          </GmBtn>
+        }
+      >
+        {!pesquisou ? (
+          <p className="gm-empty">Informe os filtros e clique em Pesquisar ou Continuar.</p>
+        ) : (
+          <div className="gm-table-wrap">
+            <table className="gm-table">
+              <thead>
+                <tr>
+                  <th style={{ width: 36 }}>
+                    <input
+                      type="checkbox"
+                      checked={filtradas.length > 0 && selecionados.length === filtradas.length}
+                      onChange={toggleTodos}
+                    />
+                  </th>
+                  <th>Unimed</th>
+                  <th>UF</th>
+                  <th>CNPJ/CPF</th>
+                  <th>Nome</th>
+                  <th>Rede PTU</th>
+                  <th>Rede Exceção</th>
+                  <th>Urg/Emerg. PTU</th>
+                  <th>Div. Guia Medico Exceção</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtradas.length === 0 ? (
+                  <tr>
+                    <td colSpan={10} className="gm-empty">
+                      Nenhum registro encontrado.
+                    </td>
+                  </tr>
+                ) : (
+                  filtradas.map((item) => (
+                    <tr key={item.id}>
+                      <td>
+                        <input
+                          type="checkbox"
+                          checked={selecionados.includes(item.id)}
+                          onChange={() => toggleSelecionado(item.id)}
+                        />
+                      </td>
+                      <td>{item.codUnimed} - {item.nomeUnimed}</td>
+                      <td>{item.uf}</td>
+                      <td>{item.cnpjCpf}</td>
+                      <td>{item.nome}</td>
+                      <td>{labelSn(item.redePtu)}</td>
+                      <td>{labelSn(item.redeExcecao)}</td>
+                      <td>{labelSn(item.urgEmergPtu)}</td>
+                      <td>{labelSn(item.divGuiaMedicoExcecao)}</td>
+                      <td className="gm-actions">
+                        <button type="button" className="gm-link" onClick={() => abrirEditar(item)}>
+                          Alterar
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </GmSection>
+
+      <GmModal
+        open={incluirOpen}
+        onClose={() => setIncluirOpen(false)}
+        title="Incluir Exceção de Prestador"
+        large
+        footer={
+          <>
+            <GmBtn onClick={salvarInclusao}>Salvar</GmBtn>
+            <GmBtn onClick={() => setIncluirOpen(false)}>Voltar</GmBtn>
+          </>
+        }
+      >
+        {formModalFields(false)}
+      </GmModal>
+
+      <GmModal
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+        title="Alterar/Excluir Exceção"
+        large
+        footer={
+          <>
+            <GmBtn onClick={salvarAlteracao}>Alterar</GmBtn>
+            <GmBtn onClick={() => setEditOpen(false)}>Voltar</GmBtn>
+          </>
+        }
+      >
+        <div style={{ marginBottom: 12 }}>
+          <button
+            type="button"
+            title="Excluir registro"
+            onClick={() => {
+              if (!editando) return;
+              excluirPorIds([editando.id]);
+              setEditOpen(false);
+            }}
+            style={{ border: "none", background: "transparent", cursor: "pointer", color: "#c0392b" }}
+          >
+            <Trash2 size={18} />
+          </button>
+        </div>
+        {formModalFields(true)}
+      </GmModal>
+
+      <GmModal
+        open={popupPrestadorOpen}
+        onClose={() => setPopupPrestadorOpen(false)}
+        title="Selecionar prestador"
+        footer={<GmBtn onClick={() => setPopupPrestadorOpen(false)}>Fechar</GmBtn>}
+      >
+        <div className="gm-table-wrap">
+          <table className="gm-table">
+            <thead>
+              <tr>
+                <th>CNPJ/CPF</th>
+                <th>Nome</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(PRESTADORES_MOCK).map(([doc, info]) => (
+                <tr key={doc}>
+                  <td>{doc}</td>
+                  <td>{info.nome}</td>
+                  <td>
+                    <button
+                      type="button"
+                      className="gm-link"
+                      onClick={() => {
+                        buscarPrestador(doc, popupTarget);
+                        setPopupPrestadorOpen(false);
+                      }}
+                    >
+                      Selecionar
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </GmModal>
+
+      <GmModal
+        open={popupUnimedOpen}
+        onClose={() => setPopupUnimedOpen(false)}
+        title="Selecionar Unimed"
+        footer={<GmBtn onClick={() => setPopupUnimedOpen(false)}>Fechar</GmBtn>}
+      >
+        <div className="gm-table-wrap">
+          <table className="gm-table">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Nome</th>
+                <th>UF</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(UNIMEDS_MOCK).map(([cod, info]) => (
+                <tr key={cod}>
+                  <td>{cod}</td>
+                  <td>{info.nome}</td>
+                  <td>{info.uf}</td>
+                  <td>
+                    <button
+                      type="button"
+                      className="gm-link"
+                      onClick={() => {
+                        buscarUnimed(cod, popupTarget);
+                        setPopupUnimedOpen(false);
+                      }}
+                    >
+                      Selecionar
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </GmModal>
+
+      <GmHistoricoModal
+        open={histOpen}
+        onClose={() => setHistOpen(false)}
+        itens={historico}
+        legenda="Até 30 registros mais recentes na auditoria."
+      />
+    </GmPage>
+  );
+}

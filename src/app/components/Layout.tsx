@@ -98,6 +98,17 @@ const menuItems: MenuItem[] = [
         label: "Geração de PDF",
         path: "/geracao-pdf",
       },
+      {
+        id: "sub-rede-indireta",
+        label: "Rede Indireta",
+        children: [
+          {
+            id: "excecao-prestadores",
+            label: "Exceção de Prestadores",
+            path: "/excecao-prestadores",
+          },
+        ],
+      },
     ],
   },
 ];
@@ -109,6 +120,7 @@ export function Layout() {
     "sub-ordenacao-raio",
     "sub-especialidade",
     "sub-observacao",
+    "sub-rede-indireta",
   ]);
   const [searchTerm, setSearchTerm] = useState("");
   const location = useLocation();

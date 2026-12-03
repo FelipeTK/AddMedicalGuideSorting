@@ -14,6 +14,7 @@ import { TituloObservacaoGuiaMedico } from "./pages/TituloObservacaoGuiaMedico";
 import { TipoEstabelecimento } from "./pages/TipoEstabelecimento";
 import { GeracaoPdf } from "./pages/GeracaoPdf";
 import { TipoPrestadorTipoBusca } from "./pages/TipoPrestadorTipoBusca";
+import { ExcecaoPrestadores } from "./pages/ExcecaoPrestadores";
 
 export const router = createBrowserRouter([
   {
@@ -37,6 +38,7 @@ export const router = createBrowserRouter([
       { path: "especialidades-sem-vinculo", Component: EspecialidadesSemVinculo },
       { path: "geracao-pdf", Component: GeracaoPdf },
       { path: "tipo-prestador-tipo-busca", Component: TipoPrestadorTipoBusca },
+      { path: "excecao-prestadores", Component: ExcecaoPrestadores },
     ],
   },
 ]);
