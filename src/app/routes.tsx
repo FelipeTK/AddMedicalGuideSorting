@@ -6,6 +6,7 @@ import { OrdenacaoGuiaMedico } from "./pages/OrdenacaoGuiaMedico";
 import { EspecialidadeGuiaMedico } from "./pages/EspecialidadeGuiaMedico";
 import { VinculacaoEspecialidade } from "./pages/VinculacaoEspecialidade";
 import { TipoAtendimentoEspecialidade } from "./pages/TipoAtendimentoEspecialidade";
+import { ObservacoesPrestadores } from "./pages/ObservacoesPrestadores";
 
 export const router = createBrowserRouter([
   {
@@ -35,6 +36,10 @@ export const router = createBrowserRouter([
       {
         path: "tipo-atendimento-especialidade",
         Component: TipoAtendimentoEspecialidade,
+      },
+      {
+        path: "observacoes-prestadores",
+        Component: ObservacoesPrestadores,
       },
     ],
   },
