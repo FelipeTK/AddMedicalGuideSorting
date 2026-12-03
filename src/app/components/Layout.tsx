@@ -116,7 +116,7 @@ const menuItems: MenuItem[] = [
       },
       {
         id: "vinculo-tipo-prest-estab-cobertura",
-        label: "Vinculo Tipo Prestador Estab x Tipo Cobertura",
+        label: "Vínculo Tipo Prestador Estab x Tipo Cobertura",
         path: "/vinculo-tipo-prestador-estab-tipo-cobertura",
       },
     ],

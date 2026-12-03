@@ -267,7 +267,7 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
         TOP Saúde V12 &gt; Gestão Prestador &gt; Rede Indireta
         &gt;{" "}
         <strong style={{ color: "#333" }}>
-          Vinculo Tipo Prestador Estab x Tipo Cobertura
+          Vínculo Tipo Prestador Estab x Tipo Cobertura
         </strong>
       </div>
 
@@ -295,7 +295,7 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
       />
 
       <GmSection
-        title="Busca e Cadastro de Vinculo"
+        title="Busca e Cadastro de Vínculo"
         headerRight={
           <GmBtn onClick={abrirCadastro}>
             <Plus className="w-3.5 h-3.5" />
@@ -339,7 +339,7 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
         </GmField>
       </GmSection>
 
-      <GmSection title="Vinculos Cadastrados">
+      <GmSection title="Vínculos Cadastrados">
         {!pesquisou ? (
           <p className="gm-empty">
             Informe a Rede e clique em Continuar.
@@ -415,7 +415,7 @@ export function VinculoTipoPrestadorEstabTipoCobertura() {
       <GmModal
         open={cadOpen}
         onClose={() => setCadOpen(false)}
-        title="Cadastrar Vinculo"
+        title="Cadastrar Vínculo"
         footer={
           <>
             <GmBtn onClick={incluir}>Incluir</GmBtn>
