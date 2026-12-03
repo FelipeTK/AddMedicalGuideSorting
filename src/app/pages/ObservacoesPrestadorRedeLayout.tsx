@@ -1,10 +1,6 @@
 import { Outlet } from "react-router";
-import { ObservacoesPrestadorRedeProvider } from "./ObservacoesPrestadorRedeContext";
 
+/** Layout simplificado — a tela principal já concentra o fluxo prestador-first do projeto. */
 export function ObservacoesPrestadorRedeLayout() {
-  return (
-    <ObservacoesPrestadorRedeProvider>
-      <Outlet />
-    </ObservacoesPrestadorRedeProvider>
-  );
+  return <Outlet />;
 }

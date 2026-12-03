@@ -168,12 +168,12 @@ export function TipoAtendimentoEspecialidade() {
 
   const adicionarVinculo = () => {
     if (!especialidadeSelecionada) {
-      toast.error("Selecione uma Especialidade GME!");
+      toast.error("Selecione uma Especialidade Guia Médico!");
       return;
     }
 
     if (!tipoAtendimentoSelecionado) {
-      toast.error("Selecione um Tipo de Estabelecimento GME!");
+      toast.error("Selecione um Tipo de Estabelecimento!");
       return;
     }
 
@@ -183,7 +183,7 @@ export function TipoAtendimentoEspecialidade() {
     );
     if (especialidade && !especialidade.ativo) {
       toast.error(
-        "Não é permitido criar vínculo para Especialidade GME com status inativo!",
+        "Não é permitido criar vínculo para Especialidade Guia Médico com status inativo!",
       );
       return;
     }
@@ -198,7 +198,7 @@ export function TipoAtendimentoEspecialidade() {
 
     if (vinculoAtivo) {
       toast.error(
-        "Já existe um vínculo ativo para esta combinação de Especialidade GME e Tipo de Estabelecimento GME!",
+        "Já existe um vínculo ativo para esta combinação de Especialidade Guia Médico e Tipo de Estabelecimento!",
       );
       return;
     }
@@ -334,23 +334,21 @@ export function TipoAtendimentoEspecialidade() {
         TOP Saúde V12 &gt; Gestão Prestador &gt; Regras do Guia
         Médico &gt;{" "}
         <span className="font-semibold text-black">
-          Tipo de Estabelecimento GME x Especialidade
+          Tipo de Estabelecimento x Especialidade
         </span>
       </div>
 
       {/* Título e Botão de Histórico */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <h1 className="text-2xl font-bold text-[#008B8B]">
-          Tipo de Estabelecimento GME x Especialidade GME
+          Tipo de Estabelecimento x Especialidade
         </h1>
         <div className="flex flex-wrap gap-2 shrink-0">
           <Button
             type="button"
             variant="outline"
             onClick={() =>
-              navigate(
-                "/tipo-atendimento-especialidade/historico",
-              )
+              toast.message("Histórico: use o padrão modal das demais telas reescritas.")
             }
             className="h-9 text-sm border-gray-400"
           >
@@ -369,7 +367,7 @@ export function TipoAtendimentoEspecialidade() {
           <tbody>
             <tr>
               <td className="py-2 pr-4 text-right text-sm w-1/5">
-                Tipo de Estabelecimento GME:
+                Tipo de Estabelecimento:
               </td>
               <td className="py-2">
                 <select
@@ -390,7 +388,7 @@ export function TipoAtendimentoEspecialidade() {
             </tr>
             <tr>
               <td className="py-2 pr-4 text-right text-sm w-1/5">
-                Especialidade GME:
+                Especialidade Guia Médico:
               </td>
               <td className="py-2">
                 <select
@@ -466,10 +464,10 @@ export function TipoAtendimentoEspecialidade() {
           <thead>
             <tr className="bg-gray-100 border-b border-gray-300">
               <th className="px-4 py-2 text-left font-semibold border-r border-gray-300">
-                Tipo de Estabelecimento GME
+                Tipo de Estabelecimento
               </th>
               <th className="px-4 py-2 text-left font-semibold border-r border-gray-300">
-                Especialidade GME
+                Especialidade Guia Médico
               </th>
               <th className="px-4 py-2 text-center font-semibold border-r border-gray-300">
                 Status
@@ -558,7 +556,7 @@ export function TipoAtendimentoEspecialidade() {
             {/* Header do Modal */}
             <div className="bg-[#008B8B] text-white px-4 py-3 flex items-center justify-between">
               <h2 className="font-semibold">
-                Novo Vínculo - Tipo de Estabelecimento GME x
+                Novo Vínculo - Tipo de Estabelecimento x
                 Especialidade
               </h2>
               <button
@@ -575,7 +573,7 @@ export function TipoAtendimentoEspecialidade() {
                 <tbody>
                   <tr>
                     <td className="py-2 pr-4 text-right text-sm font-medium w-1/3">
-                      Tipo de Estabelecimento GME:{" "}
+                      Tipo de Estabelecimento:{" "}
                       <span className="text-red-600">*</span>
                     </td>
                     <td className="py-2">
@@ -599,7 +597,7 @@ export function TipoAtendimentoEspecialidade() {
                   </tr>
                   <tr>
                     <td className="py-2 pr-4 text-right text-sm font-medium w-1/3">
-                      Especialidade GME:{" "}
+                      Especialidade Guia Médico:{" "}
                       <span className="text-red-600">*</span>
                     </td>
                     <td className="py-2">
@@ -628,8 +626,8 @@ export function TipoAtendimentoEspecialidade() {
                 <p className="text-xs text-yellow-800">
                   <strong>Atenção:</strong> Não será permitida a
                   duplicidade de vínculo ativo para a mesma
-                  combinação de Tipo de Estabelecimento GME e
-                  Especialidade GME.
+                  combinação de Tipo de Estabelecimento e
+                  Especialidade Guia Médico.
                 </p>
               </div>
             </div>
@@ -681,7 +679,7 @@ export function TipoAtendimentoEspecialidade() {
                     <div className="grid grid-cols-3 gap-4 text-sm">
                       <div>
                         <span className="font-semibold text-blue-900">
-                          Especialidade GME:
+                          Especialidade Guia Médico:
                         </span>{" "}
                         <span className="text-blue-700">
                           {filtroEspecialidade
@@ -693,7 +691,7 @@ export function TipoAtendimentoEspecialidade() {
                       </div>
                       <div>
                         <span className="font-semibold text-blue-900">
-                          Tipo de Estabelecimento GME:
+                          Tipo de Estabelecimento:
                         </span>{" "}
                         <span className="text-blue-700">
                           {filtroTipoAtendimento
@@ -728,10 +726,10 @@ export function TipoAtendimentoEspecialidade() {
                         #
                       </th>
                       <th className="px-6 py-3 text-left font-semibold border-r border-gray-300 w-4/12">
-                        Tipo de Estabelecimento GME
+                        Tipo de Estabelecimento
                       </th>
                       <th className="px-6 py-3 text-left font-semibold border-r border-gray-300 w-4/12">
-                        Especialidade GME
+                        Especialidade Guia Médico
                       </th>
                       <th className="px-6 py-3 text-center font-semibold border-r border-gray-300 w-2/12">
                         Status

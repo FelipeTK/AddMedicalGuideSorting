@@ -191,7 +191,7 @@ export function VinculacaoEspecialidade() {
 
   const abrirModal = (tipo: TipoVinculo) => {
     if (!especialidadeSelecionada) {
-      toast.error("Selecione uma Especialidade GME antes de adicionar vínculos!");
+      toast.error("Selecione uma Especialidade Guia Médico antes de adicionar vínculos!");
       return;
     }
     setTipoVinculoModal(tipo);
@@ -379,13 +379,13 @@ export function VinculacaoEspecialidade() {
       {/* Título e Botões */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <h1 className="text-2xl font-bold text-[#008B8B]">
-          Vinculação de Especialidade do Guia Médico (GME-TOP)
+          Vinculação da Especialidade do Guia Médico
         </h1>
         <div className="flex flex-wrap gap-2 shrink-0">
           <Button
             type="button"
             variant="outline"
-            onClick={() => navigate("/vinculacao-especialidade/historico")}
+            onClick={() => toast.message("Histórico disponível nas telas reescritas (modal).")}
             className="h-9 text-sm border-gray-400"
           >
             <History className="w-4 h-4 mr-2" />
@@ -405,7 +405,7 @@ export function VinculacaoEspecialidade() {
       <div className="bg-gray-50 border border-gray-300 p-4 mb-6">
         <div className="flex items-center gap-4 mb-4">
           <label className="text-sm font-medium w-48 text-right">
-            Especialidade GME: <span className="text-red-600">*</span>
+            Especialidade Guia Médico: <span className="text-red-600">*</span>
           </label>
           <select
             value={especialidadeSelecionada}

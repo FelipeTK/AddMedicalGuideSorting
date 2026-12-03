@@ -1,444 +1,356 @@
-import { useState } from "react";
-import { useNavigate } from "react-router";
-import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { History, Search, Plus, Edit2, Trash2, X } from "lucide-react";
+import { Eraser, History, Plus, Search } from "lucide-react";
+import {
+  GmBtn,
+  GmField,
+  GmHelp,
+  GmHistoricoModal,
+  GmModal,
+  GmPage,
+  GmSection,
+  GmToolbar,
+  formatarDataHora,
+  gravarHistorico,
+  lerHistorico,
+  type HistoricoItem,
+} from "../components/gm/GmPrimitives";
 
-interface Especialidade {
-  id: string;
-  codigo: string;
+const HIST_KEY = "historico-especialidade-guia-medico";
+
+type Especialidade = {
+  codigo: number;
   descricao: string;
-  ativo: boolean;
-  vinculosAtivos: number;
-}
+  status: "A" | "I";
+  vinculos: number;
+};
 
-interface HistoricoAlteracao {
-  id: string;
-  dataHora: Date;
-  usuario: string;
-  especialidadeId: string;
-  especialidadeNome: string;
-  campo: string;
-  valorAnterior: string;
-  valorNovo: string;
-}
-
-// Dados mock iniciais
-const ESPECIALIDADES_MOCK: Especialidade[] = [
-  { id: "1", codigo: "001", descricao: "Cardiologia", ativo: true, vinculosAtivos: 5 },
-  { id: "2", codigo: "002", descricao: "Ortopedia", ativo: true, vinculosAtivos: 3 },
-  { id: "3", codigo: "003", descricao: "Pediatria", ativo: true, vinculosAtivos: 0 },
-  { id: "4", codigo: "004", descricao: "Dermatologia", ativo: true, vinculosAtivos: 0 },
-  { id: "5", codigo: "005", descricao: "Neurologia", ativo: false, vinculosAtivos: 0 },
+const MOCK: Especialidade[] = [
+  { codigo: 1, descricao: "Cardiologia", status: "A", vinculos: 5 },
+  { codigo: 2, descricao: "Ortopedia", status: "A", vinculos: 3 },
+  { codigo: 3, descricao: "Pediatria", status: "A", vinculos: 0 },
+  { codigo: 4, descricao: "Dermatologia", status: "A", vinculos: 0 },
+  { codigo: 5, descricao: "Neurologia", status: "I", vinculos: 0 },
 ];
 
 export function EspecialidadeGuiaMedico() {
-  const navigate = useNavigate();
-  const [especialidades, setEspecialidades] = useState<Especialidade[]>(ESPECIALIDADES_MOCK);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [modoEdicao, setModoEdicao] = useState(false);
-  const [especialidadeEditando, setEspecialidadeEditando] = useState<Especialidade | null>(null);
-  
-  // Campos do formulário
-  const [formCodigo, setFormCodigo] = useState("");
-  const [formDescricao, setFormDescricao] = useState("");
-  const [formAtivo, setFormAtivo] = useState(true);
+  const [lista, setLista] = useState<Especialidade[]>(MOCK);
+  const [seq, setSeq] = useState(6);
+  const [busca, setBusca] = useState("");
+  const [filtroDesc, setFiltroDesc] = useState("");
+  const [filtroStatus, setFiltroStatus] = useState("");
+  const [filtroVinculos, setFiltroVinculos] = useState("");
+  const [pesquisou, setPesquisou] = useState(false);
+  const [filtroAvOpen, setFiltroAvOpen] = useState(false);
+  const [cadOpen, setCadOpen] = useState(false);
+  const [editando, setEditando] = useState<Especialidade | null>(null);
+  const [formDesc, setFormDesc] = useState("");
+  const [formStatus, setFormStatus] = useState<"A" | "I">("A");
+  const [histOpen, setHistOpen] = useState(false);
+  const [historico, setHistorico] = useState<HistoricoItem[]>([]);
 
-  const registrarHistorico = (
-    especialidadeId: string,
-    especialidadeNome: string,
-    campo: string,
-    valorAnterior: string,
-    valorNovo: string
-  ) => {
-    const novoRegistro: HistoricoAlteracao = {
-      id: `${Date.now()}-${Math.random()}`,
-      dataHora: new Date(),
-      usuario: "Administrador do Sistema",
-      especialidadeId,
-      especialidadeNome,
-      campo,
-      valorAnterior,
-      valorNovo,
-    };
-    // Salvar no localStorage
-    const historicoAtual = JSON.parse(
-      localStorage.getItem("historico-especialidade-guia-medico") || "[]"
-    );
-    localStorage.setItem(
-      "historico-especialidade-guia-medico",
-      JSON.stringify([novoRegistro, ...historicoAtual])
-    );
+  const filtradas = useMemo(() => {
+    if (!pesquisou) return [];
+    return lista.filter((e) => {
+      const termo = (filtroDesc || busca).trim().toLowerCase();
+      if (termo && !e.descricao.toLowerCase().includes(termo)) return false;
+      if (filtroStatus && e.status !== filtroStatus) return false;
+      if (filtroVinculos !== "" && String(e.vinculos) !== filtroVinculos.trim()) return false;
+      return true;
+    });
+  }, [lista, pesquisou, busca, filtroDesc, filtroStatus, filtroVinculos]);
+
+  const registrar = (campo: string, ant: string, novo: string) => {
+    gravarHistorico(HIST_KEY, [
+      {
+        id: `${Date.now()}-${campo}`,
+        dataHora: formatarDataHora(),
+        usuario: "Administrador do Sistema",
+        campo,
+        valorAnterior: ant,
+        valorAtual: novo,
+      },
+    ]);
   };
 
-  const abrirModalNovo = () => {
-    setModoEdicao(false);
-    setEspecialidadeEditando(null);
-    setFormCodigo("");
-    setFormDescricao("");
-    setFormAtivo(true);
-    setIsModalOpen(true);
+  const limpar = () => {
+    setBusca("");
+    setFiltroDesc("");
+    setFiltroStatus("");
+    setFiltroVinculos("");
+    setPesquisou(false);
   };
 
-  const abrirModalEdicao = (especialidade: Especialidade) => {
-    setModoEdicao(true);
-    setEspecialidadeEditando(especialidade);
-    setFormCodigo(especialidade.codigo);
-    setFormDescricao(especialidade.descricao);
-    setFormAtivo(especialidade.ativo);
-    setIsModalOpen(true);
-  };
-
-  const fecharModal = () => {
-    setIsModalOpen(false);
-    setEspecialidadeEditando(null);
-    setFormCodigo("");
-    setFormDescricao("");
-    setFormAtivo(true);
-  };
-
-  const handleSalvar = () => {
-    if (!formCodigo.trim() || !formDescricao.trim()) {
-      toast.error("Código e Descrição são obrigatórios!");
+  const continuar = () => {
+    if (!busca.trim() && !filtroDesc.trim() && !filtroStatus && !filtroVinculos.trim()) {
+      toast.error("Preencha pelo menos um campo para pesquisar.");
       return;
     }
+    setPesquisou(true);
+  };
 
-    if (modoEdicao && especialidadeEditando) {
-      // Editar especialidade existente
-      setEspecialidades((prev) =>
-        prev.map((esp) => {
-          if (esp.id === especialidadeEditando.id) {
-            // Registrar alterações
-            if (esp.codigo !== formCodigo) {
-              registrarHistorico(esp.id, formDescricao, "Código", esp.codigo, formCodigo);
-            }
-            if (esp.descricao !== formDescricao) {
-              registrarHistorico(esp.id, formDescricao, "Descrição", esp.descricao, formDescricao);
-            }
-            if (esp.ativo !== formAtivo) {
-              registrarHistorico(
-                esp.id,
-                formDescricao,
-                "Status",
-                esp.ativo ? "Ativo" : "Inativo",
-                formAtivo ? "Ativo" : "Inativo"
-              );
-            }
-            return {
-              ...esp,
-              codigo: formCodigo,
-              descricao: formDescricao,
-              ativo: formAtivo,
-            };
-          }
-          return esp;
-        })
+  const abrirNovo = () => {
+    setEditando(null);
+    setFormDesc("");
+    setFormStatus("A");
+    setCadOpen(true);
+  };
+
+  const abrirEditar = (e: Especialidade) => {
+    setEditando(e);
+    setFormDesc(e.descricao);
+    setFormStatus(e.status);
+    setCadOpen(true);
+  };
+
+  const salvar = () => {
+    if (!formDesc.trim()) {
+      toast.error("Informe a descrição.");
+      return;
+    }
+    if (editando) {
+      registrar(`Especialidade ${editando.codigo}`, editando.descricao, formDesc.trim());
+      if (editando.status !== formStatus) {
+        registrar(
+          `Status especialidade ${editando.codigo}`,
+          editando.status === "A" ? "Ativo" : "Inativo",
+          formStatus === "A" ? "Ativo" : "Inativo"
+        );
+      }
+      setLista((prev) =>
+        prev.map((x) =>
+          x.codigo === editando.codigo
+            ? { ...x, descricao: formDesc.trim(), status: formStatus }
+            : x
+        )
       );
-      toast.success("Especialidade atualizada com sucesso!");
     } else {
-      // Incluir nova especialidade
-      const novaEspecialidade: Especialidade = {
-        id: `${Date.now()}`,
-        codigo: formCodigo,
-        descricao: formDescricao,
-        ativo: formAtivo,
-        vinculosAtivos: 0,
-      };
-      setEspecialidades((prev) => [...prev, novaEspecialidade]);
-      registrarHistorico(
-        novaEspecialidade.id,
-        formDescricao,
-        "Cadastro",
-        "-",
-        "Especialidade criada"
-      );
-      toast.success("Especialidade cadastrada com sucesso!");
+      const codigo = seq;
+      setSeq((n) => n + 1);
+      setLista((prev) => [
+        ...prev,
+        { codigo, descricao: formDesc.trim(), status: formStatus, vinculos: 0 },
+      ]);
+      registrar(`Especialidade ${codigo}`, "", formDesc.trim());
     }
-
-    fecharModal();
+    setCadOpen(false);
+    setPesquisou(true);
+    toast.success("Especialidade salva com sucesso.");
   };
-
-  const handleInativar = (especialidade: Especialidade) => {
-    if (especialidade.vinculosAtivos > 0) {
-      toast.error(
-        "Operação não permitida. Existem vínculos ativos para esta especialidade. Remova-os antes de continuar."
-      );
-      return;
-    }
-
-    setEspecialidades((prev) =>
-      prev.map((esp) => {
-        if (esp.id === especialidade.id) {
-          const novoStatus = !esp.ativo;
-          registrarHistorico(
-            esp.id,
-            esp.descricao,
-            "Status",
-            esp.ativo ? "Ativo" : "Inativo",
-            novoStatus ? "Ativo" : "Inativo"
-          );
-          return { ...esp, ativo: novoStatus };
-        }
-        return esp;
-      })
-    );
-    toast.success(`Especialidade ${!especialidade.ativo ? "ativada" : "inativada"} com sucesso!`);
-  };
-
-  const handleExcluir = (especialidade: Especialidade) => {
-    if (especialidade.vinculosAtivos > 0) {
-      toast.error(
-        "Operação não permitida. Existem vínculos ativos para esta especialidade. Remova-os antes de continuar."
-      );
-      return;
-    }
-
-    if (confirm(`Deseja realmente excluir a especialidade "${especialidade.descricao}"?`)) {
-      registrarHistorico(especialidade.id, especialidade.descricao, "Exclusão", "Ativo", "Excluído");
-      setEspecialidades((prev) => prev.filter((esp) => esp.id !== especialidade.id));
-      toast.success("Especialidade excluída com sucesso!");
-    }
-  };
-
-  const formatarDataHora = (data: Date): string => {
-    return new Intl.DateTimeFormat("pt-BR", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    }).format(data);
-  };
-
-  const especialidadesFiltradas = especialidades.filter(
-    (esp) =>
-      esp.codigo.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      esp.descricao.toLowerCase().includes(searchTerm.toLowerCase())
-  );
 
   return (
-    <div className="p-6">
-      {/* Breadcrumb */}
-      <div className="mb-4 text-sm text-gray-600">
-        TOP Saúde V12 &gt; Gestão Prestador &gt; Regras do Guia Médico &gt;{" "}
-        <span className="font-semibold text-black">Especialidade do Guia Médico</span>
-      </div>
-
-      {/* Título e Botão de Histórico */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-        <h1 className="text-2xl font-bold text-[#008B8B]">
-          Especialidade do Guia Médico (GME)
-        </h1>
-        <div className="flex flex-wrap gap-2 shrink-0">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => navigate("/especialidade-guia-medico/historico")}
-            className="h-9 text-sm border-gray-400"
+    <GmPage>
+      <GmToolbar
+        left={
+          <>
+            <GmBtn onClick={limpar}>
+              <Eraser className="w-3.5 h-3.5" />
+              Limpar
+            </GmBtn>
+            <GmBtn onClick={continuar}>Continuar</GmBtn>
+          </>
+        }
+        right={
+          <GmBtn
+            onClick={() => {
+              setHistorico(lerHistorico(HIST_KEY).slice(0, 30));
+              setHistOpen(true);
+            }}
           >
-            <History className="w-4 h-4 mr-2" />
+            <History className="w-3.5 h-3.5" />
             Histórico
-          </Button>
-        </div>
-      </div>
+          </GmBtn>
+        }
+      />
 
-      {/* Área de Pesquisa */}
-      <div className="bg-gray-50 border border-gray-300 p-4 mb-6">
-        <div className="flex items-center gap-4 mb-4">
-          <label className="text-sm font-medium w-24 text-right">Pesquisar:</label>
-          <div className="relative flex-1 max-w-md">
-            <Input
-              type="text"
-              placeholder="Código ou Descrição..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="h-8 text-sm pr-8"
-            />
-            <Search className="absolute right-2 top-2 w-4 h-4 text-gray-400" />
+      <GmSection title="Pesquisa e cadastro de especialidade">
+        <div className="gm-toolbar-row">
+          <div className="gm-busca-wrap">
+            <div className="gm-busca-group">
+              <span className="gm-field-addon">Especialidade:</span>
+              <input
+                value={busca}
+                placeholder="Selecione..."
+                maxLength={120}
+                onChange={(e) => setBusca(e.target.value)}
+              />
+              <GmBtn title="Filtro avançado" onClick={() => setFiltroAvOpen(true)}>
+                <Search className="w-3.5 h-3.5" />
+              </GmBtn>
+            </div>
           </div>
-        </div>
-        <div className="flex justify-end">
-          <Button
-            onClick={abrirModalNovo}
-            className="bg-[#006400] hover:bg-[#005000] text-white h-8 px-4 text-sm"
-          >
-            <Plus className="w-4 h-4 mr-1" />
+          <GmBtn onClick={abrirNovo}>
+            <Plus className="w-3.5 h-3.5" />
             Nova Especialidade
-          </Button>
+          </GmBtn>
         </div>
-      </div>
+        <GmHelp>
+          Utilize o campo Buscar (descrição da especialidade) ou o filtro avançado e clique em
+          Continuar para pesquisar. Alterações na grade (nova, editar, status, exclusão) são
+          gravadas ao confirmar em cada ação.
+        </GmHelp>
+      </GmSection>
 
-      {/* Tabela de Especialidades */}
-      <div className="bg-white border border-gray-300 overflow-hidden mb-6">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="bg-[#008B8B] text-white">
-              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Código</th>
-              <th className="px-4 py-2 text-left font-semibold border-r border-gray-400">Descrição</th>
-              <th className="px-4 py-2 text-center font-semibold border-r border-gray-400">Status</th>
-              <th className="px-4 py-2 text-center font-semibold border-r border-gray-400">Vínculos</th>
-              <th className="px-4 py-2 text-center font-semibold">Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            {especialidadesFiltradas.length === 0 ? (
-              <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-gray-500">
-                  Nenhuma especialidade encontrada
-                </td>
-              </tr>
-            ) : (
-              especialidadesFiltradas.map((especialidade, index) => (
-                <tr
-                  key={especialidade.id}
-                  className={`${index % 2 === 0 ? "bg-white" : "bg-gray-50"} hover:bg-gray-100 border-b border-gray-200`}
-                >
-                  <td className="px-4 py-2 border-r border-gray-200">{especialidade.codigo}</td>
-                  <td className="px-4 py-2 border-r border-gray-200">{especialidade.descricao}</td>
-                  <td className="px-4 py-2 text-center border-r border-gray-200">
-                    <span
-                      className={`px-2 py-1 rounded text-xs font-semibold ${
-                        especialidade.ativo
-                          ? "bg-green-100 text-green-800"
-                          : "bg-red-100 text-red-800"
-                      }`}
-                    >
-                      {especialidade.ativo ? "Ativo" : "Inativo"}
-                    </span>
-                  </td>
-                  <td className="px-4 py-2 text-center border-r border-gray-200">
-                    {especialidade.vinculosAtivos > 0 ? (
-                      <span className="text-orange-600 font-semibold">
-                        {especialidade.vinculosAtivos}
-                      </span>
-                    ) : (
-                      <span className="text-gray-400">0</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-2 text-center">
-                    <div className="flex items-center justify-center gap-2">
-                      <button
-                        onClick={() => abrirModalEdicao(especialidade)}
-                        className="text-blue-600 hover:text-blue-800 p-1"
-                        title="Editar"
-                      >
-                        <Edit2 className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={() => handleInativar(especialidade)}
-                        className={`px-3 py-1 rounded text-xs font-semibold ${
-                          especialidade.ativo
-                            ? "bg-orange-500 hover:bg-orange-600 text-white"
-                            : "bg-green-500 hover:bg-green-600 text-white"
-                        }`}
-                        title={especialidade.ativo ? "Inativar" : "Ativar"}
-                      >
-                        {especialidade.ativo ? "Inativar" : "Ativar"}
-                      </button>
-                      <button
-                        onClick={() => handleExcluir(especialidade)}
-                        className="text-red-600 hover:text-red-800 p-1"
-                        title="Excluir"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </td>
+      <GmSection title="Especialidades cadastradas">
+        {!pesquisou ? (
+          <p className="gm-empty">Informe um filtro e clique em Continuar.</p>
+        ) : (
+          <div className="gm-table-wrap">
+            <table className="gm-table">
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Descrição</th>
+                  <th>Status</th>
+                  <th>Número de Vínculos</th>
+                  <th>Ações</th>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Modal de Cadastro/Edição */}
-      {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white border-2 border-gray-400 shadow-lg w-full max-w-2xl">
-            {/* Header do Modal */}
-            <div className="bg-[#008B8B] text-white px-4 py-3 flex items-center justify-between">
-              <h2 className="font-semibold">
-                {modoEdicao ? "Editar Especialidade" : "Nova Especialidade"}
-              </h2>
-              <button
-                onClick={fecharModal}
-                className="text-white hover:text-gray-200"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Corpo do Modal */}
-            <div className="p-6">
-              <table className="w-full">
-                <tbody>
+              </thead>
+              <tbody>
+                {filtradas.length === 0 ? (
                   <tr>
-                    <td className="py-2 pr-4 text-right text-sm font-medium w-1/3">
-                      Código: <span className="text-red-600">*</span>
-                    </td>
-                    <td className="py-2">
-                      <Input
-                        type="text"
-                        value={formCodigo}
-                        onChange={(e) => setFormCodigo(e.target.value)}
-                        className="h-8 text-sm max-w-xs"
-                        placeholder="Ex: 001"
-                      />
+                    <td colSpan={5} className="gm-empty">
+                      Nenhum registro encontrado.
                     </td>
                   </tr>
-                  <tr>
-                    <td className="py-2 pr-4 text-right text-sm font-medium">
-                      Descrição: <span className="text-red-600">*</span>
-                    </td>
-                    <td className="py-2">
-                      <Input
-                        type="text"
-                        value={formDescricao}
-                        onChange={(e) => setFormDescricao(e.target.value)}
-                        className="h-8 text-sm"
-                        placeholder="Ex: Cardiologia"
-                      />
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="py-2 pr-4 text-right text-sm font-medium">Status:</td>
-                    <td className="py-2">
-                      <label className="flex items-center gap-2">
-                        <input
-                          type="checkbox"
-                          checked={formAtivo}
-                          onChange={(e) => setFormAtivo(e.target.checked)}
-                          className="w-4 h-4"
-                        />
-                        <span className="text-sm">Ativo</span>
-                      </label>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            {/* Footer do Modal */}
-            <div className="bg-gray-100 px-6 py-3 flex justify-end gap-2 border-t border-gray-300">
-              <Button
-                onClick={fecharModal}
-                className="bg-gray-500 hover:bg-gray-600 text-white h-8 px-4 text-sm"
-              >
-                Cancelar
-              </Button>
-              <Button
-                onClick={handleSalvar}
-                className="bg-[#006400] hover:bg-[#005000] text-white h-8 px-4 text-sm"
-              >
-                Salvar
-              </Button>
-            </div>
+                ) : (
+                  filtradas.map((e) => (
+                    <tr key={e.codigo}>
+                      <td>{e.codigo}</td>
+                      <td>{e.descricao}</td>
+                      <td>
+                        <span className={e.status === "A" ? "gm-status-ativo" : "gm-status-inativo"}>
+                          {e.status === "A" ? "Ativo" : "Inativo"}
+                        </span>
+                      </td>
+                      <td>{e.vinculos}</td>
+                      <td className="gm-actions">
+                        <button type="button" className="gm-link" onClick={() => abrirEditar(e)}>
+                          Editar
+                        </button>
+                        <button
+                          type="button"
+                          className="gm-link"
+                          onClick={() => {
+                            const novo = e.status === "A" ? "I" : "A";
+                            setLista((prev) =>
+                              prev.map((x) => (x.codigo === e.codigo ? { ...x, status: novo } : x))
+                            );
+                            registrar(
+                              `Status especialidade ${e.codigo}`,
+                              e.status === "A" ? "Ativo" : "Inativo",
+                              novo === "A" ? "Ativo" : "Inativo"
+                            );
+                          }}
+                        >
+                          {e.status === "A" ? "Inativar" : "Ativar"}
+                        </button>
+                        <button
+                          type="button"
+                          className="gm-link gm-link-danger"
+                          onClick={() => {
+                            if (e.vinculos > 0) {
+                              toast.error("Não é possível excluir especialidade com vínculos.");
+                              return;
+                            }
+                            setLista((prev) => prev.filter((x) => x.codigo !== e.codigo));
+                            registrar(`Especialidade ${e.codigo}`, e.descricao, "");
+                            toast.success("Especialidade excluída.");
+                          }}
+                        >
+                          Excluir
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+      </GmSection>
+
+      <GmModal
+        open={filtroAvOpen}
+        onClose={() => setFiltroAvOpen(false)}
+        title="Buscar especialidade guia médico"
+        footer={
+          <>
+            <GmBtn
+              onClick={() => {
+                setBusca(filtroDesc);
+                setFiltroAvOpen(false);
+                setPesquisou(true);
+              }}
+            >
+              Aplicar
+            </GmBtn>
+            <GmBtn onClick={() => setFiltroAvOpen(false)}>Fechar</GmBtn>
+          </>
+        }
+      >
+        <GmField label="Descrição (nome)" wide>
+          <input value={filtroDesc} maxLength={120} onChange={(e) => setFiltroDesc(e.target.value)} />
+        </GmField>
+        <GmField label="Status">
+          <select value={filtroStatus} onChange={(e) => setFiltroStatus(e.target.value)}>
+            <option value=""></option>
+            <option value="A">Ativo</option>
+            <option value="I">Inativo</option>
+          </select>
+        </GmField>
+        <GmField label="Número de vínculos">
+          <input
+            value={filtroVinculos}
+            maxLength={8}
+            onChange={(e) => setFiltroVinculos(e.target.value.replace(/\D/g, ""))}
+          />
+        </GmField>
+        <GmHelp>Preencha pelo menos um campo para aplicar o filtro.</GmHelp>
+      </GmModal>
+
+      <GmModal
+        open={cadOpen}
+        onClose={() => setCadOpen(false)}
+        title={editando ? "Editar Especialidade" : "Nova Especialidade"}
+        footer={
+          <>
+            <GmBtn onClick={salvar}>Salvar</GmBtn>
+            <GmBtn onClick={() => setCadOpen(false)}>Voltar</GmBtn>
+          </>
+        }
+      >
+        <GmField label="Descrição" required wide>
+          <input value={formDesc} maxLength={100} onChange={(e) => setFormDesc(e.target.value)} />
+        </GmField>
+        <GmField label="Status" required>
+          <div className="gm-control-box">
+            <label className="gm-radio-inline">
+              <input
+                type="radio"
+                checked={formStatus === "A"}
+                onChange={() => setFormStatus("A")}
+              />{" "}
+              Ativo
+            </label>
+            <label className="gm-radio-inline">
+              <input
+                type="radio"
+                checked={formStatus === "I"}
+                onChange={() => setFormStatus("I")}
+              />{" "}
+              Inativo
+            </label>
+          </div>
+        </GmField>
+      </GmModal>
+
+      <GmHistoricoModal
+        open={histOpen}
+        onClose={() => setHistOpen(false)}
+        itens={historico}
+        legenda="Até 30 registros mais recentes na auditoria."
+      />
+    </GmPage>
   );
 }

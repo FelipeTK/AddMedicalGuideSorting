@@ -1,6 +1,16 @@
 import { useState } from "react";
 import { Outlet, Link, useLocation } from "react-router";
-import { ChevronRight, ChevronDown, Menu, User, Settings, Home as HomeIcon, RefreshCw, Search, X, Play } from "lucide-react";
+import {
+  ChevronRight,
+  ChevronDown,
+  Menu,
+  User,
+  Home as HomeIcon,
+  RefreshCw,
+  Search,
+  X,
+  Play,
+} from "lucide-react";
 import { Input } from "./ui/input";
 
 interface MenuItem {
@@ -12,33 +22,70 @@ interface MenuItem {
 
 const menuItems: MenuItem[] = [
   {
-    id: "regras-guia-medico",
+    id: "guia-medico",
     label: "Guia Médico",
     children: [
       {
         id: "sub-ordenacao-raio",
         label: "Ordenação e Raio",
         children: [
-          { id: "ordenacao-guia-medico", label: "Ordenação do Guia Médico", path: "/ordenacao-guia-medico" },
-          { id: "definicao-raio-guia-medico", label: "Definição do Raio de Abrangência", path: "/definicao-raio-guia-medico" },
+          {
+            id: "ordenacao-guia-medico",
+            label: "Ordenação do Guia Médico",
+            path: "/ordenacao-guia-medico",
+          },
+          {
+            id: "definicao-raio-guia-medico",
+            label: "Definição do Raio de Abrangência",
+            path: "/definicao-raio-guia-medico",
+          },
         ],
       },
       {
         id: "sub-especialidade",
         label: "Especialidade",
         children: [
-          { id: "especialidade-guia-medico", label: "Especialidade do Guia Médico", path: "/especialidade-guia-medico" },
-          { id: "vinculacao-especialidade", label: "Vinculação de Especialidade do Guia Médico", path: "/vinculacao-especialidade" },
-          { id: "tipo-estabelecimento", label: "Tipo de Estabelecimento", path: "/tipo-estabelecimento" },
-          { id: "tipo-atendimento-especialidade", label: "Tipo Estab. x Especialidade", path: "/tipo-atendimento-especialidade" },
+          {
+            id: "tipo-estabelecimento",
+            label: "Tipo de Estabelecimento",
+            path: "/tipo-estabelecimento",
+          },
+          {
+            id: "especialidade-guia-medico",
+            label: "Especialidade do Guia Médico",
+            path: "/especialidade-guia-medico",
+          },
+          {
+            id: "tipo-estabelecimento-especialidade",
+            label: "Tipo de Estabelecimento x Especialidade",
+            path: "/tipo-atendimento-especialidade",
+          },
+          {
+            id: "vinculacao-especialidade",
+            label: "Vinculação da Especialidade do Guia Médico",
+            path: "/vinculacao-especialidade",
+          },
         ],
       },
       {
         id: "sub-observacao",
         label: "Observação",
         children: [
-          { id: "observacoes-prestadores", label: "Cadastro de Observação Guia Médico", path: "/observacoes-prestadores" },
-          { id: "observacoes-prestador-rede", label: "Vinculação de Observações de Prestador x Rede x Endereço", path: "/observacoes-prestador-rede" },
+          {
+            id: "observacoes-prestadores",
+            label: "Cadastro de Observação Guia Médico",
+            path: "/observacoes-prestadores",
+          },
+          {
+            id: "titulo-observacao",
+            label: "Cadastro Título Obs. Guia Médico",
+            path: "/titulo-observacao-guia-medico",
+          },
+          {
+            id: "observacoes-prestador-rede",
+            label: "Vinculação Obs.Prestador x Rede x Endereço",
+            path: "/observacoes-prestador-rede",
+          },
         ],
       },
     ],
@@ -47,7 +94,12 @@ const menuItems: MenuItem[] = [
 
 export function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [expandedItems, setExpandedItems] = useState<string[]>(["regras-guia-medico", "sub-ordenacao-raio", "sub-especialidade", "sub-observacao"]);
+  const [expandedItems, setExpandedItems] = useState<string[]>([
+    "guia-medico",
+    "sub-ordenacao-raio",
+    "sub-especialidade",
+    "sub-observacao",
+  ]);
   const [searchTerm, setSearchTerm] = useState("");
   const location = useLocation();
 
@@ -55,10 +107,6 @@ export function Layout() {
     setExpandedItems((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
-  };
-
-  const clearSearch = () => {
-    setSearchTerm("");
   };
 
   const renderMenuItem = (item: MenuItem, level: number = 0) => {
@@ -81,11 +129,7 @@ export function Layout() {
             )}
             <span className="flex-1 text-black">{item.label}</span>
           </button>
-          {isExpanded && (
-            <div>
-              {item.children.map((child) => renderMenuItem(child, level + 1))}
-            </div>
-          )}
+          {isExpanded && <div>{item.children!.map((child) => renderMenuItem(child, level + 1))}</div>}
         </div>
       );
     }
@@ -105,19 +149,18 @@ export function Layout() {
     );
   };
 
+  const agora = new Date().toLocaleString("pt-BR");
+
   return (
     <div className="h-screen flex flex-col">
-      {/* Header */}
-      <header className="bg-[#008B8B] text-white px-4 py-3 flex items-center justify-between">
+      <header className="bg-[#007f87] text-white px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <div className="bg-white text-[#008B8B] px-3 py-1 rounded font-bold text-sm">
-            Unimed
-          </div>
+          <div className="bg-white text-[#007f87] px-3 py-1 rounded font-bold text-sm">CNU</div>
         </div>
         <div className="flex items-center gap-4">
           <RefreshCw className="w-5 h-5 cursor-pointer" />
           <div className="text-sm">
-            Olá Administrador do Sistema · 24/02/2026 16:07:32 · ES_000008 UNIMED-VM-5591
+            Olá Administrador do Sistema · {agora} · TS_000008
           </div>
           <HomeIcon className="w-5 h-5 cursor-pointer" />
           <User className="w-5 h-5 cursor-pointer" />
@@ -125,13 +168,11 @@ export function Layout() {
       </header>
 
       <div className="flex-1 flex overflow-hidden">
-        {/* Sidebar */}
         <aside
           className={`${
-            sidebarOpen ? "w-64" : "w-0"
+            sidebarOpen ? "w-72" : "w-0"
           } bg-[#E8E8E8] border-r border-gray-300 transition-all duration-300 overflow-hidden flex flex-col`}
         >
-          {/* Search Bar */}
           <div className="p-2 border-b border-gray-300 bg-[#E8E8E8]">
             <div className="relative flex items-center gap-1">
               <Input
@@ -142,7 +183,7 @@ export function Layout() {
                 className="flex-1 h-8 text-sm border-gray-400 bg-white pr-20"
               />
               <button
-                onClick={clearSearch}
+                onClick={() => setSearchTerm("")}
                 className="absolute right-12 p-1 hover:bg-gray-200 rounded"
               >
                 <X className="w-4 h-4 text-gray-600" />
@@ -159,19 +200,12 @@ export function Layout() {
             </div>
           </div>
 
-          {/* Menu Items */}
-          <div className="flex-1 overflow-y-auto">
-            {menuItems.map((item) => renderMenuItem(item))}
-          </div>
+          <div className="flex-1 overflow-y-auto">{menuItems.map((item) => renderMenuItem(item))}</div>
         </aside>
 
-        {/* Main Content */}
         <main className="flex-1 overflow-auto bg-white">
           {!sidebarOpen && (
-            <button
-              onClick={() => setSidebarOpen(true)}
-              className="m-2 p-2 hover:bg-gray-100 rounded"
-            >
+            <button onClick={() => setSidebarOpen(true)} className="m-2 p-2 hover:bg-gray-100 rounded">
               <Menu className="w-5 h-5" />
             </button>
           )}
@@ -179,9 +213,8 @@ export function Layout() {
         </main>
       </div>
 
-      {/* Footer */}
-      <footer className="bg-[#008B8B] text-white text-center py-2 text-xs">
-        © Topsaúde 2017 - Todos os direitos reservados
+      <footer className="bg-[#007f87] text-white text-center py-2 text-xs">
+        © Topsaúde — Guia Médico (protótipo alinhado às telas atuais)
       </footer>
     </div>
   );

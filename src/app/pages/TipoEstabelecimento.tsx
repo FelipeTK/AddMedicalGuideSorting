@@ -1,84 +1,226 @@
-import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { History, Save, Trash2 } from "lucide-react";
+import { Eraser, History, Plus, Save, Trash2 } from "lucide-react";
+import {
+  GmBtn,
+  GmField,
+  GmHelp,
+  GmHistoricoModal,
+  GmModal,
+  GmPage,
+  GmSection,
+  GmToolbar,
+  formatarDataHora,
+  gravarHistorico,
+  lerHistorico,
+  type HistoricoItem,
+} from "../components/gm/GmPrimitives";
 
-interface TipoEstabelecimento {
+const HIST_KEY = "historico-tipo-estabelecimento";
+
+type RedeDireta = {
+  especialidade: boolean;
+  grupoServico: boolean;
+  tipoEstabelecimento: boolean;
+};
+
+type RedeIndireta = {
+  especialidade: boolean;
+  grupoServico: boolean;
+  perfilAssistencial: boolean;
+};
+
+type TipoEstabelecimentoItem = {
   id: string;
+  codigo: number;
   descricao: string;
-  ativo: boolean;
-  redeDireta: {
-    especialidade: boolean;
-    grupoServico: boolean;
-    tipoEstabelecimento: boolean;
-  };
-  redeIndireta: {
-    especialidade: boolean;
-    grupoServico: boolean;
-    perfilAssistencial: boolean;
-  };
-}
+  redeDireta: RedeDireta;
+  redeIndireta: RedeIndireta;
+};
 
-interface HistoricoAlteracao {
-  id: string;
-  dataHora: Date;
-  usuario: string;
-  tipoEstabelecimento: string;
-  acao: string;
-  valorAnterior: string;
-  valorNovo: string;
-}
+type BaselineVinculos = {
+  redeDireta: RedeDireta;
+  redeIndireta: RedeIndireta;
+};
 
-const TIPOS_MOCK: TipoEstabelecimento[] = [
+const TIPOS_INICIAIS: TipoEstabelecimentoItem[] = [
   {
-    id: "1",
-    descricao: "Clínica",
-    ativo: true,
+    id: "12",
+    codigo: 12,
+    descricao: "Médico/Clínica",
     redeDireta: { especialidade: true, grupoServico: false, tipoEstabelecimento: true },
     redeIndireta: { especialidade: true, grupoServico: false, perfilAssistencial: false },
   },
   {
-    id: "2",
+    id: "4",
+    codigo: 4,
     descricao: "Hospital",
-    ativo: true,
-    redeDireta: { especialidade: true, grupoServico: true, tipoEstabelecimento: false },
+    redeDireta: { especialidade: true, grupoServico: true, tipoEstabelecimento: true },
     redeIndireta: { especialidade: true, grupoServico: true, perfilAssistencial: true },
   },
   {
     id: "3",
-    descricao: "Laboratório",
-    ativo: false,
+    codigo: 3,
+    descricao: "Laboratórios e exames",
     redeDireta: { especialidade: false, grupoServico: true, tipoEstabelecimento: false },
     redeIndireta: { especialidade: false, grupoServico: true, perfilAssistencial: false },
   },
+  {
+    id: "7",
+    codigo: 7,
+    descricao: "Pronto-Socorro",
+    redeDireta: { especialidade: true, grupoServico: true, tipoEstabelecimento: false },
+    redeIndireta: { especialidade: true, grupoServico: false, perfilAssistencial: true },
+  },
+  {
+    id: "8",
+    codigo: 8,
+    descricao: "Maternidade",
+    redeDireta: { especialidade: true, grupoServico: false, tipoEstabelecimento: true },
+    redeIndireta: { especialidade: true, grupoServico: false, perfilAssistencial: false },
+  },
+  {
+    id: "9",
+    codigo: 9,
+    descricao: "Terapia",
+    redeDireta: { especialidade: true, grupoServico: true, tipoEstabelecimento: false },
+    redeIndireta: { especialidade: true, grupoServico: true, perfilAssistencial: false },
+  },
 ];
 
-function registrarHistorico(entry: Omit<HistoricoAlteracao, "id" | "dataHora" | "usuario">) {
-  const novoRegistro: HistoricoAlteracao = {
-    ...entry,
-    id: `${Date.now()}-${Math.random()}`,
-    dataHora: new Date(),
-    usuario: "Administrador do Sistema",
+const VINCULOS_DIRETA: { key: keyof RedeDireta; label: string }[] = [
+  { key: "especialidade", label: "Especialidade" },
+  { key: "grupoServico", label: "Grupo de Serviço" },
+  { key: "tipoEstabelecimento", label: "Tipo Estabelecimento" },
+];
+
+const VINCULOS_INDIRETA: { key: keyof RedeIndireta; label: string }[] = [
+  { key: "especialidade", label: "Especialidade" },
+  { key: "grupoServico", label: "Grupo de Serviço" },
+  { key: "perfilAssistencial", label: "Perfil Assistencial" },
+];
+
+function clonarBaseline(item: TipoEstabelecimentoItem): BaselineVinculos {
+  return {
+    redeDireta: { ...item.redeDireta },
+    redeIndireta: { ...item.redeIndireta },
   };
-  const atual = JSON.parse(localStorage.getItem("historico-tipo-estabelecimento") || "[]");
-  localStorage.setItem("historico-tipo-estabelecimento", JSON.stringify([novoRegistro, ...atual]));
 }
 
 export function TipoEstabelecimento() {
-  const navigate = useNavigate();
-  const [tipos, setTipos] = useState<TipoEstabelecimento[]>(TIPOS_MOCK);
+  const [tipos, setTipos] = useState<TipoEstabelecimentoItem[]>(TIPOS_INICIAIS);
+  const [selecionadoId, setSelecionadoId] = useState("");
+  const [baseline, setBaseline] = useState<BaselineVinculos | null>(null);
+  const [seq, setSeq] = useState(100);
+  const [modalNovo, setModalNovo] = useState(false);
   const [novaDescricao, setNovaDescricao] = useState("");
-  const [selecionadoId, setSelecionadoId] = useState<string | null>(null);
-  const [editando, setEditando] = useState<TipoEstabelecimento | null>(null);
+  const [histOpen, setHistOpen] = useState(false);
+  const [historico, setHistorico] = useState<HistoricoItem[]>([]);
 
-  const selecionado = tipos.find((t) => t.id === selecionadoId) ?? null;
+  const selecionado = useMemo(
+    () => tipos.find((t) => t.id === selecionadoId) ?? null,
+    [tipos, selecionadoId]
+  );
 
-  const handleSelecionar = (tipo: TipoEstabelecimento) => {
-    setSelecionadoId(tipo.id);
-    setEditando({ ...tipo });
+  const pendente = useMemo(() => {
+    if (!selecionado || !baseline) return false;
+    return (
+      JSON.stringify(selecionado.redeDireta) !== JSON.stringify(baseline.redeDireta) ||
+      JSON.stringify(selecionado.redeIndireta) !== JSON.stringify(baseline.redeIndireta)
+    );
+  }, [selecionado, baseline]);
+
+  const registrar = (campo: string, ant: string, novo: string) => {
+    gravarHistorico(HIST_KEY, [
+      {
+        id: `${Date.now()}-${campo}`,
+        dataHora: formatarDataHora(),
+        usuario: "Administrador do Sistema",
+        campo,
+        valorAnterior: ant,
+        valorAtual: novo,
+      },
+    ]);
   };
 
-  const handleAdicionar = () => {
+  const selecionarTipo = (id: string) => {
+    if (pendente && selecionado && baseline) {
+      setTipos((prev) =>
+        prev.map((t) =>
+          t.id === selecionado.id
+            ? { ...t, redeDireta: { ...baseline.redeDireta }, redeIndireta: { ...baseline.redeIndireta } }
+            : t
+        )
+      );
+    }
+
+    setSelecionadoId(id);
+    if (!id) {
+      setBaseline(null);
+      return;
+    }
+    const item = tipos.find((t) => t.id === id);
+    setBaseline(item ? clonarBaseline(item) : null);
+  };
+
+  const limpar = () => {
+    if (pendente && selecionado && baseline) {
+      setTipos((prev) =>
+        prev.map((t) =>
+          t.id === selecionado.id
+            ? { ...t, redeDireta: { ...baseline.redeDireta }, redeIndireta: { ...baseline.redeIndireta } }
+            : t
+        )
+      );
+    }
+    setSelecionadoId("");
+    setBaseline(null);
+  };
+
+  const excluir = () => {
+    if (!selecionado) {
+      toast.error("Selecione um Tipo de Estabelecimento.");
+      return;
+    }
+    setTipos((prev) => prev.filter((t) => t.id !== selecionado.id));
+    registrar(`Tipo ${selecionado.descricao}`, selecionado.descricao, "");
+    setSelecionadoId("");
+    setBaseline(null);
+    toast.success("Tipo de Estabelecimento excluído.");
+  };
+
+  const salvar = () => {
+    if (!selecionado || !baseline || !pendente) return;
+
+    VINCULOS_DIRETA.forEach((v) => {
+      const ant = baseline.redeDireta[v.key];
+      const atual = selecionado.redeDireta[v.key];
+      if (ant !== atual) {
+        registrar(
+          `${selecionado.descricao} / Rede Direta / ${v.label}`,
+          ant ? "Sim" : "Não",
+          atual ? "Sim" : "Não"
+        );
+      }
+    });
+
+    VINCULOS_INDIRETA.forEach((v) => {
+      const ant = baseline.redeIndireta[v.key];
+      const atual = selecionado.redeIndireta[v.key];
+      if (ant !== atual) {
+        registrar(
+          `${selecionado.descricao} / Rede Indireta / ${v.label}`,
+          ant ? "Sim" : "Não",
+          atual ? "Sim" : "Não"
+        );
+      }
+    });
+
+    setBaseline(clonarBaseline(selecionado));
+    toast.success("Vínculos salvos com sucesso.");
+  };
+
+  const adicionar = () => {
     const desc = novaDescricao.trim();
     if (!desc) {
       toast.error("Informe a descrição do Tipo de Estabelecimento.");
@@ -88,239 +230,207 @@ export function TipoEstabelecimento() {
       toast.error("Já existe um Tipo de Estabelecimento com esta descrição.");
       return;
     }
-    const novo: TipoEstabelecimento = {
-      id: `${Date.now()}`,
+    const codigo = seq;
+    const id = String(codigo);
+    setSeq((n) => n + 1);
+    const novo: TipoEstabelecimentoItem = {
+      id,
+      codigo,
       descricao: desc,
-      ativo: true,
       redeDireta: { especialidade: false, grupoServico: false, tipoEstabelecimento: false },
       redeIndireta: { especialidade: false, grupoServico: false, perfilAssistencial: false },
     };
     setTipos((prev) => [...prev, novo]);
-    registrarHistorico({ tipoEstabelecimento: desc, acao: "Inclusão", valorAnterior: "-", valorNovo: "Criado (Ativo)" });
-    toast.success("Tipo de Estabelecimento adicionado com sucesso!");
+    setSelecionadoId(id);
+    setBaseline(clonarBaseline(novo));
+    setModalNovo(false);
     setNovaDescricao("");
-    setSelecionadoId(novo.id);
-    setEditando({ ...novo });
+    registrar(`Tipo ${desc}`, "", "Criado");
+    toast.success("Tipo de Estabelecimento adicionado.");
   };
 
-  const handleSalvar = () => {
-    if (!editando) return;
-    setTipos((prev) => prev.map((t) => (t.id === editando.id ? { ...editando } : t)));
-    registrarHistorico({
-      tipoEstabelecimento: editando.descricao,
-      acao: "Alteração",
-      valorAnterior: JSON.stringify(selecionado),
-      valorNovo: JSON.stringify(editando),
-    });
-    toast.success("Alterações salvas com sucesso!");
+  const toggleDireta = (key: keyof RedeDireta) => {
+    if (!selecionado) return;
+    setTipos((prev) =>
+      prev.map((t) =>
+        t.id === selecionado.id
+          ? { ...t, redeDireta: { ...t.redeDireta, [key]: !t.redeDireta[key] } }
+          : t
+      )
+    );
   };
 
-  const handleExcluir = () => {
-    if (!selecionado) {
-      toast.error("Selecione um Tipo de Estabelecimento para excluir.");
-      return;
-    }
-    if (!confirm(`Deseja realmente excluir "${selecionado.descricao}"?`)) return;
-    registrarHistorico({
-      tipoEstabelecimento: selecionado.descricao,
-      acao: "Exclusão",
-      valorAnterior: selecionado.ativo ? "Ativo" : "Inativo",
-      valorNovo: "Excluído",
-    });
-    setTipos((prev) => prev.filter((t) => t.id !== selecionadoId));
-    setSelecionadoId(null);
-    setEditando(null);
-    toast.success("Tipo de Estabelecimento excluído com sucesso!");
-  };
-
-  const setRedeDireta = (campo: keyof TipoEstabelecimento["redeDireta"], valor: boolean) => {
-    if (!editando) return;
-    setEditando((prev) => prev ? { ...prev, redeDireta: { ...prev.redeDireta, [campo]: valor } } : prev);
-  };
-
-  const setRedeIndireta = (campo: keyof TipoEstabelecimento["redeIndireta"], valor: boolean) => {
-    if (!editando) return;
-    setEditando((prev) => prev ? { ...prev, redeIndireta: { ...prev.redeIndireta, [campo]: valor } } : prev);
+  const toggleIndireta = (key: keyof RedeIndireta) => {
+    if (!selecionado) return;
+    setTipos((prev) =>
+      prev.map((t) =>
+        t.id === selecionado.id
+          ? { ...t, redeIndireta: { ...t.redeIndireta, [key]: !t.redeIndireta[key] } }
+          : t
+      )
+    );
   };
 
   return (
-    <div className="p-6">
-      {/* Breadcrumb */}
-      <div className="mb-4 text-sm text-gray-600">
-        TOP Saúde V12 &gt; Gestão Prestador &gt; Guia Médico &gt;{" "}
-        <span className="font-semibold text-black">Tipo de Estabelecimento</span>
-      </div>
-
-      {/* Título */}
-      <div className="flex items-center justify-between mb-4">
-        <h1 className="text-2xl font-bold text-[#008B8B]">Tipo de Estabelecimento</h1>
-      </div>
-
-      {/* Área principal com borda */}
-      <div className="border border-gray-400 bg-white">
-        {/* Toolbar */}
-        <div className="flex items-center justify-between px-3 py-2 border-b border-gray-400 bg-gray-50">
-          <div className="flex items-center gap-1">
-            <button
-              onClick={handleSalvar}
-              disabled={!editando}
-              title="Salvar"
-              className="w-8 h-8 flex items-center justify-center border border-gray-400 bg-white hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              <Save className="w-4 h-4 text-gray-700" />
-            </button>
-            <button
-              onClick={handleExcluir}
-              disabled={!selecionado}
-              title="Excluir"
-              className="w-8 h-8 flex items-center justify-center border border-gray-400 bg-white hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              <Trash2 className="w-4 h-4 text-gray-700" />
-            </button>
-          </div>
-          <button
-            onClick={() => navigate("/tipo-estabelecimento/historico")}
+    <GmPage>
+      <GmToolbar
+        left={
+          <>
+            <GmBtn onClick={limpar} title="Limpar">
+              <Eraser className="w-3.5 h-3.5" />
+              Limpar
+            </GmBtn>
+            <GmBtn onClick={excluir} title="Excluir">
+              <Trash2 className="w-3.5 h-3.5" />
+              Excluir
+            </GmBtn>
+            {pendente ? (
+              <GmBtn onClick={salvar} title="Salvar" className="gm-btn-primary">
+                <Save className="w-3.5 h-3.5" />
+                Salvar
+              </GmBtn>
+            ) : null}
+          </>
+        }
+        right={
+          <GmBtn
+            onClick={() => {
+              setHistorico(lerHistorico(HIST_KEY).slice(0, 30));
+              setHistOpen(true);
+            }}
             title="Histórico"
-            className="w-8 h-8 flex items-center justify-center border border-gray-400 bg-white hover:bg-gray-100"
           >
-            <History className="w-4 h-4 text-gray-700" />
-          </button>
-        </div>
+            <History className="w-3.5 h-3.5" />
+            Histórico
+          </GmBtn>
+        }
+      />
 
-        {/* Formulário de adição */}
-        <div className="px-4 py-3 border-b border-gray-300">
-          <table className="w-full">
-            <tbody>
-              <tr>
-                <td className="pr-3 text-right text-sm font-medium w-48 whitespace-nowrap">
-                  Tipo de Estabelecimento:
-                </td>
-                <td className="py-1">
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      value={novaDescricao}
-                      onChange={(e) => setNovaDescricao(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && handleAdicionar()}
-                      className="flex-1 h-7 text-sm border border-gray-300 px-2 max-w-lg"
-                      placeholder="Digite a descrição..."
-                    />
-                    <button
-                      onClick={handleAdicionar}
-                      className="h-7 px-3 text-sm border border-gray-400 bg-gray-100 hover:bg-gray-200 text-gray-800 whitespace-nowrap"
-                    >
-                      Adicionar
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+      <GmSection
+        title="Busca e Cadastro"
+        headerRight={
+          <GmBtn
+            onClick={() => {
+              setNovaDescricao("");
+              setModalNovo(true);
+            }}
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Adicionar
+          </GmBtn>
+        }
+      >
+        <div className="gm-toolbar-row" style={{ alignItems: "center" }}>
+          <GmField label="Tipo de Estabelecimento" wide>
+            <select
+              value={selecionadoId}
+              onChange={(e) => selecionarTipo(e.target.value)}
+              style={{ minWidth: 320, width: 320 }}
+            >
+              <option value="">Selecione...</option>
+              {tipos.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.descricao}
+                </option>
+              ))}
+            </select>
+          </GmField>
         </div>
+        <GmHelp>
+          Selecione um dos tipos cadastrados para configurar os vínculos de Rede Direta e Rede
+          Indireta. Ao alterar as seleções, clique em Salvar na toolbar.
+        </GmHelp>
+      </GmSection>
 
-        {/* Tabela de tipos */}
-        {tipos.length > 0 && (
-          <div className="px-4 py-3 border-b border-gray-300">
-            <table className="w-full text-sm border border-gray-300">
+      <GmSection title="Tipo Vínculo - Rede Direta">
+        {!selecionado ? (
+          <p className="gm-empty">Selecione um Tipo de Estabelecimento.</p>
+        ) : (
+          <div className="gm-table-wrap">
+            <table className="gm-table">
               <thead>
-                <tr className="bg-gray-100 border-b border-gray-300">
-                  <th className="px-3 py-1.5 text-left font-semibold border-r border-gray-300">Descrição</th>
-                  <th className="px-3 py-1.5 text-center font-semibold w-24">Status</th>
+                <tr>
+                  <th style={{ width: 80 }}>Seleção</th>
+                  <th>Tipo de Vínculo</th>
                 </tr>
               </thead>
               <tbody>
-                {tipos.map((tipo, idx) => (
-                  <tr
-                    key={tipo.id}
-                    onClick={() => handleSelecionar(tipo)}
-                    className={`cursor-pointer border-b border-gray-200 ${
-                      selecionadoId === tipo.id
-                        ? "bg-[#cce5e5]"
-                        : idx % 2 === 0
-                        ? "bg-white hover:bg-gray-50"
-                        : "bg-gray-50 hover:bg-gray-100"
-                    }`}
-                  >
-                    <td className="px-3 py-1.5 border-r border-gray-200">{tipo.descricao}</td>
-                    <td className="px-3 py-1.5 text-center">
-                      <span
-                        className={`px-2 py-0.5 text-xs font-semibold rounded ${
-                          tipo.ativo ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
-                        }`}
-                      >
-                        {tipo.ativo ? "Ativo" : "Inativo"}
-                      </span>
+                {VINCULOS_DIRETA.map((v) => (
+                  <tr key={v.key}>
+                    <td style={{ textAlign: "center" }}>
+                      <input
+                        type="checkbox"
+                        checked={selecionado.redeDireta[v.key]}
+                        onChange={() => toggleDireta(v.key)}
+                      />
                     </td>
+                    <td>{v.label}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         )}
+      </GmSection>
 
-        {/* Configuração de vínculo — visível quando há seleção */}
-        {editando && (
-          <div className="px-4 py-3 space-y-4">
-            {/* Rede Direta */}
-            <fieldset className="border border-gray-400 px-4 py-3">
-              <legend className="text-sm font-semibold px-1 text-gray-800">
-                Tipo Vínculo - Rede Direta
-              </legend>
-              <div className="space-y-1.5 mt-1">
-                {(
-                  [
-                    { campo: "especialidade" as const, label: "Especialidade" },
-                    { campo: "grupoServico" as const, label: "Grupo de Serviço" },
-                    { campo: "tipoEstabelecimento" as const, label: "Tipo Estabelecimento" },
-                  ] as const
-                ).map(({ campo, label }) => (
-                  <label key={campo} className="flex items-center gap-2 cursor-pointer text-sm">
-                    <input
-                      type="checkbox"
-                      checked={editando.redeDireta[campo]}
-                      onChange={(e) => setRedeDireta(campo, e.target.checked)}
-                      className="w-4 h-4 accent-[#008B8B]"
-                    />
-                    <span>{label}</span>
-                  </label>
+      <GmSection title="Tipo Vínculo - Rede Indireta">
+        {!selecionado ? (
+          <p className="gm-empty">Selecione um Tipo de Estabelecimento.</p>
+        ) : (
+          <div className="gm-table-wrap">
+            <table className="gm-table">
+              <thead>
+                <tr>
+                  <th style={{ width: 80 }}>Seleção</th>
+                  <th>Tipo de Vínculo</th>
+                </tr>
+              </thead>
+              <tbody>
+                {VINCULOS_INDIRETA.map((v) => (
+                  <tr key={v.key}>
+                    <td style={{ textAlign: "center" }}>
+                      <input
+                        type="checkbox"
+                        checked={selecionado.redeIndireta[v.key]}
+                        onChange={() => toggleIndireta(v.key)}
+                      />
+                    </td>
+                    <td>{v.label}</td>
+                  </tr>
                 ))}
-              </div>
-            </fieldset>
-
-            {/* Rede Indireta */}
-            <fieldset className="border border-gray-400 px-4 py-3">
-              <legend className="text-sm font-semibold px-1 text-gray-800">
-                Tipo Vínculo - Rede Indireta
-              </legend>
-              <div className="space-y-1.5 mt-1">
-                {(
-                  [
-                    { campo: "especialidade" as const, label: "Especialidade" },
-                    { campo: "grupoServico" as const, label: "Grupo de Serviço" },
-                    { campo: "perfilAssistencial" as const, label: "Perfil Assistencial" },
-                  ] as const
-                ).map(({ campo, label }) => (
-                  <label key={campo} className="flex items-center gap-2 cursor-pointer text-sm">
-                    <input
-                      type="checkbox"
-                      checked={editando.redeIndireta[campo]}
-                      onChange={(e) => setRedeIndireta(campo, e.target.checked)}
-                      className="w-4 h-4 accent-[#008B8B]"
-                    />
-                    <span>{label}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+              </tbody>
+            </table>
           </div>
         )}
+      </GmSection>
 
-        {!editando && tipos.length > 0 && (
-          <div className="px-4 py-4 text-sm text-gray-500 italic">
-            Clique em um Tipo de Estabelecimento na tabela para visualizar e editar suas configurações de vínculo.
-          </div>
-        )}
-      </div>
-    </div>
+      <GmModal
+        open={modalNovo}
+        onClose={() => setModalNovo(false)}
+        title="Novo Tipo de Estabelecimento"
+        footer={
+          <>
+            <GmBtn onClick={adicionar}>Salvar</GmBtn>
+            <GmBtn onClick={() => setModalNovo(false)}>Voltar</GmBtn>
+          </>
+        }
+      >
+        <GmField label="Descrição" required wide>
+          <input
+            value={novaDescricao}
+            maxLength={100}
+            onChange={(e) => setNovaDescricao(e.target.value)}
+            placeholder="Ex.: Ambulatório"
+          />
+        </GmField>
+      </GmModal>
+
+      <GmHistoricoModal
+        open={histOpen}
+        onClose={() => setHistOpen(false)}
+        itens={historico}
+        legenda="Até 30 registros mais recentes na auditoria."
+      />
+    </GmPage>
   );
 }
