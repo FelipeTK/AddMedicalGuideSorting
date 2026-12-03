@@ -80,60 +80,51 @@ const GRUPOS_SERVICO_TOP_MOCK: ItemCatalogo[] = [
   { id: "4", codigo: "G004", descricao: "Internações" },
 ];
 
-/** Especialidade PTU — Tabela A */
+/** Mock: Especialidade PTU */
 const ESPECIALIDADES_PTU_TABELA_A_MOCK: ItemCatalogo[] = [
   { id: "a1", codigo: "A001", descricao: "Cirurgia Geral" },
   { id: "a2", codigo: "A002", descricao: "Neurocirurgia" },
   { id: "a3", codigo: "A003", descricao: "Cirurgia Plástica" },
 ];
 
-/** Grupo de Serviços PTU — Tabela H */
+/** Mock: Grupo de Serviços PTU */
 const GRUPOS_SERVICOS_PTU_TABELA_H_MOCK: ItemCatalogo[] = [
   { id: "h1", codigo: "H001", descricao: "Diagnóstico por imagem" },
   { id: "h2", codigo: "H002", descricao: "Laboratorial" },
   { id: "h3", codigo: "H003", descricao: "Terapias" },
 ];
 
-/** Área de Atuação CFM/PTU — Tabela L */
+/** Mock: Área de Atuação CFM/PTU */
 const AREAS_ATUACAO_PTU_TABELA_L_MOCK: ItemCatalogo[] = [
   { id: "l1", codigo: "L001", descricao: "Medicina Interna" },
   { id: "l2", codigo: "L002", descricao: "Cirurgia" },
   { id: "l3", codigo: "L003", descricao: "Pediatria" },
 ];
 
-const TIPO_VINCULO_CONFIG: Record<
-  TipoVinculo,
-  { rede: RedeCategoria; label: string; labelCurto: string }
-> = {
+const TIPO_VINCULO_CONFIG: Record<TipoVinculo, { rede: RedeCategoria; label: string }> = {
   especialidade_top: {
     rede: "direta",
     label: "Especialidade TOP",
-    labelCurto: "Especialidade TOP",
   },
   tipo_estabelecimento_top: {
     rede: "direta",
     label: "Tipo Estabelecimento TOP",
-    labelCurto: "Tipo Estabelecimento TOP",
   },
   grupo_servico_top: {
     rede: "direta",
     label: "Grupo Serviço TOP",
-    labelCurto: "Grupo Serviço TOP",
   },
   especialidade_ptu_tabela_a: {
     rede: "indireta",
-    label: "Especialidade PTU (Tabela A)",
-    labelCurto: "Especialidade PTU (Tabela A)",
+    label: "Especialidade PTU",
   },
   grupo_servicos_ptu_tabela_h: {
     rede: "indireta",
-    label: "Grupo de Serviços PTU (Tabela H)",
-    labelCurto: "Grupo de Serviços PTU (Tabela H)",
+    label: "Grupo de Serviços PTU",
   },
   area_atuacao_ptu_tabela_l: {
     rede: "indireta",
-    label: "Área de Atuação CFM/PTU (Tabela L)",
-    labelCurto: "Área de Atuação CFM/PTU (Tabela L)",
+    label: "Área de Atuação CFM/PTU",
   },
 };
 
@@ -401,26 +392,26 @@ export function VinculacaoEspecialidade() {
                   <Button
                     type="button"
                     onClick={() => abrirModal("especialidade_ptu_tabela_a")}
-                    className="bg-[#005a8c] hover:bg-[#004a73] text-white h-8 px-3 text-sm"
+                    className="bg-[#006400] hover:bg-[#005000] text-white h-8 px-3 text-sm"
                   >
                     <Plus className="w-4 h-4 mr-1" />
-                    Especialidade PTU (Tabela A)
+                    Especialidade PTU
                   </Button>
                   <Button
                     type="button"
                     onClick={() => abrirModal("grupo_servicos_ptu_tabela_h")}
-                    className="bg-[#005a8c] hover:bg-[#004a73] text-white h-8 px-3 text-sm"
+                    className="bg-[#006400] hover:bg-[#005000] text-white h-8 px-3 text-sm"
                   >
                     <Plus className="w-4 h-4 mr-1" />
-                    Grupo de Serviços PTU (Tabela H)
+                    Grupo de Serviços PTU
                   </Button>
                   <Button
                     type="button"
                     onClick={() => abrirModal("area_atuacao_ptu_tabela_l")}
-                    className="bg-[#005a8c] hover:bg-[#004a73] text-white h-8 px-3 text-sm"
+                    className="bg-[#006400] hover:bg-[#005000] text-white h-8 px-3 text-sm"
                   >
                     <Plus className="w-4 h-4 mr-1" />
-                    Área de Atuação CFM/PTU (Tabela L)
+                    Área de Atuação CFM/PTU
                   </Button>
                 </div>
               </div>
