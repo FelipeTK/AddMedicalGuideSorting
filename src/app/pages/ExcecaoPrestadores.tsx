@@ -482,12 +482,11 @@ export function ExcecaoPrestadores() {
           ))}
         </select>
       </GmField>
-      <GmField label="Observação" wide>
-        <textarea
+      <GmField label="Observação">
+        <input
+          type="text"
           value={formObs}
-          rows={4}
           maxLength={500}
-          className="gm-textarea"
           onChange={(e) => setFormObs(e.target.value)}
         />
       </GmField>
