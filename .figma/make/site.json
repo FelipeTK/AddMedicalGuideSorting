@@ -1,0 +1,11 @@
+{
+  "title": "Guia Médico",
+  "description": "Streamline medical guideline management by configuring ranking criteria with validation, edit history, and user tracking for enhanced compliance and efficiency.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

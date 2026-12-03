@@ -1,0 +1,41 @@
+import { createBrowserRouter } from "react-router";
+import { Layout } from "./components/Layout";
+import { Home } from "./pages/Home";
+import { CessaoDeRede } from "./pages/CessaoDeRede";
+import { OrdenacaoGuiaMedico } from "./pages/OrdenacaoGuiaMedico";
+import { EspecialidadeGuiaMedico } from "./pages/EspecialidadeGuiaMedico";
+import { VinculacaoEspecialidade } from "./pages/VinculacaoEspecialidade";
+import { TipoAtendimentoEspecialidade } from "./pages/TipoAtendimentoEspecialidade";
+
+export const router = createBrowserRouter([
+  {
+    path: "/",
+    Component: Layout,
+    children: [
+      {
+        index: true,
+        Component: Home,
+      },
+      {
+        path: "cessao-de-rede",
+        Component: CessaoDeRede,
+      },
+      {
+        path: "ordenacao-guia-medico",
+        Component: OrdenacaoGuiaMedico,
+      },
+      {
+        path: "especialidade-guia-medico",
+        Component: EspecialidadeGuiaMedico,
+      },
+      {
+        path: "vinculacao-especialidade",
+        Component: VinculacaoEspecialidade,
+      },
+      {
+        path: "tipo-atendimento-especialidade",
+        Component: TipoAtendimentoEspecialidade,
+      },
+    ],
+  },
+]);
