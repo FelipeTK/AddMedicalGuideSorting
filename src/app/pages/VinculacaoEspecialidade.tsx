@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import { Button } from "../components/ui/button";
 import { toast } from "sonner";
-import { ChevronDown, ChevronUp, Plus, Trash2, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Plus, Trash2, X, AlertCircle } from "lucide-react";
 
 interface EspecialidadeGME {
   id: string;
@@ -141,6 +142,7 @@ const TIPO_VINCULO_CONFIG: Record<TipoVinculo, { rede: RedeCategoria; label: str
 };
 
 export function VinculacaoEspecialidade() {
+  const navigate = useNavigate();
   const [especialidadeSelecionada, setEspecialidadeSelecionada] = useState<string>("");
   const [vinculos, setVinculos] = useState<Vinculo[]>([]);
   const [historico, setHistorico] = useState<HistoricoAlteracao[]>([]);
@@ -370,9 +372,18 @@ export function VinculacaoEspecialidade() {
       </div>
 
       {/* Título */}
-      <h1 className="text-2xl font-bold mb-6 text-[#008B8B]">
-        Vinculação de Especialidade do Guia Médico (GME-TOP)
-      </h1>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-bold text-[#008B8B]">
+          Vinculação de Especialidade do Guia Médico (GME-TOP)
+        </h1>
+        <Button
+          onClick={() => navigate("/especialidades-sem-vinculo")}
+          className="bg-orange-600 hover:bg-orange-700 text-white h-9 px-4 text-sm"
+        >
+          <AlertCircle className="w-4 h-4 mr-2" />
+          Especialidades sem Vínculo
+        </Button>
+      </div>
 
       {/* Seleção de Especialidade GME */}
       <div className="bg-gray-50 border border-gray-300 p-4 mb-6">

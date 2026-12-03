@@ -1,8 +1,9 @@
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { toast } from "sonner";
-import { ChevronDown, ChevronUp, Search, CheckCircle, X, RotateCcw } from "lucide-react";
+import { ChevronDown, ChevronUp, Search, CheckCircle, X, RotateCcw, ArrowLeft } from "lucide-react";
 
 interface EspecialidadeTOP {
   id: string;
@@ -40,6 +41,7 @@ const ESPECIALIDADES_SEM_VINCULO_MOCK: EspecialidadeTOP[] = [
 ];
 
 export function EspecialidadesSemVinculo() {
+  const navigate = useNavigate();
   const [especialidades, setEspecialidades] = useState<EspecialidadeTOP[]>(ESPECIALIDADES_SEM_VINCULO_MOCK);
   const [busca, setBusca] = useState("");
   const [buscaAnalisadas, setBuscaAnalisadas] = useState("");
@@ -184,14 +186,23 @@ export function EspecialidadesSemVinculo() {
     <div className="p-6">
       {/* Breadcrumb */}
       <div className="mb-4 text-sm text-gray-600">
-        TOP Saúde V12 &gt; Gestão Prestador &gt; Regras do Guia Médico &gt;{" "}
+        TOP Saúde V12 &gt; Gestão Prestador &gt; Regras do Guia Médico &gt; Vinculação de Especialidade do Guia Médico &gt;{" "}
         <span className="font-semibold text-black">Especialidades sem Vínculo</span>
       </div>
 
-      {/* Título */}
-      <h1 className="text-2xl font-bold mb-6 text-[#008B8B]">
-        Especialidades TOP sem Vínculo com Guia Médico
-      </h1>
+      {/* Título e Botão Voltar */}
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-bold text-[#008B8B]">
+          Especialidades TOP sem Vínculo com Guia Médico
+        </h1>
+        <Button
+          onClick={() => navigate("/vinculacao-especialidade")}
+          className="bg-gray-600 hover:bg-gray-700 text-white h-9 px-4 text-sm"
+        >
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Voltar para Vinculação
+        </Button>
+      </div>
 
       {/* Informação */}
       <div className="bg-blue-50 border border-blue-200 rounded p-4 mb-6">
