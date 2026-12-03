@@ -23,6 +23,13 @@ const OPCOES_SN = [
   { value: "N", label: "Não" },
 ];
 
+const OPCOES_REDE = [
+  { value: "", label: "" },
+  { value: "BASICA", label: "Basica" },
+  { value: "ESPECIAL", label: "Especial" },
+  { value: "MASTER", label: "Master" },
+];
+
 const UNIMEDS_MOCK: Record<string, { nome: string; uf: string }> = {
   "971": { nome: "Unimed Vitória", uf: "ES" },
   "972": { nome: "Unimed Vila Velha", uf: "ES" },
@@ -61,7 +68,7 @@ const DADOS_INICIAIS: ExcecaoPrestador[] = [
     cnpjCpf: "12.345.678/0001-90",
     nome: "Hospital Santa Maria Ltda",
     redePtu: "S",
-    redeExcecao: "N",
+    redeExcecao: "BASICA",
     urgEmergPtu: "S",
     divGuiaMedicoExcecao: "N",
     observacao: "Exceção cadastrada para rede indireta.",
@@ -74,7 +81,7 @@ const DADOS_INICIAIS: ExcecaoPrestador[] = [
     cnpjCpf: "98.765.432/0001-10",
     nome: "Clínica Ortopédica Central",
     redePtu: "N",
-    redeExcecao: "S",
+    redeExcecao: "MASTER",
     urgEmergPtu: "N",
     divGuiaMedicoExcecao: "S",
     observacao: "",
@@ -122,6 +129,10 @@ function labelSn(v: string) {
   return "";
 }
 
+function labelRede(v: string) {
+  return OPCOES_REDE.find((o) => o.value === v)?.label ?? v;
+}
+
 function CodNomeLookup({
   label,
   required,
@@ -129,6 +140,7 @@ function CodNomeLookup({
   nome,
   readOnly,
   protectedField,
+  compact,
   onCodigoChange,
   onBuscar,
 }: {
@@ -138,20 +150,31 @@ function CodNomeLookup({
   nome: string;
   readOnly?: boolean;
   protectedField?: boolean;
+  compact?: boolean;
   onCodigoChange: (v: string) => void;
   onBuscar: () => void;
 }) {
   const bg = protectedField || readOnly ? "#e8e8e8" : undefined;
+  const codStyle: React.CSSProperties = compact
+    ? { ...lookupInput, width: 80, minWidth: 80, flexShrink: 0, background: bg }
+    : { ...lookupInput, background: bg };
+  const nomeStyle: React.CSSProperties = compact
+    ? { ...lookupNome, flex: 1, minWidth: 320, width: "auto", background: bg ?? "#eee" }
+    : { ...lookupNome, background: bg ?? "#eee" };
+
   return (
     <GmField label={label} required={required} wide>
-      <div className="gm-field-control" style={{ display: "flex" }}>
+      <div
+        className="gm-field-control"
+        style={{ display: "flex", width: compact ? "100%" : undefined, minWidth: compact ? 440 : undefined }}
+      >
         <input
           type="text"
           value={codigo}
           readOnly={readOnly}
           maxLength={20}
           placeholder="Código"
-          style={{ ...lookupInput, background: bg }}
+          style={codStyle}
           onChange={(e) => onCodigoChange(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && onBuscar()}
         />
@@ -165,7 +188,7 @@ function CodNomeLookup({
           value={nome}
           readOnly
           placeholder="Preenchido automaticamente"
-          style={{ ...lookupNome, background: bg ?? "#eee" }}
+          style={nomeStyle}
         />
       </div>
     </GmField>
@@ -464,7 +487,7 @@ export function ExcecaoPrestadores() {
         <div className="gm-col-6">
           <GmField label="Rede">
             <select value={formRede} onChange={(e) => setFormRede(e.target.value)}>
-              {OPCOES_SN.map((o) => (
+              {OPCOES_REDE.map((o) => (
                 <option key={o.value || "vazio"} value={o.value}>
                   {o.label}
                 </option>
@@ -482,12 +505,13 @@ export function ExcecaoPrestadores() {
           ))}
         </select>
       </GmField>
-      <GmField label="Observação">
+      <GmField label="Observação" wide>
         <input
           type="text"
           value={formObs}
           maxLength={500}
           onChange={(e) => setFormObs(e.target.value)}
+          style={{ minWidth: 480, width: 480 }}
         />
       </GmField>
     </>
@@ -525,7 +549,7 @@ export function ExcecaoPrestadores() {
       />
 
       <GmSection
-        title="Buscar Exceção"
+        title="Busca e Cadastro de Exceção"
         headerRight={
           <GmBtn onClick={abrirIncluir}>
             <Plus className="w-3.5 h-3.5" />
@@ -535,6 +559,7 @@ export function ExcecaoPrestadores() {
       >
         <CodNomeLookup
           label="CNPJ/CPF"
+          compact
           codigo={filtroCnpj}
           nome={filtroCnpjNome}
           onCodigoChange={(v) => {
@@ -545,6 +570,7 @@ export function ExcecaoPrestadores() {
         />
         <CodNomeLookup
           label="Unimed"
+          compact
           codigo={filtroUnimed}
           nome={filtroUnimedNome}
           onCodigoChange={(v) => {
@@ -616,7 +642,7 @@ export function ExcecaoPrestadores() {
                       <td>{item.cnpjCpf}</td>
                       <td>{item.nome}</td>
                       <td>{labelSn(item.redePtu)}</td>
-                      <td>{labelSn(item.redeExcecao)}</td>
+                      <td>{labelRede(item.redeExcecao)}</td>
                       <td>{labelSn(item.urgEmergPtu)}</td>
                       <td>{labelSn(item.divGuiaMedicoExcecao)}</td>
                       <td className="gm-actions">
