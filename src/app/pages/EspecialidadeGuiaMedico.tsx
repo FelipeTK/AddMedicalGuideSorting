@@ -41,6 +41,7 @@ export function EspecialidadeGuiaMedico() {
   const [filtroDesc, setFiltroDesc] = useState("");
   const [filtroStatus, setFiltroStatus] = useState("");
   const [filtroVinculos, setFiltroVinculos] = useState("");
+  const [filtroUrgEmer, setFiltroUrgEmer] = useState("");
   const [pesquisou, setPesquisou] = useState(false);
   const [filtroAvOpen, setFiltroAvOpen] = useState(false);
   const [cadOpen, setCadOpen] = useState(false);
@@ -58,9 +59,11 @@ export function EspecialidadeGuiaMedico() {
       if (termo && !e.descricao.toLowerCase().includes(termo)) return false;
       if (filtroStatus && e.status !== filtroStatus) return false;
       if (filtroVinculos !== "" && String(e.vinculos) !== filtroVinculos.trim()) return false;
+      if (filtroUrgEmer === "S" && !e.urgenciaEmergencia) return false;
+      if (filtroUrgEmer === "N" && e.urgenciaEmergencia) return false;
       return true;
     });
-  }, [lista, pesquisou, busca, filtroDesc, filtroStatus, filtroVinculos]);
+  }, [lista, pesquisou, busca, filtroDesc, filtroStatus, filtroVinculos, filtroUrgEmer]);
 
   const registrar = (campo: string, ant: string, novo: string) => {
     gravarHistorico(HIST_KEY, [
@@ -80,11 +83,12 @@ export function EspecialidadeGuiaMedico() {
     setFiltroDesc("");
     setFiltroStatus("");
     setFiltroVinculos("");
+    setFiltroUrgEmer("");
     setPesquisou(false);
   };
 
   const continuar = () => {
-    if (!busca.trim() && !filtroDesc.trim() && !filtroStatus && !filtroVinculos.trim()) {
+    if (!busca.trim() && !filtroDesc.trim() && !filtroStatus && !filtroVinculos.trim() && !filtroUrgEmer) {
       toast.error("Preencha pelo menos um campo para pesquisar.");
       return;
     }
@@ -322,6 +326,13 @@ export function EspecialidadeGuiaMedico() {
             maxLength={8}
             onChange={(e) => setFiltroVinculos(e.target.value.replace(/\D/g, ""))}
           />
+        </GmField>
+        <GmField label="Urgência/Emergência">
+          <select value={filtroUrgEmer} onChange={(e) => setFiltroUrgEmer(e.target.value)}>
+            <option value=""></option>
+            <option value="S">Sim</option>
+            <option value="N">Não</option>
+          </select>
         </GmField>
         <GmHelp>Preencha pelo menos um campo para aplicar o filtro.</GmHelp>
       </GmModal>
