@@ -114,7 +114,7 @@ export function TipoAtendimentoEspecialidade() {
     }
 
     if (!tipoAtendimentoSelecionado) {
-      toast.error("Selecione um Tipo de Atendimento!");
+      toast.error("Selecione um tipo de Estabelecimento!");
       return;
     }
 
@@ -134,7 +134,7 @@ export function TipoAtendimentoEspecialidade() {
     );
 
     if (vinculoAtivo) {
-      toast.error("Já existe um vínculo ativo para esta combinação de Especialidade GME e Tipo de Atendimento!");
+      toast.error("Já existe um vínculo ativo para esta combinação de Especialidade GME e tipo de Estabelecimento!");
       return;
     }
 
@@ -253,12 +253,12 @@ export function TipoAtendimentoEspecialidade() {
       {/* Breadcrumb */}
       <div className="mb-4 text-sm text-gray-600">
         TOP Saúde V12 &gt; Gestão Prestador &gt; Regras do Guia Médico &gt;{" "}
-        <span className="font-semibold text-black">Tipo de Atendimento x Especialidade</span>
+        <span className="font-semibold text-black">tipo de Estabelecimento x Especialidade</span>
       </div>
 
       {/* Título */}
       <h1 className="text-2xl font-bold mb-6 text-[#008B8B]">
-        Tipo de Atendimento x Especialidade GME
+        tipo de Estabelecimento x Especialidade GME
       </h1>
 
       {/* Filtros */}
@@ -267,7 +267,7 @@ export function TipoAtendimentoEspecialidade() {
         <table className="w-full">
           <tbody>
             <tr>
-              <td className="py-2 pr-4 text-right text-sm w-1/5">Tipo de Atendimento:</td>
+              <td className="py-2 pr-4 text-right text-sm w-1/5">tipo de Estabelecimento:</td>
               <td className="py-2">
                 <select
                   value={filtroTipoAtendimento}
@@ -352,7 +352,7 @@ export function TipoAtendimentoEspecialidade() {
           <thead>
             <tr className="bg-gray-100 border-b border-gray-300">
               <th className="px-4 py-2 text-left font-semibold border-r border-gray-300">
-                Tipo de Atendimento
+                tipo de Estabelecimento
               </th>
               <th className="px-4 py-2 text-left font-semibold border-r border-gray-300">
                 Especialidade GME
@@ -449,7 +449,7 @@ export function TipoAtendimentoEspecialidade() {
                   <tr className="bg-gray-100 border-b border-gray-300">
                     <th className="px-4 py-2 text-left font-semibold">Data/Hora</th>
                     <th className="px-4 py-2 text-left font-semibold">Usuário</th>
-                    <th className="px-4 py-2 text-left font-semibold">Tipo de Atendimento</th>
+                    <th className="px-4 py-2 text-left font-semibold">tipo de Estabelecimento</th>
                     <th className="px-4 py-2 text-left font-semibold">Especialidade GME</th>
                     <th className="px-4 py-2 text-left font-semibold">Ação</th>
                     <th className="px-4 py-2 text-left font-semibold">Valor Anterior</th>
@@ -484,7 +484,7 @@ export function TipoAtendimentoEspecialidade() {
           <div className="bg-white border-2 border-gray-400 shadow-lg w-full max-w-2xl">
             {/* Header do Modal */}
             <div className="bg-[#008B8B] text-white px-4 py-3 flex items-center justify-between">
-              <h2 className="font-semibold">Novo Vínculo - Tipo de Atendimento x Especialidade</h2>
+              <h2 className="font-semibold">Novo Vínculo - tipo de Estabelecimento x Especialidade</h2>
               <button onClick={fecharModal} className="text-white hover:text-gray-200">
                 <X className="w-5 h-5" />
               </button>
@@ -515,7 +515,7 @@ export function TipoAtendimentoEspecialidade() {
                   </tr>
                   <tr>
                     <td className="py-2 pr-4 text-right text-sm font-medium w-1/3">
-                      Tipo de Atendimento: <span className="text-red-600">*</span>
+                      tipo de Estabelecimento: <span className="text-red-600">*</span>
                     </td>
                     <td className="py-2">
                       <select
@@ -538,7 +538,7 @@ export function TipoAtendimentoEspecialidade() {
               <div className="mt-4 p-3 bg-yellow-50 border border-yellow-300 rounded">
                 <p className="text-xs text-yellow-800">
                   <strong>Atenção:</strong> Não será permitida a duplicidade de vínculo ativo para a mesma
-                  combinação de Especialidade GME e Tipo de Atendimento.
+                  combinação de Especialidade GME e tipo de Estabelecimento.
                 </p>
               </div>
             </div>
@@ -595,7 +595,7 @@ export function TipoAtendimentoEspecialidade() {
                         </span>
                       </div>
                       <div>
-                        <span className="font-semibold text-blue-900">Tipo de Atendimento:</span>{" "}
+                        <span className="font-semibold text-blue-900">tipo de Estabelecimento:</span>{" "}
                         <span className="text-blue-700">
                           {filtroTipoAtendimento
                             ? getTipoAtendimentoNome(filtroTipoAtendimento)
@@ -625,7 +625,7 @@ export function TipoAtendimentoEspecialidade() {
                         #
                       </th>
                       <th className="px-6 py-3 text-left font-semibold border-r border-gray-300 w-4/12">
-                        Tipo de Atendimento
+                        tipo de Estabelecimento
                       </th>
                       <th className="px-6 py-3 text-left font-semibold border-r border-gray-300 w-4/12">
                         Especialidade GME
