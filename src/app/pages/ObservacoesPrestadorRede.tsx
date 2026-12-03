@@ -42,6 +42,26 @@ export function ObservacoesPrestadorRede() {
 
   const observacoesAtivas = OBSERVACOES_MOCK.filter((item) => item.ativo);
 
+  const redesFiltradasPopup = useMemo(
+    () =>
+      REDES_MOCK.filter(
+        (rede) =>
+          rede.codigo.toLowerCase().includes(buscaPopupRede.toLowerCase()) ||
+          rede.nome.toLowerCase().includes(buscaPopupRede.toLowerCase())
+      ),
+    [buscaPopupRede]
+  );
+
+  const prestadoresFiltradosPopup = useMemo(
+    () =>
+      PRESTADORES_MOCK.filter(
+        (prestador) =>
+          prestador.codigo.toLowerCase().includes(buscaPopupPrestador.toLowerCase()) ||
+          prestador.nome.toLowerCase().includes(buscaPopupPrestador.toLowerCase())
+      ),
+    [buscaPopupPrestador]
+  );
+
   // Lógica para filtrar vinculos baseado nos critérios
   const vinculosFiltrados = useMemo(() => {
     // Se não há filtro definido, não exibir nada
