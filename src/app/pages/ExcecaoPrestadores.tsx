@@ -38,11 +38,34 @@ const UNIMEDS_MOCK: Record<string, { nome: string; uf: string }> = {
   "975": { nome: "Unimed Belo Horizonte", uf: "MG" },
 };
 
-const PRESTADORES_MOCK: Record<string, { nome: string }> = {
-  "12345678000190": { nome: "Hospital Santa Maria Ltda" },
-  "98765432000111": { nome: "Clínica Ortopédica Central" },
-  "11122233344": { nome: "Dr. João Silva" },
-  "55566677788": { nome: "Dra. Maria Oliveira" },
+const PRESTADORES_MOCK: Record<
+  string,
+  { nome: string; redePtu: string; urgEmergPtu: string; divGuiaMedicoPtu: string }
+> = {
+  "12345678000190": {
+    nome: "Hospital Santa Maria Ltda",
+    redePtu: "S",
+    urgEmergPtu: "S",
+    divGuiaMedicoPtu: "S",
+  },
+  "98765432000111": {
+    nome: "Clínica Ortopédica Central",
+    redePtu: "N",
+    urgEmergPtu: "N",
+    divGuiaMedicoPtu: "N",
+  },
+  "11122233344": {
+    nome: "Dr. João Silva",
+    redePtu: "S",
+    urgEmergPtu: "N",
+    divGuiaMedicoPtu: "S",
+  },
+  "55566677788": {
+    nome: "Dra. Maria Oliveira",
+    redePtu: "S",
+    urgEmergPtu: "S",
+    divGuiaMedicoPtu: "N",
+  },
 };
 
 type ExcecaoPrestador = {
@@ -82,7 +105,7 @@ const DADOS_INICIAIS: ExcecaoPrestador[] = [
     codUnimed: "974",
     nomeUnimed: "Unimed Rio",
     uf: "RJ",
-    cnpjCpf: "98.765.432/0001-10",
+    cnpjCpf: "98.765.432/0001-11",
     nome: "Clínica Ortopédica Central",
     redePtu: "N",
     redeExcecao: "MASTER",
@@ -353,6 +376,7 @@ export function ExcecaoPrestadores() {
   const salvarInclusao = () => {
     if (!validarInclusao()) return;
     const id = String(seq);
+    const dadosPtu = PRESTADORES_MOCK[normalizarDoc(formCnpj)];
     setSeq((n) => n + 1);
     const novo: ExcecaoPrestador = {
       id,
@@ -361,11 +385,11 @@ export function ExcecaoPrestadores() {
       uf: formUf || UNIMEDS_MOCK[formUnimed.trim()]?.uf || "",
       cnpjCpf: formCnpj.trim(),
       nome: formCnpjNome,
-      redePtu: "S",
+      redePtu: dadosPtu?.redePtu ?? "",
       redeExcecao: formRede,
-      urgEmergPtu: "",
+      urgEmergPtu: dadosPtu?.urgEmergPtu ?? "",
       urgEmergExcecao: formUrgEmerg,
-      divGuiaMedicoPtu: "",
+      divGuiaMedicoPtu: dadosPtu?.divGuiaMedicoPtu ?? "",
       divGuiaMedicoExcecao: formDivGuia,
       observacao: formObs.trim(),
     };
