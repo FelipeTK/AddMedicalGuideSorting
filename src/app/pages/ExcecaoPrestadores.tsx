@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Eraser, History, Plus, Search, Trash2 } from "lucide-react";
+import { Download, Eraser, History, Plus, Search, Trash2 } from "lucide-react";
 import {
   GmBtn,
   GmField,
@@ -441,6 +441,57 @@ export function ExcecaoPrestadores() {
     }
   };
 
+  const exportarPorUnimed = () => {
+    if (!pesquisou || filtradas.length === 0) {
+      toast.error("Pesquise registros antes de exportar.");
+      return;
+    }
+
+    const csvCell = (valor: string) => `"${valor.replace(/"/g, '""')}"`;
+    const cabecalho = [
+      "Código Unimed",
+      "Unimed",
+      "UF",
+      "CNPJ/CPF",
+      "Prestador",
+      "Rede PTU",
+      "Rede Exceção",
+      "Urg/Emerg. PTU",
+      "Urg/Emerg. Exceção",
+      "Div. Guia Médico PTU",
+      "Div. Guia Médico Exceção",
+    ];
+    const registros = [...filtradas]
+      .sort((a, b) => a.codUnimed.localeCompare(b.codUnimed) || a.nome.localeCompare(b.nome))
+      .map((item) =>
+        [
+          item.codUnimed,
+          item.nomeUnimed,
+          item.uf,
+          item.cnpjCpf,
+          item.nome,
+          labelSn(item.redePtu),
+          labelRede(item.redeExcecao),
+          labelSn(item.urgEmergPtu),
+          labelSn(item.urgEmergExcecao),
+          labelSn(item.divGuiaMedicoPtu),
+          labelSn(item.divGuiaMedicoExcecao),
+        ]
+          .map(csvCell)
+          .join(";"),
+      );
+    const arquivo = new Blob([`\uFEFF${cabecalho.map(csvCell).join(";")}\n${registros.join("\n")}`], {
+      type: "text/csv;charset=utf-8",
+    });
+    const url = URL.createObjectURL(arquivo);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `excecoes-por-unimed-${filtroUnimed.trim() || "todas"}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+    toast.success("Resultados exportados por Unimed.");
+  };
+
   const abrirPopupPrestador = (target: "filtro" | "form") => {
     setPopupTarget(target);
     setPopupPrestadorOpen(true);
@@ -568,15 +619,21 @@ export function ExcecaoPrestadores() {
           </>
         }
         right={
-          <GmBtn
-            onClick={() => {
-              setHistorico(lerHistorico(HIST_KEY).slice(0, 30));
-              setHistOpen(true);
-            }}
-          >
-            <History className="w-3.5 h-3.5" />
-            Histórico
-          </GmBtn>
+          <>
+            <GmBtn onClick={exportarPorUnimed}>
+              <Download className="w-3.5 h-3.5" />
+              Exportar
+            </GmBtn>
+            <GmBtn
+              onClick={() => {
+                setHistorico(lerHistorico(HIST_KEY).slice(0, 30));
+                setHistOpen(true);
+              }}
+            >
+              <History className="w-3.5 h-3.5" />
+              Histórico
+            </GmBtn>
+          </>
         }
       />
 
