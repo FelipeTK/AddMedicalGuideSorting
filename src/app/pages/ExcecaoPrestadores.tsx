@@ -55,6 +55,8 @@ type ExcecaoPrestador = {
   redePtu: string;
   redeExcecao: string;
   urgEmergPtu: string;
+  urgEmergExcecao: string;
+  divGuiaMedicoPtu: string;
   divGuiaMedicoExcecao: string;
   observacao: string;
 };
@@ -70,6 +72,8 @@ const DADOS_INICIAIS: ExcecaoPrestador[] = [
     redePtu: "S",
     redeExcecao: "BASICA",
     urgEmergPtu: "S",
+    urgEmergExcecao: "N",
+    divGuiaMedicoPtu: "S",
     divGuiaMedicoExcecao: "N",
     observacao: "Exceção cadastrada para rede indireta.",
   },
@@ -83,6 +87,8 @@ const DADOS_INICIAIS: ExcecaoPrestador[] = [
     redePtu: "N",
     redeExcecao: "MASTER",
     urgEmergPtu: "N",
+    urgEmergExcecao: "S",
+    divGuiaMedicoPtu: "N",
     divGuiaMedicoExcecao: "S",
     observacao: "",
   },
@@ -330,7 +336,7 @@ export function ExcecaoPrestadores() {
     setFormUnimedNome(item.nomeUnimed);
     setFormUf(item.uf);
     setFormRede(item.redeExcecao);
-    setFormUrgEmerg(item.urgEmergPtu);
+    setFormUrgEmerg(item.urgEmergExcecao);
     setFormDivGuia(item.divGuiaMedicoExcecao);
     setFormObs(item.observacao);
     setEditOpen(true);
@@ -357,7 +363,9 @@ export function ExcecaoPrestadores() {
       nome: formCnpjNome,
       redePtu: "S",
       redeExcecao: formRede,
-      urgEmergPtu: formUrgEmerg,
+      urgEmergPtu: "",
+      urgEmergExcecao: formUrgEmerg,
+      divGuiaMedicoPtu: "",
       divGuiaMedicoExcecao: formDivGuia,
       observacao: formObs.trim(),
     };
@@ -373,7 +381,7 @@ export function ExcecaoPrestadores() {
     const atualizado: ExcecaoPrestador = {
       ...editando,
       redeExcecao: formRede,
-      urgEmergPtu: formUrgEmerg,
+      urgEmergExcecao: formUrgEmerg,
       divGuiaMedicoExcecao: formDivGuia,
       observacao: formObs.trim(),
     };
@@ -616,14 +624,16 @@ export function ExcecaoPrestadores() {
                   <th>Rede PTU</th>
                   <th>Rede Exceção</th>
                   <th>Urg/Emerg. PTU</th>
-                  <th>Div. Guia Medico Exceção</th>
+                  <th>Urg/Emerg. Exceção</th>
+                  <th>Div. Guia Médico PTU</th>
+                  <th>Div. Guia Médico Exceção</th>
                   <th>Ações</th>
                 </tr>
               </thead>
               <tbody>
                 {filtradas.length === 0 ? (
                   <tr>
-                    <td colSpan={10} className="gm-empty">
+                    <td colSpan={12} className="gm-empty">
                       Nenhum registro encontrado.
                     </td>
                   </tr>
@@ -644,6 +654,8 @@ export function ExcecaoPrestadores() {
                       <td>{labelSn(item.redePtu)}</td>
                       <td>{labelRede(item.redeExcecao)}</td>
                       <td>{labelSn(item.urgEmergPtu)}</td>
+                      <td>{labelSn(item.urgEmergExcecao)}</td>
+                      <td>{labelSn(item.divGuiaMedicoPtu)}</td>
                       <td>{labelSn(item.divGuiaMedicoExcecao)}</td>
                       <td className="gm-actions">
                         <button type="button" className="gm-link" onClick={() => abrirEditar(item)}>
