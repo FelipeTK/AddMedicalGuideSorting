@@ -331,6 +331,7 @@ export function EspecialidadePrestador() {
               <td className="hes-label">Código:</td>
               <td>
                 <input
+                  type="text"
                   className="hes-cod"
                   value={codigo}
                   maxLength={4}
@@ -370,6 +371,7 @@ export function EspecialidadePrestador() {
               <td className="hes-label">Descrição:</td>
               <td>
                 <input
+                  type="text"
                   className="hes-desc"
                   maxLength={100}
                   disabled={!form}
@@ -585,15 +587,13 @@ export function EspecialidadePrestador() {
               <legend>Limite de idade (em anos)</legend>
               <div style={{ padding: "4px 8px" }}>
                 De{" "}
-                <input
-                  className="hes-short"
+                <input                  type="text"                  className="hes-short"
                   maxLength={3}
                   value={form.idadeDe}
                   onChange={(e) => alterar({ idadeDe: e.target.value.replace(/\D/g, "") })}
                 />{" "}
                 até{" "}
-                <input
-                  className="hes-short"
+                <input                  type="text"                  className="hes-short"
                   maxLength={3}
                   value={form.idadeAte}
                   onChange={(e) => alterar({ idadeAte: e.target.value.replace(/\D/g, "") })}
@@ -616,8 +616,7 @@ export function EspecialidadePrestador() {
                     <tr key={campo}>
                       <td className="hes-label">{rotulo}</td>
                       <td>
-                        <input
-                          className="hes-short"
+                        <input                          type="text"                          className="hes-short"
                           maxLength={3}
                           value={valor}
                           onChange={(e) => alterar({ [campo]: e.target.value.replace(/\D/g, "") })}
@@ -691,8 +690,7 @@ export function EspecialidadePrestador() {
                         <option value="2">Será exibido</option>
                       </select>
                       <span style={{ marginLeft: 12 }}>Ordem Apresentação:</span>{" "}
-                      <input
-                        className="hes-short"
+                      <input                        type="text"                        className="hes-short"
                         maxLength={3}
                         value={form.ordem}
                         onChange={(e) => alterar({ ordem: e.target.value.replace(/\D/g, "") })}
@@ -703,6 +701,7 @@ export function EspecialidadePrestador() {
                     <td className="hes-label">Nome:</td>
                     <td>
                       <input
+                        type="text"
                         className="hes-nome-guia"
                         maxLength={100}
                         value={form.nomeGuia}
@@ -720,13 +719,12 @@ export function EspecialidadePrestador() {
                   <tr>
                     <td className="hes-label">CBO-S:</td>
                     <td>
-                      <input
-                        className="hes-cbo"
+                      <input                        type="text"                        className="hes-cbo"
                         maxLength={6}
                         value={form.cbo}
                         onChange={(e) => alterar({ cbo: e.target.value.replace(/\D/g, "") })}
                       />
-                      <input className="hes-cbo-nome" readOnly disabled value={form.nomeCbo} />
+                      <input type="text" className="hes-cbo-nome" readOnly disabled value={form.nomeCbo} />
                     </td>
                   </tr>
                 </tbody>
@@ -800,8 +798,7 @@ export function EspecialidadePrestador() {
                   <tr>
                     <td className="hes-label">Código:</td>
                     <td>
-                      <input
-                        className="hes-cod"
+                      <input                        type="text"                        className="hes-cod"
                         value={filtroCod}
                         maxLength={4}
                         onChange={(e) => setFiltroCod(e.target.value.replace(/\D/g, ""))}
@@ -814,8 +811,7 @@ export function EspecialidadePrestador() {
                   <tr>
                     <td className="hes-label">Descrição:</td>
                     <td>
-                      <input
-                        className="hes-desc"
+                      <input                        type="text"                        className="hes-desc"
                         value={filtroNome}
                         onChange={(e) => setFiltroNome(e.target.value)}
                         onKeyDown={(e) => {

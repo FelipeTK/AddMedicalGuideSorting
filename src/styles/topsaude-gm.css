@@ -546,28 +546,37 @@
   color: #222;
 }
 
+.hes-page input:not([type]),
 .hes-page input[type="text"],
+.hes-page input[type="search"],
+.hes-page input[type="number"],
 .hes-page select,
 .hes-page textarea {
   font-family: Verdana, Arial, Helvetica, sans-serif;
   font-size: 11px;
   color: #333;
-  border: 1px solid #c5d8da;
+  border: 1px solid #7f9c9e;
   border-bottom: 2px solid #0b7f86;
   background: #fff;
   padding: 2px 4px;
   outline: none;
+  box-sizing: border-box;
+  min-height: 22px;
 }
 
 .hes-page textarea {
   resize: none;
 }
 
+.hes-page input:not([type]):disabled,
 .hes-page input[type="text"]:disabled,
+.hes-page input[type="search"]:disabled,
+.hes-page input[type="number"]:disabled,
 .hes-page select:disabled,
 .hes-page textarea:disabled {
   background: #eee;
   color: #555;
+  border-color: #b5b5b5;
   border-bottom-color: #b5b5b5;
 }
 
