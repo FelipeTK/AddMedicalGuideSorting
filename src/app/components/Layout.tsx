@@ -77,6 +77,11 @@ const menuItems: MenuItem[] = [
             path: "/especialidade-guia-medico",
           },
           {
+            id: "especialidade-prestador",
+            label: "Especialidades",
+            path: "/especialidade-prestador",
+          },
+          {
             id: "tipo-estabelecimento-especialidade",
             label: "Tipo de Estabelecimento x Especialidade",
             path: "/tipo-atendimento-especialidade",

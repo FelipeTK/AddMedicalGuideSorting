@@ -478,3 +478,154 @@
   font-size: 12px;
   background: #eee;
 }
+
+/* Cadastro de Especialidades (HES0015) — layout da parametrização */
+.hes-page {
+  font-family: Verdana, Arial, Helvetica, sans-serif;
+  font-size: 11px;
+  color: #333;
+  background: #fff;
+  min-height: 100%;
+}
+
+.hes-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 7px 12px 6px;
+  color: #444;
+}
+
+.hes-actions button {
+  display: inline-flex;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: #3a3a3a;
+  cursor: pointer;
+}
+
+.hes-title {
+  margin: 0 8px;
+  padding: 7px 10px;
+  border: 1px solid #d5d5d5;
+  color: #0b7f86;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.hes-box {
+  margin: 0 8px 16px;
+  padding: 12px 10px 16px;
+  border: 1px solid #d5d5d5;
+  border-top: 0;
+}
+
+.hes-page table {
+  border-collapse: collapse;
+}
+
+.hes-label {
+  text-align: right;
+  white-space: nowrap;
+  padding: 4px 6px 4px 0;
+  vertical-align: middle;
+  width: 1%;
+}
+
+.hes-page fieldset {
+  border: 1px solid #c5c5c5;
+  margin: 8px 4px 0;
+  padding: 8px 12px 10px;
+}
+
+.hes-page legend {
+  font-weight: bold;
+  font-size: 11px;
+  padding: 0 4px;
+  color: #222;
+}
+
+.hes-page input[type="text"],
+.hes-page select,
+.hes-page textarea {
+  font-family: Verdana, Arial, Helvetica, sans-serif;
+  font-size: 11px;
+  color: #333;
+  border: 1px solid #c5d8da;
+  border-bottom: 2px solid #0b7f86;
+  background: #fff;
+  padding: 2px 4px;
+  outline: none;
+}
+
+.hes-page textarea {
+  resize: none;
+}
+
+.hes-page input[type="text"]:disabled,
+.hes-page select:disabled,
+.hes-page textarea:disabled {
+  background: #eee;
+  color: #555;
+  border-bottom-color: #b5b5b5;
+}
+
+.hes-cod {
+  width: 72px;
+}
+
+.hes-desc {
+  width: 460px;
+}
+
+.hes-short {
+  width: 52px;
+}
+
+.hes-origem,
+.hes-principal {
+  min-width: 280px;
+}
+
+.hes-nome-guia {
+  width: 420px;
+}
+
+.hes-cbo {
+  width: 64px;
+}
+
+.hes-cbo-nome {
+  width: 280px;
+  margin-left: 4px;
+}
+
+.hes-check {
+  padding: 3px 18px 3px 8px;
+  white-space: nowrap;
+}
+
+.hes-radios {
+  width: 100%;
+}
+
+.hes-radios td {
+  padding: 6px 8px;
+  white-space: nowrap;
+}
+
+.hes-page input[type="checkbox"],
+.hes-page input[type="radio"] {
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+.hes-restantes {
+  margin-top: 2px;
+  color: #333;
+}
+
+.hes-nivel {
+  padding: 2px 0 2px 28px;
+}

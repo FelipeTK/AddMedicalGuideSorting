@@ -4,6 +4,7 @@ import { Home } from "./pages/Home";
 import { OrdenacaoGuiaMedico } from "./pages/OrdenacaoGuiaMedico";
 import { DefinicaoRaioGuiaMedico } from "./pages/DefinicaoRaioGuiaMedico";
 import { EspecialidadeGuiaMedico } from "./pages/EspecialidadeGuiaMedico";
+import { EspecialidadePrestador } from "./pages/EspecialidadePrestador";
 import { VinculacaoEspecialidade } from "./pages/VinculacaoEspecialidade";
 import { TipoAtendimentoEspecialidade } from "./pages/TipoAtendimentoEspecialidade";
 import { ObservacoesPrestadores } from "./pages/ObservacoesPrestadores";
@@ -29,6 +30,7 @@ export const router = createBrowserRouter([
       { path: "definicao-raio-guia-medico", Component: DefinicaoRaioGuiaMedico },
       { path: "tipo-estabelecimento", Component: TipoEstabelecimento },
       { path: "especialidade-guia-medico", Component: EspecialidadeGuiaMedico },
+      { path: "especialidade-prestador", Component: EspecialidadePrestador },
       { path: "vinculacao-especialidade", Component: VinculacaoEspecialidade },
       { path: "tipo-atendimento-especialidade", Component: TipoAtendimentoEspecialidade },
       { path: "observacoes-prestadores", Component: ObservacoesPrestadores },
