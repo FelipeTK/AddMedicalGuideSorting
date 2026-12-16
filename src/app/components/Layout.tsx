@@ -40,6 +40,23 @@ const menuItems: MenuItem[] = [
           },
         ],
       },
+      {
+        id: "servicos-honorarios-tabelas",
+        label: "Serviços, Honorários e Tabelas",
+        children: [
+          {
+            id: "parametrizacao",
+            label: "Parametrização",
+            children: [
+              {
+                id: "especialidade-prestador",
+                label: "Especialidades",
+                path: "/especialidade-prestador",
+              },
+            ],
+          },
+        ],
+      },
     ],
   },
   {
@@ -75,11 +92,6 @@ const menuItems: MenuItem[] = [
             id: "especialidade-guia-medico",
             label: "Especialidade do Guia Médico",
             path: "/especialidade-guia-medico",
-          },
-          {
-            id: "especialidade-prestador",
-            label: "Especialidades",
-            path: "/especialidade-prestador",
           },
           {
             id: "tipo-estabelecimento-especialidade",
@@ -159,6 +171,8 @@ export function Layout() {
   const [expandedItems, setExpandedItems] = useState<string[]>([
     "gestao-prestador",
     "cadastro-prestador",
+    "servicos-honorarios-tabelas",
+    "parametrizacao",
     "guia-medico",
     "sub-ordenacao-raio",
     "sub-especialidade",
